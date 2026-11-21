@@ -108,7 +108,7 @@
 
   const sceneAccents = {
     orange: ['mailer', 'cashback', 'iban-glass'],
-    gold: ['mailer', 'iban-glass'],
+    gold: ['mailer', 'iban-swift'],
     ocean: ['us', 'ach'],
     ruby: ['usdc', 'usdt']
   };

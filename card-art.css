@@ -87,6 +87,7 @@
 .catalog-orange .accent-cashback { width: 25%; right: -17%; top: 21%; transform: rotate(10deg); }
 .catalog-gold .accent-back { width: 39%; right: -23%; top: -10%; transform: rotate(12deg); }
 .product-model .accent-iban-glass { width: 39%; left: -20%; top: 76%; transform: rotate(-8deg); }
+.catalog-gold .accent-iban-swift { width: 66%; left: -20%; top: 78%; transform: rotate(-6deg); }
 .catalog-ocean .accent-back { width: 43%; left: -25%; top: 5%; transform: rotate(-10deg); }
 .catalog-ocean .accent-front { width: 37%; right: -22%; top: 28%; transform: rotate(7deg); }
 .catalog-ruby .accent-back { width: 32%; right: -23%; top: -3%; transform: rotate(13deg); }
