@@ -31,3 +31,10 @@
 .checkout-copy-status:not(:empty) { display: block; text-align: center; font-size: 13px; }
 .checkout-manual { resize: vertical; margin-block: 7px; }
 .checkout-privacy { width: fit-content; text-underline-offset: 3px; font-size: 12px; }
+.checkout-submit, .receipt-chat { width: 100%; margin-top: 16px; }
+.checkout-submit:disabled { opacity: .7; cursor: wait; }
+.checkout-error { margin-top: 12px; font-size: 14px; color: var(--ink); }
+.checkout-receipt { padding: 21px; margin-top: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
+.checkout-receipt h2 { font-size: 23px; letter-spacing: -.045em; }
+.checkout-receipt p { margin-top: 10px; font-size: 14px; color: var(--muted); }
+.checkout-receipt .receipt-total { color: var(--ink); font-weight: 600; }

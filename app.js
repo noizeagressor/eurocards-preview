@@ -16,6 +16,51 @@
   let active;
   let telegram;
   let catalogScroll = 0;
+  const apiOrigin = document.querySelector('meta[name="eurocards-api"]')?.content;
+  let checkoutAvailable = false;
+
+  function canSend() {
+    return Boolean(checkoutAvailable && telegram?.initData && telegram?.initDataUnsafe?.user?.id);
+  }
+
+  async function checkCheckout() {
+    if (!telegram?.initData || !telegram.initDataUnsafe?.user?.id || !apiOrigin?.startsWith('https://')) return;
+    const timer = new AbortController();
+    const timeout = setTimeout(() => timer.abort(), 1500);
+    try {
+      const response = await fetch(apiOrigin + '/api/v1/health', {
+        signal: timer.signal, redirect: 'error', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer'
+      });
+      if (response.ok && response.headers.get('content-type')?.includes('application/json')) {
+        const info = await response.json();
+        checkoutAvailable = info.checkout_version === 1 && info.bot_id === '8408096186';
+      }
+    } catch { /* The manager chat is available while the order service is offline. */ }
+    finally { clearTimeout(timeout); }
+  }
+
+  async function post(path, body, keepalive = false) {
+    if (!canSend()) throw new Error('Telegram login required');
+    const timer = new AbortController();
+    const timeout = setTimeout(() => timer.abort(), 9000);
+    try {
+      const response = await fetch(apiOrigin + '/api/v1/' + path, {
+        method: 'POST', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer',
+        headers: {'Content-Type': 'application/json', 'X-Telegram-Init-Data': telegram.initData},
+        body: JSON.stringify(body), signal: timer.signal, keepalive
+      });
+      if (!response.ok) {
+        const error = new Error('Request failed');
+        error.status = response.status;
+        throw error;
+      }
+      return await response.json();
+    } finally { clearTimeout(timeout); }
+  }
+
+  function track(product, event) {
+    if (canSend() && product) post('products/track-view', {product_id: product.id, event}, true).catch(() => {});
+  }
 
   function html(value) {
     return String(value).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
@@ -142,12 +187,13 @@
       return;
     }
     if (screen === 'catalog') catalog();
-    else if (screen === 'card') detail(product);
+    else if (screen === 'card') { detail(product); track(product, 'view'); }
     else {
+      track(product, 'checkout');
       main.innerHTML = `${backLink(product)}<div id="order-content"></div>`;
       const box = document.querySelector('#order-content');
       if (window.EuroMiniCheckout) window.EuroMiniCheckout.open(product, box, {
-        back, home: () => go('#catalog', true), get telegram() { return telegram; }
+        telegram, post: canSend() ? post : null, track: () => track(product, 'handoff')
       });
       else box.innerHTML = '<h1>Заявка временно недоступна</h1><p><a href="https://t.me/vladethlemon">Написать консультанту</a></p>';
     }
@@ -180,9 +226,23 @@
     telegram.onEvent?.('themeChanged', theme);
     if (app.isVersionAtLeast?.('6.1')) app.BackButton?.onClick(back);
     theme();
-    paintTelegramBack();
     app.ready();
     app.expand();
+  }
+
+  function readLaunchLink() {
+    const url = new URL(location.href);
+    if (!url.searchParams.has('open') && !url.searchParams.has('promo')) return;
+    const match = /^(card|order)\/([a-z]+)$/.exec(url.searchParams.get('open') || '');
+    const product = match && products.find(item => item.id === match[2]);
+    if (product) {
+      const promo = (url.searchParams.get('promo') || '').trim().slice(0, 64);
+      if (promo) window.EuroMiniCheckout.prefill(product, promo, telegram);
+      url.hash = match[0];
+    }
+    url.searchParams.delete('open');
+    url.searchParams.delete('promo');
+    history.replaceState(history.state, '', url.pathname + url.search + url.hash);
   }
 
   document.addEventListener('click', event => {
@@ -199,6 +259,7 @@
       main.focus();
     } else if (link.hasAttribute('data-support') && telegram?.isVersionAtLeast?.('6.1')) {
       event.preventDefault();
+      track(active?.product, 'handoff');
       telegram.openTelegramLink(link.href);
     } else if (link.hasAttribute('data-back')) {
       event.preventDefault();
@@ -211,7 +272,8 @@
   window.addEventListener('popstate', render);
   window.addEventListener('hashchange', render);
   darkPreference.addEventListener('change', theme);
-  theme();
-  render();
   attachTelegram();
+  readLaunchLink();
+  theme();
+  checkCheckout().then(render);
 })();
