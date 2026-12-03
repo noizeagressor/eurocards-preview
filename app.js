@@ -18,6 +18,8 @@
   let catalogScroll = 0;
   const apiOrigin = document.querySelector('meta[name="eurocards-api"]')?.content;
   let checkoutAvailable = false;
+  let pendingReminderChange = Promise.resolve();
+  let writeAccessGranted = false;
 
   function canSend() {
     return Boolean(checkoutAvailable && telegram?.initData && telegram?.initDataUnsafe?.user?.id);
@@ -124,6 +126,92 @@
     return `<a class="back-link" href="${product ? '#card/' + product.id : '#catalog'}" data-back>${arrow(true)}${product ? 'К условиям карты' : 'Все карты'}</a>`;
   }
 
+  function attachReminder(product) {
+    if (!canSend() || !['gold', 'ocean', 'uk'].includes(product.id)) return;
+    const box = document.createElement('div');
+    box.className = 'card-reminder';
+    box.hidden = true;
+    box.innerHTML = `<button type="button" class="reminder-button" aria-describedby="reminder-note">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+      <span></span></button><p id="reminder-note" role="status"></p>`;
+    main.querySelector('.purchase').append(box);
+    const button = box.querySelector('button');
+    const label = button.querySelector('span');
+    const note = box.querySelector('p');
+    let state;
+
+    function show(result, canceled = false) {
+      if (!box.isConnected) return;
+      if (result?.product_id !== product.id || !['available', 'scheduled', 'unavailable'].includes(result.state)) {
+        throw new Error('Invalid reminder status');
+      }
+      state = result.state;
+      box.hidden = false;
+      button.hidden = state === 'unavailable';
+      button.disabled = false;
+      if (state === 'available') {
+        label.textContent = 'Напомнить завтра';
+        note.textContent = canceled ? 'Напоминание отменено.' : 'Одно сообщение в Telegram с предложением по этой карте.';
+      } else if (state === 'scheduled') {
+        label.textContent = 'Отменить напоминание';
+        note.textContent = 'Напоминание запланировано. Вы получите одно сообщение в Telegram.';
+      } else {
+        const reasons = {
+          sent: 'Бот уже отправил вам напоминание в Telegram.',
+          another_scheduled: 'У вас уже запланировано напоминание по другой карте.'
+        };
+        note.textContent = reasons[result.reason] || 'Сейчас напоминание по этой карте недоступно.';
+      }
+    }
+
+    function retry() {
+      if (!box.isConnected) return;
+      state = 'unknown';
+      box.hidden = false;
+      button.hidden = false;
+      button.disabled = false;
+      label.textContent = 'Проверить напоминание';
+      note.textContent = 'Не удалось узнать, запланировано ли сообщение.';
+    }
+
+    async function read() {
+      button.disabled = true;
+      await pendingReminderChange;
+      if (!box.isConnected) return;
+      try {
+        show(await post('products/reminder-status', {product_id: product.id}));
+      } catch (error) {
+        if (error.status === 401 || error.status === 403 || error.status === 404) box.hidden = true;
+        else retry();
+      }
+    }
+
+    async function setReminder(enabled) {
+      try {
+        if (enabled && !writeAccessGranted && !telegram.initDataUnsafe.user.allows_write_to_pm &&
+            telegram.isVersionAtLeast?.('6.9') && telegram.requestWriteAccess) {
+          writeAccessGranted = await new Promise(resolve => telegram.requestWriteAccess(resolve));
+          if (!box.isConnected) return;
+          if (!writeAccessGranted) {
+            button.disabled = false;
+            note.textContent = 'Чтобы получить напоминание, разрешите боту отправить вам сообщение в Telegram.';
+            return;
+          }
+        }
+        const result = await post('products/reminder', {product_id: product.id, enabled});
+        show(result, !enabled);
+      } catch { retry(); }
+    }
+
+    button.addEventListener('click', () => {
+      if (button.disabled) return;
+      if (state === 'unknown') { read(); return; }
+      button.disabled = true;
+      pendingReminderChange = setReminder(state === 'available');
+    });
+    read();
+  }
+
   function detail(product) {
     main.innerHTML = `${backLink()}<article class="detail tone-${product.id}">
       <div class="detail-hero">${art(product, true)}
@@ -140,6 +228,7 @@
         </div>
       </div>
     </article>`;
+    attachReminder(product);
   }
 
   function route() {

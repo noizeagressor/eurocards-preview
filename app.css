@@ -143,6 +143,12 @@ h1 { font-size: clamp(32px, 6.7vw, 58px); line-height: 1.025; letter-spacing: -.
 .primary-button { background: var(--action); color: var(--on-action); }
 .secondary-button { background: var(--soft); color: var(--ink); }
 .purchase .primary-button { width: 100%; }
+.card-reminder { margin-top: 12px; padding-top: 7px; border-top: 1px solid var(--line); }
+.reminder-button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 3px 4px; margin-left: -4px; border: 0; border-radius: 6px; background: transparent; color: var(--accent); font-size: 14px; font-weight: 580; }
+.reminder-button svg { width: 16px; height: 16px; flex: none; }
+.reminder-button:disabled { opacity: .65; cursor: wait; }
+.card-reminder p { color: var(--muted); font-size: 12px; line-height: 1.45; }
+.reminder-button[hidden] + p { margin-top: 6px; }
 @media (hover: hover) and (pointer: fine) {
   .offer:hover { border-color: #9da8bd; }
   .offer-featured:hover { border-color: #bb8b62; }
