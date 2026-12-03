@@ -149,6 +149,14 @@ h1 { font-size: clamp(32px, 6.7vw, 58px); line-height: 1.025; letter-spacing: -.
 .reminder-button:disabled { opacity: .65; cursor: wait; }
 .card-reminder p { color: var(--muted); font-size: 12px; line-height: 1.45; }
 .reminder-button[hidden] + p { margin-top: 6px; }
+.reminder-terms { margin-top: 9px; padding: 12px; border-radius: 12px; background: var(--paper); }
+.reminder-terms p { font-size: 13px; }
+.reminder-terms strong { color: var(--ink); font-weight: 600; }
+.reminder-terms .reminder-format { margin-top: 5px; }
+.reminder-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin-top: 8px; }
+.reminder-actions button { min-height: 44px; padding: 6px 9px; font-size: 12px; }
+.reminder-dismiss { border: 0; border-radius: 8px; background: transparent; color: var(--muted); }
+.reminder-actions button:disabled { opacity: .65; cursor: wait; }
 @media (hover: hover) and (pointer: fine) {
   .offer:hover { border-color: #9da8bd; }
   .offer-featured:hover { border-color: #bb8b62; }

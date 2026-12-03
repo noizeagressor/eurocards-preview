@@ -133,12 +133,42 @@
     box.hidden = true;
     box.innerHTML = `<button type="button" class="reminder-button" aria-describedby="reminder-note">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
-      <span></span></button><p id="reminder-note" role="status"></p>`;
+      <span></span></button><p id="reminder-note" role="status"></p>
+      <div class="reminder-terms" id="reminder-terms" hidden>
+        <p><strong>Скидка 10% на сопровождение Base или Plus.</strong> Код действует 30 минут с момента выдачи.</p>
+        <p class="reminder-format"></p>
+        <div class="reminder-actions">
+          <button type="button" class="secondary-button reminder-confirm">Получить напоминание</button>
+          <button type="button" class="reminder-dismiss">Закрыть</button>
+        </div>
+      </div>`;
     main.querySelector('.purchase').append(box);
     const button = box.querySelector('button');
     const label = button.querySelector('span');
     const note = box.querySelector('p');
+    const terms = box.querySelector('.reminder-terms');
+    const confirm = box.querySelector('.reminder-confirm');
+    const dismiss = box.querySelector('.reminder-dismiss');
+    box.querySelector('.reminder-format').textContent = product.formats.includes('Пластиковая')
+      ? 'Доплата за пластик — 12 000 ₽ по обычной цене.' : 'У этой карты только виртуальный формат.';
     let state;
+
+    function disclosure(open) {
+      terms.hidden = !open;
+      if (state === 'available') {
+        button.setAttribute('aria-controls', terms.id);
+        button.setAttribute('aria-expanded', String(open));
+      } else {
+        button.removeAttribute('aria-controls');
+        button.removeAttribute('aria-expanded');
+      }
+    }
+
+    function closeTerms() {
+      disclosure(false);
+      note.textContent = 'Одно сообщение в Telegram с предложением по этой карте.';
+      button.focus();
+    }
 
     function show(result, canceled = false) {
       if (!box.isConnected) return;
@@ -146,6 +176,8 @@
         throw new Error('Invalid reminder status');
       }
       state = result.state;
+      const restoreFocus = terms.contains(document.activeElement);
+      disclosure(false);
       box.hidden = false;
       button.hidden = state === 'unavailable';
       button.disabled = false;
@@ -162,11 +194,13 @@
         };
         note.textContent = reasons[result.reason] || 'Сейчас напоминание по этой карте недоступно.';
       }
+      if (restoreFocus && !button.hidden) button.focus();
     }
 
     function retry() {
       if (!box.isConnected) return;
       state = 'unknown';
+      disclosure(false);
       box.hidden = false;
       button.hidden = false;
       button.disabled = false;
@@ -201,13 +235,33 @@
         const result = await post('products/reminder', {product_id: product.id, enabled});
         show(result, !enabled);
       } catch { retry(); }
+      finally {
+        confirm.disabled = false;
+        dismiss.disabled = false;
+      }
     }
 
     button.addEventListener('click', () => {
       if (button.disabled) return;
       if (state === 'unknown') { read(); return; }
+      if (state === 'available') {
+        if (!terms.hidden) { closeTerms(); return; }
+        disclosure(true);
+        note.textContent = 'Примерно через сутки бот пришлёт одно сообщение с кодом для ' + product.name + '.';
+        confirm.focus();
+        return;
+      }
       button.disabled = true;
-      pendingReminderChange = setReminder(state === 'available');
+      pendingReminderChange = setReminder(false);
+    });
+    confirm.addEventListener('click', () => {
+      if (state !== 'available' || terms.hidden || confirm.disabled) return;
+      button.disabled = confirm.disabled = dismiss.disabled = true;
+      pendingReminderChange = setReminder(true);
+    });
+    dismiss.addEventListener('click', closeTerms);
+    terms.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !dismiss.disabled) closeTerms();
     });
     read();
   }
