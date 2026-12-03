@@ -6,7 +6,7 @@ import sys
 import tempfile
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import urlsplit
 
 
 class Catalog(HTMLParser):
@@ -23,18 +23,15 @@ class Catalog(HTMLParser):
             self.finder = "hidden" not in attrs
 
 
-class Checkout(HTMLParser):
+class CheckoutResult(HTMLParser):
     def __init__(self):
         super().__init__()
-        self.promo = False
-        self.handoff = ""
+        self.outcome = ""
 
     def handle_starttag(self, tag, items):
         attrs = dict(items)
-        if tag == "input" and attrs.get("name") == "promo" and attrs.get("type") == "text":
-            self.promo = "disabled" not in attrs and "readonly" not in attrs
-        if tag == "a" and "checkout-send" in attrs.get("class", "").split():
-            self.handoff = attrs.get("href", "")
+        if tag == "html":
+            self.outcome = attrs.get("data-checkout-check", "")
 
 
 def rendered_html(url, *flags):
@@ -61,19 +58,24 @@ def check(url):
     print(f"Chrome rendered four card application links and the card finder at {url}")
 
 
-def check_checkout(url):
-    checkout = Checkout()
-    checkout.feed(rendered_html(url, "--no-proxy-server", "--host-resolver-rules=MAP telegram.org ~NOTFOUND"))
-    link = urlsplit(checkout.handoff)
-    message = parse_qs(link.query).get("text", [""])[0]
-    if not (checkout.promo and link.scheme == "https" and link.netloc == "t.me"
-            and link.path == "/vladethlemon" and "Карта: Gold Card" in message
-            and "Формат: Виртуальная" in message and "Сопровождение: Base" in message):
-        raise ValueError(f"Mini App did not render the Gold order, promo input and Telegram handoff at {url}")
-    print("Chrome verified the Gold Base checkout and promo input without contacting telegram.org.")
+def check_checkout():
+    app = Path("app.html").resolve()
+    probe = Path(__file__).with_name("checkout-smoke.js").resolve().as_uri()
+    with tempfile.NamedTemporaryFile(dir=app.parent, suffix=".html", delete=False) as file:
+        page = Path(file.name)
+    try:
+        template = app.read_text(encoding="utf-8")
+        page.write_text(template.replace("</head>", f'<script defer src="{probe}"></script></head>'), encoding="utf-8")
+        checkout = CheckoutResult()
+        checkout.feed(rendered_html(page.as_uri(), "--no-proxy-server", "--host-resolver-rules=MAP telegram.org ~NOTFOUND"))
+        if checkout.outcome != "passed":
+            raise ValueError(f"Mini App checkout: {checkout.outcome or 'browser check did not run'}")
+    finally:
+        page.unlink()
+    print("Chrome verified Onyx, Gold totals and the populated order link without sending a message.")
 
 
 if __name__ == "__main__":
     check(sys.argv[1] if len(sys.argv) > 1 else Path("index.html").resolve().as_uri())
     if len(sys.argv) == 1:
-        check_checkout(Path("app.html").resolve().as_uri() + "#order/gold")
+        check_checkout()

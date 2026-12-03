@@ -1,4 +1,4 @@
-// Public offer, updated from the EuroCards product register on 26 November 2026.
+// Public offer from the EuroCards register and owner-confirmed updates.
 // The price is the starting price for Base assistance, in roubles.
 window.EuroMiniProducts = [
   {
@@ -29,7 +29,7 @@ window.EuroMiniProducts = [
     highlights: ['Личный болгарский IBAN', 'SEPA Instant и SWIFT'],
     facts: [
       ['Переводы', 'Получайте евро на личный IBAN. Доступны SEPA, SEPA Instant и SWIFT в евро и долларах.'],
-      ['Формат', 'Виртуальная карта и пластик. Доставка пластика в Россию стоит 150 USD. Ориентир после отправки — 10–20 дней.'],
+      ['Формат', 'К виртуальной карте можно заказать пластиковую. Доставка в Россию обычно занимает 10–20 дней после отправки.'],
       ['Пополнение', 'Перевод по IBAN. Для пополнения из рублей уточним доступный маршрут, курс и комиссию до перевода.'],
       ['Для оформления', 'Загранпаспорт.']
     ],
@@ -68,5 +68,16 @@ window.EuroMiniProducts = [
       ['Для оформления', 'Загранпаспорт.']
     ],
     filters: ['subscriptions']
+  },
+  {
+    id: 'onyx',
+    name: 'Onyx Card',
+    summary: 'Узнайте доступный формат, сроки и стоимость оформления у менеджера.',
+    price: null,
+    asset: 'assets/onyx-card-face.webp',
+    formats: [],
+    highlights: [],
+    facts: [],
+    filters: []
   }
 ];

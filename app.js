@@ -31,10 +31,11 @@
 
   function art(product, eager = false) {
     const loading = eager ? 'eager' : 'lazy';
+    const accent = accents[product.id];
     return `<div class="art art-${html(product.id)}" aria-hidden="true">
       <div class="art-object">
         <img class="card-face" src="${html(product.asset)}" alt="" width="1104" height="696" loading="${loading}" decoding="async">
-        <img class="art-accent" src="assets/${accents[product.id]}" alt="" loading="${loading}" decoding="async">
+        ${accent ? `<img class="art-accent" src="assets/${accent}" alt="" loading="${loading}" decoding="async">` : ''}
       </div>
     </div>`;
   }
@@ -44,7 +45,7 @@
     return `<a class="offer tone-${product.id}${featured ? ' offer-featured' : ''}" id="offer-${product.id}" href="#card/${product.id}" aria-labelledby="name-${product.id} price-${product.id}">
       ${art(product, featured)}
       <div class="offer-copy">
-        <p class="country">${html(product.country)}</p>
+        ${product.country ? `<p class="country">${html(product.country)}</p>` : ''}
         <h2 id="name-${product.id}">${html(product.name)}</h2>
         <p class="summary">${html(product.summary)}</p>
         <div class="offer-bottom"><span id="price-${product.id}" class="offer-price">${price(product)}</span>
@@ -81,14 +82,14 @@
   function detail(product) {
     main.innerHTML = `${backLink()}<article class="detail tone-${product.id}">
       <div class="detail-hero">${art(product, true)}
-        <div class="detail-title"><p class="country">${html(product.country)}</p>
+        <div class="detail-title">${product.country ? `<p class="country">${html(product.country)}</p>` : ''}
           <h1 tabindex="-1">${html(product.name)}</h1><p class="summary">${html(product.summary)}</p></div>
       </div>
       <div class="detail-body">
-        <section class="conditions"><h2>Возможности карты</h2>
+        ${product.facts.length || product.highlights.length ? `<section class="conditions"><h2>Возможности карты</h2>
           <ul class="highlights">${product.highlights.map(text => `<li>${html(text)}</li>`).join('')}</ul>
           <dl class="facts">${product.facts.map(([label, value]) => `<div><dt>${html(label)}</dt><dd>${html(value)}</dd></div>`).join('')}</dl>
-        </section>
+        </section>` : ''}
         <div class="purchase"><div class="purchase-line"><span>Сопровождение Base</span><strong>${price(product)}</strong></div>
           <a class="primary-button" href="#order/${product.id}">Оформить заявку ${arrow()}</a>
         </div>
