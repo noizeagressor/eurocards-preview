@@ -14,6 +14,7 @@ from urllib.parse import urlsplit, urlunsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from browser import check as check_browser
+from build import Links, resolve
 
 ORIGIN = "https://origin.evrocards.ru"
 DEFAULT_PUBLIC = tuple("https://" + host for host in (
@@ -86,7 +87,9 @@ def fetch(url, allowed, expected_path):
         return body, response.headers
 
 
-def git_file(revision, path):
+def git_file(revision, path, *, optional=False):
+    if optional and not subprocess.check_output(["git", "ls-tree", "--name-only", revision, "--", path]).strip():
+        return None
     return subprocess.check_output(["git", "show", f"{revision}:{path}"])
 
 
@@ -104,6 +107,20 @@ def verify(revision):
     for raw in dict.fromkeys(code_urls + journal + hero):
         rel = raw.decode("ascii")
         files["/" + rel] = git_file(revision, rel.split("?")[0])
+
+    # Rollback also verifies older releases that predate the Telegram app.
+    mini = git_file(revision, "app.html", optional=True)
+    if mini is not None:
+        files["/app.html"] = mini
+        links = Links()
+        links.feed(mini.decode("utf-8"))
+        for reference in links.urls:
+            path = resolve("app.html", reference)
+            if not path or not path.endswith((".js", ".css")):
+                continue
+            query = urlsplit(reference).query
+            public_path = "/" + path + ("?" + query if query else "")
+            files[public_path] = git_file(revision, path)
 
     def check(base, allowed):
         marker, headers = fetch(base + "/release.json", allowed, "/release.json")

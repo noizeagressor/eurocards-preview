@@ -9,7 +9,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-ROOT_PAGES = {"index.html", "info.html"}
+ROOT_PAGES = {"index.html", "info.html", "app.html"}
 ASSET = re.compile(r"assets/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\.(?:webp|png|svg|woff2)")
 LICENSE = re.compile(r"assets/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+-LICENSE\.txt")
 ARTICLE = re.compile(r"journal/[a-z0-9-]+\.html")

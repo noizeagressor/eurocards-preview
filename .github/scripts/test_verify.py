@@ -55,13 +55,17 @@ class PublicChecks(unittest.TestCase):
     def test_all_direct_domains_verify_content(self):
         revision = "d" * 40
         marker = json.dumps({"revision": revision}).encode()
+        mini = b'<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="./app.js?v=abcd"></script>'
+        contents = {"index.html": b"home", "app.html": mini, "app.js": b"catalog"}
         def response(url, allowed, path):
-            self.assertIn(url.removesuffix(path), allowed)
-            return (marker, {"Cache-Control": "no-store"}) if path == "/release.json" else (b"home", {})
+            self.assertIn(url.split("?", 1)[0].removesuffix(path), allowed)
+            if path == "/release.json":
+                return marker, {"Cache-Control": "no-store"}
+            return contents[path.lstrip("/") or "index.html"], {}
         with (patch.dict(os.environ, {"EUROCARDS_PUBLIC_URLS": " ".join(verify.DEFAULT_PUBLIC),
                                       "EUROCARDS_REQUIRE_CDN": "", "GITHUB_STEP_SUMMARY": ""}),
               patch.object(socket, "getaddrinfo", return_value=dns_records(str(verify.OVH_IP))),
-              patch.object(verify, "git_file", return_value=b"home"),
+              patch.object(verify, "git_file", side_effect=lambda sha, path, **kwargs: contents[path]),
               patch.object(verify, "fetch", side_effect=response) as fetch,
               patch.object(verify, "check_browser") as browser,
               contextlib.redirect_stdout(io.StringIO()) as output):
@@ -70,6 +74,8 @@ class PublicChecks(unittest.TestCase):
             allowed = {verify.ORIGIN} if base == verify.ORIGIN else set(verify.DEFAULT_PUBLIC)
             fetch.assert_any_call(base + "/release.json", allowed, "/release.json")
             fetch.assert_any_call(base + "/", allowed, "/")
+            fetch.assert_any_call(base + "/app.html", allowed, "/app.html")
+            fetch.assert_any_call(base + "/app.js?v=abcd", allowed, "/app.js")
             self.assertIn(f"`{base}`: Verified", output.getvalue())
         browser.assert_called_once_with(verify.DEFAULT_PUBLIC[0] + "/")
 
@@ -124,7 +130,7 @@ class PublicChecks(unittest.TestCase):
             return ((json.dumps({"revision": revision}).encode(), {"Cache-Control": "no-cache"})
                     if path == "/release.json" else (b"home", {}))
         with (patch.object(socket, "getaddrinfo", side_effect=lookup),
-              patch.object(verify, "git_file", return_value=b"home"),
+              patch.object(verify, "git_file", side_effect=lambda sha, path, **kwargs: None if path == "app.html" else b"home"),
               patch.object(verify, "fetch", side_effect=origin_response),
               patch.object(verify, "check_browser") as browser,
               patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": "", "EUROCARDS_PUBLIC_URLS": ""})):
