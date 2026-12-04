@@ -4,12 +4,9 @@
   const manager = 'https://t.me/vladethlemon';
   const memory = new Map();
   const currency = new Intl.NumberFormat('ru-RU');
-  const plusFee = 6000;
-  const plasticFee = 12000;
-  const packages = {
-    Base: 'Инструкция по регистрации, проверке личности и первому пополнению.',
-    Plus: 'Личное сопровождение, помощь с пополнением и европейская eSIM. Состав уточним для вашей карты.'
-  };
+  const {plusFee, plasticFee} = window.EuroMiniPricing;
+  const packages = window.EuroMiniPackages;
+  const legacyFormat = 'Уточнит менеджер';
   let release;
 
   function draftKey(product, telegram) {
@@ -33,9 +30,10 @@
         } catch {}
       }
     }
+    const keepLegacy = product.id === 'onyx' && value?.format === legacyFormat && (value.receipt || value.requestKey);
     return {
       plan: value?.plan === 'Plus' ? 'Plus' : 'Base',
-      format: product.formats.includes(value?.format) ? value.format : (product.formats[0] ?? 'Уточнит менеджер'),
+      format: keepLegacy || product.formats.includes(value?.format) ? value.format : (product.formats[0] ?? legacyFormat),
       promo: typeof value?.promo === 'string' ? value.promo.slice(0, 64) : '',
       requestKey: value?.requestKey || null,
       receipt: value?.receipt || null
@@ -101,7 +99,7 @@
         <fieldset class="checkout-options">
           <legend>Пакет сопровождения</legend>
           <div class="checkout-packages"></div>
-          <p class="checkout-hint" id="plan-info"></p>
+          <p class="checkout-hint" id="plan-info" aria-live="polite"></p>
         </fieldset>
         <fieldset class="checkout-options checkout-formats">
           <legend>Формат карты</legend>
@@ -163,6 +161,10 @@
         caption.append(price);
         choice.append(caption);
       }
+      const purpose = document.createElement('small');
+      purpose.className = 'plan-purpose';
+      purpose.textContent = packages[plan].title;
+      choice.append(purpose);
       get('.checkout-packages').append(choice);
     }
     const formatGroup = get('.checkout-formats div');
@@ -170,6 +172,9 @@
       for (const format of product.formats) {
         const caption = format === 'Пластиковая' ? '+ ' + rubles(plasticFee) : 'Включена';
         formatGroup.append(radio('format', format, draft.format, formatLabel(format), caption));
+      }
+      if (draft.format === legacyFormat) {
+        formatGroup.append(radio('format', legacyFormat, draft.format, legacyFormat, 'В ранее отправленной заявке'));
       }
     } else {
       formatGroup.textContent = formatLabel(draft.format);
@@ -234,7 +239,8 @@
     }
 
     function update() {
-      get('#plan-info').textContent = packages[draft.plan];
+      const planInfo = get('#plan-info');
+      if (planInfo.textContent !== packages[draft.plan].description) planInfo.textContent = packages[draft.plan].description;
       displayedAmount = totalAmount();
       const amount = total();
       if (totalPrice.textContent !== amount) totalPrice.textContent = amount;
@@ -288,6 +294,12 @@
     }
 
     function changed() {
+      const oldChoice = formatGroup.querySelector('input[value="' + legacyFormat + '"]');
+      if (oldChoice) {
+        oldChoice.closest('label').remove();
+        if (draft.format === legacyFormat) draft.format = product.formats[0];
+        formatGroup.querySelector('input[value="' + draft.format + '"]').checked = true;
+      }
       draft.requestKey = null;
       draft.receipt = null;
       saveDraft(product, key, draft);
@@ -381,7 +393,6 @@
       }
     }, on);
     get('.receipt-another').addEventListener('click', () => {
-      draft.receipt = null;
       changed();
       get('.checkout-receipt').hidden = true;
       get('.checkout-form').hidden = false;

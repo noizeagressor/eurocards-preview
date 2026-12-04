@@ -3,23 +3,25 @@
 
   const products = [
     {
-      id: 'orange', name: 'Orange Card', country: 'Великобритания', flag: 'gb',
-      primaryFilter: 'travel', filters: ['travel', 'subscriptions', 'europe', 'us'], price: 'от 24 000 ₽',
-      criteria: ['physical', 'iban', 'sepa', 'ach', 'rubTopup', 'stablecoins'],
-      summary: 'Для поездок, подписок и переводов по Европе.',
+      id: 'orange', name: 'Orange Card', country: 'Реквизиты США', flag: 'us',
+      primaryFilter: 'travel', filters: ['travel', 'us'], price: 'от 24 000 ₽',
+      criteria: ['physical', 'ach', 'wire', 'stablecoins'],
+      summary: 'Для покупок в поездках, бронирования отелей и аренды авто.',
       wallets: ['applepay', 'googlepay'],
-      highlights: ['Личный IBAN в евро и реквизиты ACH в долларах', 'К виртуальной карте можно заказать пластик', 'Без годовой платы за обслуживание карты'],
-      task: 'Поездки и ежедневные покупки',
-      format: 'Виртуальная и физическая',
-      bin: 'Великобритания',
-      transfers: 'IBAN и SEPA в евро, ACH в долларах, Faster Payments в фунтах',
-      description: 'Для тех, кто хочет платить одной картой в поездках и дома. Виртуальную карту можно добавить в Apple Pay или Google Pay, а в дополнение заказать пластик. Размер кешбэка за подходящие покупки зависит от уровня программы.',
-      fundingShort: 'Банковский перевод, стейблкоины, варианты из РФ',
-      funding: 'Пополнить счёт можно переводом по реквизитам или стейблкоинами. Для рублей проверим доступный маршрут из ВТБ или Т-Банка и посчитаем, сколько придёт после обмена.',
-      feeShort: 'Виртуальный выпуск и годовое обслуживание — 0 USD',
-      feeScope: 'Выпуск и обслуживание у поставщика карты.',
-      fees: [['Выпуск виртуальной карты', '0 USD'], ['Годовое обслуживание', '0 USD'], ['Обычный пластик на начальных тарифах', '5 USD']],
-      check: 'Если нужен пластик, доставка в Россию стоит отдельно 150 USD. Ориентир после передачи в доставку — 10–20 дней.'
+      highlights: ['Visa с кредитным BIN и возможностью заказать пластик', 'Личные долларовые реквизиты для ACH и FedWire', 'Кешбэк за подходящие покупки'],
+      task: 'Поездки, бронирования и получение долларов',
+      format: 'Виртуальная и физическая Visa',
+      bin: 'Страну выпуска уточним перед оформлением',
+      transfers: 'Личные реквизиты США для входящих переводов в USD по ACH и FedWire',
+      description: 'Покупки и депозиты оплачиваются из ваших средств. Перед поездкой уточните у отеля или проката, принимают ли они эту карту и нужен ли именной пластик. Для оформления подойдёт внутренний паспорт РФ и нужен адрес проживания в поддерживаемой стране.',
+      fundingShort: 'USDT, USDC или входящий перевод в USD',
+      funding: 'Переведите USDT или USDC либо получите доллары по личным routing number и account number через ACH или FedWire. Входящие доллары зачисляются в USDC.',
+      feeShort: 'Тариф карты Basic — без ежемесячной платы',
+      feeTitle: 'Тарифы карты',
+      feeScope: 'Тарифы Basic и Plus действуют у поставщика карты. Сопровождение EuroCards оплачивается отдельно.',
+      fees: [['Basic · Visa Platinum', '0 USD в месяц'], ['Plus · Visa Signature', '29,99 USD в месяц']],
+      feeNote: 'На Basic кешбэк составляет 1% (до 100 USD в месяц), на Plus — 2% (до 300 USD). Учитываются подходящие покупки от 30 USD. Очные покупки в ЕС исключены из программы.',
+      check: 'Пластик к виртуальной карте добавляет 12 000 ₽ к пакету EuroCards. Пластик заказывают в приложении в страну проживания, подтверждённую при регистрации. Срок и тариф доставки появятся перед заказом.'
     },
     {
       id: 'gold', name: 'Gold Card', country: 'Болгария', flag: 'bg',
@@ -39,7 +41,7 @@
       feeScope: 'Тариф Standard для граждан стран вне Европейской экономической зоны, действует с 16 ноября 2026 года.',
       fees: [['Исходящий SEPA / SEPA Instant', '0,60 €'], ['Входящий перевод', '2%'], ['Исходящий SWIFT', '0,5%, минимум 20 USD']],
       feeNote: 'Проверка клиента перед открытием счёта стоит 50 € для граждан или постоянных жителей стран вне ЕС, ЕЭЗ и Швейцарии.',
-      check: 'Перед крупной выплатой сверим лимит входящего перевода. Если нужен пластик, доставка в Россию стоит 150 USD и обычно занимает 10–20 дней после передачи в доставку.'
+      check: 'Перед крупной выплатой сверим лимит входящего перевода. Пластик к виртуальной карте — +12 000 ₽. Ориентир доставки в Россию — 10–20 дней после отправки.'
     },
     {
       id: 'ocean', name: 'Ocean Card', country: 'США', flag: 'us',
@@ -61,8 +63,47 @@
       check: 'Уточните у отправителя, как он перечислит доллары — по ACH или Wire. Перед оплатой проверим доступность реквизитов для вашей страны проживания.'
     },
     {
+      id: 'onyx', name: 'Onyx Card', country: 'Швейцария', flag: 'ch',
+      primaryFilter: 'us', filters: ['travel', 'subscriptions', 'us'],
+      price: '<mini-base-price class="offer-price" data-product="onyx"></mini-base-price>',
+      face: 'assets/onyx-card-face.webp',
+      criteria: ['physical', 'ach', 'wire'],
+      summary: 'Для поездок, подписок и получения переводов в долларах.',
+      wallets: [],
+      highlights: ['Личные реквизиты ACH и Wire', 'Кешбэк за подходящие покупки', 'Можно заказать пластик'],
+      task: 'Поездки и получение долларов из США',
+      format: 'Виртуальная и физическая', bin: 'Пуэрто-Рико',
+      transfers: 'Личные реквизиты для получения переводов в USD по ACH и Wire',
+      description: 'Юрисдикция сервиса — Швейцария, BIN карты — Пуэрто-Рико. Картой можно оплачивать покупки и подписки, а на личные реквизиты получать доллары по ACH и Wire.',
+      fundingShort: 'Входящий перевод ACH или Wire в USD',
+      funding: 'Для получения долларов передайте отправителю свои реквизиты ACH или Wire. Если деньги в рублях, в пакете Plus разберём доступный маршрут из России, курс и расходы до перевода.',
+      feeShort: 'Кешбэк за подходящие покупки. Условия зависят от тарифа',
+      feeTitle: 'Стоимость сопровождения и опций',
+      feeScope: 'К стоимости Base можно добавить пакет Plus и пластиковую карту.',
+      fees: [['Пакет Plus', '+6 000 ₽'], ['Пластик к виртуальной карте', '+12 000 ₽']],
+      check: 'В заявке можно сразу выбрать виртуальную карту с пластиком. Страну доставки и срок для вашего адреса согласуем до заказа.'
+    },
+    {
+      id: 'green', name: 'Green Card', country: 'Великобритания', flag: 'gb',
+      primaryFilter: 'subscriptions', filters: ['subscriptions', 'travel'], price: 'от 12 000 ₽',
+      face: 'assets/green-card-face.webp',
+      criteria: ['virtualOnly', 'stablecoins', 'rubTopup'],
+      summary: 'Виртуальная Visa с британским BIN для подписок и оплаты телефоном.',
+      wallets: ['applepay', 'googlepay'],
+      highlights: ['Apple Pay и Google Pay', 'Кешбэк 3% на бесплатном тарифе, до 50 USD в месяц'],
+      task: 'Подписки и интернет-покупки', format: 'Виртуальная', bin: 'Великобритания',
+      transfers: 'Личные банковские реквизиты в предложение не входят',
+      description: 'Долларовая виртуальная Visa для зарубежных магазинов и подписок. В поездке можно платить телефоном через Apple Pay или Google Pay.',
+      fundingShort: 'USDT, USDC или из РФ через сервисы Plus',
+      funding: 'Пополняйте баланс напрямую в USDT или USDC. В Plus поможем провести пополнение из рублей через отдельный сервис. Курс и расходы уточняются перед обменом.',
+      feeShort: 'Покупки в USD без комиссии сервиса',
+      feeScope: 'Условия бесплатного тарифа сервиса.',
+      fees: [['Покупки в USD', '0%'], ['Кешбэк за подходящие покупки', '3%, до 50 USD в месяц']],
+      check: 'Для оформления нужен загранпаспорт. Пластик для Green не выпускается.'
+    },
+    {
       id: 'ruby', name: 'Ruby Card', country: 'Гонконг', flag: 'hk',
-      primaryFilter: 'subscriptions', filters: ['subscriptions'], price: 'от 9 000 ₽',
+      primaryFilter: 'subscriptions', filters: ['subscriptions'], paused: true, price: 'Выпуск приостановлен',
       criteria: ['virtualOnly', 'stablecoins'],
       summary: 'Для подписок и покупок в зарубежных магазинах.',
       wallets: ['googlepay'],
@@ -107,18 +148,18 @@
   ];
 
   const sceneAccents = {
-    orange: ['mailer', 'cashback', 'iban-glass'],
+    orange: ['mailer', 'cashback', 'ach'],
     gold: ['mailer', 'iban-swift'],
     ocean: ['us', 'ach'],
-    ruby: ['usdc', 'usdt']
+    ruby: ['usdc', 'usdt'], green: ['usdt'], onyx: ['stone']
   };
 
   function artwork(product) {
     const [back, ...front] = sceneAccents[product.id];
-    const accent = (asset, layer) => `<img class="product-accent accent-${layer} accent-${asset}" src="assets/catalog-accent-${asset}.webp" alt="" loading="lazy" decoding="async" draggable="false">`;
+    const accent = (asset, layer) => `<img class="product-accent accent-${layer} accent-${asset}" src="assets/${asset === 'stone' ? 'onyx-stone' : 'catalog-accent-' + asset}.webp" alt="" loading="lazy" decoding="async" draggable="false">`;
     return `<span class="product-stage" aria-hidden="true"><span class="product-model">
       ${accent(back, 'back')}
-      <img class="product-face" src="assets/catalog-${product.id}-face.webp" alt="" width="1104" height="696" loading="lazy" decoding="async" draggable="false">
+      <img class="product-face" src="${product.face || 'assets/catalog-' + product.id + '-face.webp'}" alt="" width="1104" height="696" loading="lazy" decoding="async" draggable="false">
       ${front.map(asset => accent(asset, 'front')).join('')}
     </span></span>`;
   }
@@ -130,6 +171,11 @@
   function contactUrl(product) {
     const message = `Здравствуйте! Хочу обсудить ${product.name} (${product.country}).`;
     return `https://t.me/vladethlemon?text=${encodeURIComponent(message)}`;
+  }
+
+  function botUrl(product) {
+    const id = {orange: 'travel', green: 'uk'}[product.id] || product.id;
+    return 'https://t.me/eurocardsapp_bot?start=card_' + id;
   }
 
   function showProducts(filter) {
@@ -158,9 +204,9 @@
           <p class="product-copy">${product.summary}</p>
           <ul class="catalog-highlights">${facts.map(fact => `<li>${fact}</li>`).join('')}</ul>
           <div class="catalog-order">
-            <div class="product-price"><strong>${product.price}</strong><small>Сопровождение Base</small></div>
+            <div class="product-price"><strong>${product.price}</strong>${product.paused ? '' : '<small>Сопровождение Base</small>'}</div>
             <div class="catalog-actions">
-              <a class="catalog-apply" href="${contactUrl(product)}" target="_blank" rel="noopener noreferrer" aria-label="Выпустить ${product.name} — написать в Telegram">Выпустить карту</a>
+              ${product.paused ? '' : `<a class="catalog-apply" href="${botUrl(product)}" target="_blank" rel="noopener noreferrer" aria-label="Оформить ${product.name} в Telegram">Оформить карту</a>`}
               <button class="catalog-conditions" type="button" data-product="${product.id}" aria-haspopup="dialog" aria-controls="product-dialog" aria-label="Условия ${product.name}">Условия ${arrow}</button>
             </div>
           </div>
@@ -211,22 +257,22 @@
             <section><h3>${product.id === 'orange' ? 'Доставка пластика' : 'Перед оформлением'}</h3><p>${product.check}</p></section>
           </div>
           <section class="detail-fees">
-            <h3>Комиссии сервиса</h3>
+            <h3>${product.feeTitle || 'Комиссии сервиса'}</h3>
             <p class="fee-scope">${product.feeScope}</p>
             <dl>${product.fees.map(([operation, cost]) => `<div><dt>${operation}</dt><dd>${cost}</dd></div>`).join('')}</dl>
             ${product.feeNote ? `<p class="fee-footnote">${product.feeNote}</p>` : ''}
           </section>
         </div>
         <div class="dialog-purchase">
-          <div><small>Сопровождение Base</small><strong>${product.price}</strong></div>
-          <a class="dialog-contact" href="${contactUrl(product)}" target="_blank" rel="noopener noreferrer">Обсудить в Telegram ${arrow}</a>
+          <div>${product.paused ? '' : '<small>Сопровождение Base</small>'}<strong>${product.price}</strong></div>
+          ${product.paused ? '<button class="catalog-conditions" type="button" data-compare>Сравнить доступные карты</button>' : `<a class="dialog-contact" href="${contactUrl(product)}" target="_blank" rel="noopener noreferrer">Обсудить в Telegram ${arrow}</a>`}
         </div>
         <p class="dialog-note">В стоимость входят подбор сервиса и инструкция по самостоятельной регистрации. Решение о выпуске принимает финансовая организация.</p>
       </div>`, 'detail', trigger, fromComparison ? product.id : '');
   }
 
   function matchingProducts(conditions) {
-    return products.filter(product => conditions.every(id => product.criteria.includes(id)));
+    return products.filter(product => !product.paused && conditions.every(id => product.criteria.includes(id)));
   }
 
   function comparisonLink(product, label) {
@@ -252,7 +298,7 @@
     const fact = ([label, key]) => `<div><dt>${label}</dt><dd>${comparisonValue(product, key)}</dd></div>`;
     return `<article class="match-card">
       <div class="match-header">
-        <img class="match-art" alt="" src="assets/card-${product.id}.webp" width="112" height="70">
+        <img class="match-art" alt="" src="${product.face || 'assets/card-' + product.id + '.webp'}" width="112" height="70">
         <div><h4>${product.name}</h4>${countryLabel(product)}</div>
         <div class="match-price"><span>Пакет Base</span><strong>${product.price}</strong></div>
       </div>
@@ -269,7 +315,7 @@
     return `<table class="comparison-table">
       <caption class="visually-hidden">Условия выбранных карт</caption>
       <thead><tr><td></td>${matches.map(product => `<th scope="col">
-        <img class="match-art" alt="" src="assets/card-${product.id}.webp" width="84" height="52">
+        <img class="match-art" alt="" src="${product.face || 'assets/card-' + product.id + '.webp'}" width="84" height="52">
         ${comparisonLink(product, product.name)}${countryLabel(product)}
       </th>`).join('')}</tr></thead>
       <tbody><tr class="price-row"><th scope="row">Сопровождение Base</th>${matches.map(product => `<td>${product.price}</td>`).join('')}</tr>
@@ -281,11 +327,11 @@
     const conditions = issueFormat ? [issueFormat, ...required] : [...required];
     const matches = matchingProducts(conditions);
     const count = matches.length;
-    const resultHeading = count === 1 ? 'Подходит 1 карта' : `Подходят ${count} карты`;
+    const resultHeading = `Подходящих карт: ${count}`;
     dialog.querySelector('#format-help').textContent = issueFormat === 'virtualOnly'
       ? 'В подборке останутся только направления без выпуска пластика.'
-      : 'Во всех четырёх направлениях виртуальную карту можно оформить отдельно.';
-    dialog.querySelector('#match-count').textContent = conditions.length ? (count ? resultHeading : 'Совпадений нет') : 'Все 4 карты';
+      : 'Для каждой доступной карты можно выбрать виртуальный выпуск.';
+    dialog.querySelector('#match-count').textContent = conditions.length ? (count ? resultHeading : 'Совпадений нет') : `Доступно карт: ${count}`;
     dialog.querySelector('[data-reset-requirements]').disabled = !conditions.length;
     const results = dialog.querySelector('#match-results');
     if (count) {
@@ -319,7 +365,7 @@
                 <div><dt>IBAN</dt><dd>Международный формат номера счёта. Отметьте, если отправитель просит IBAN получателя.</dd></div>
                 <div><dt>SWIFT</dt><dd>Для международного перевода, когда отправитель указывает SWIFT и просит код банка BIC.</dd></div>
                 <div><dt>ACH и Wire</dt><dd>Два способа перевода долларов в США. Спросите у отправителя, какой из них он использует.</dd></div>
-                <div><dt>Пополнение из банка РФ</dt><dd>У Orange и Gold маршрут может включать обмен валюты. Доступность, курс и комиссии уточним для вашего банка.</dd></div>
+                <div><dt>Пополнение из банка РФ</dt><dd>Маршрут может включать обмен валюты. Для Green он доступен через сервисы пакета Plus. Доступность, курс и комиссии уточним для вашего банка.</dd></div>
               </dl>
             </details>
           </fieldset>
@@ -382,7 +428,7 @@
   });
 
   document.addEventListener('click', event => {
-    const button = event.target.closest('[data-product], [data-compare], [data-dismiss]');
+    const button = event.target.closest('button[data-product], [data-compare], [data-dismiss]');
     if (!button) return;
     if (button.hasAttribute('data-dismiss')) dialog.close();
     else if (button.hasAttribute('data-compare')) showComparison(button);

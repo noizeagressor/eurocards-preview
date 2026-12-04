@@ -54,7 +54,7 @@
         </fieldset>
         <button type="button" class="finder-primary" data-finder-result>Показать результат ${chevron}</button>`;
     } else {
-      const matches = products.filter(product => product.filters.includes(goal)
+      const matches = products.filter(product => !product.paused && product.filters.includes(goal)
         && (!feature || product.criteria.includes(feature))
         && Array.from(required).every(id => product.criteria.includes(id) || product.wallets.includes(id)));
       matches.sort((a, b) => Number(b.primaryFilter === goal) - Number(a.primaryFilter === goal));
@@ -67,7 +67,7 @@
       title = best ? 'Вам подойдёт' : 'Точного совпадения нет';
       content = best
         ? `<div class="finder-product">
-            <img src="assets/card-${best.id}.webp" alt="" width="92" height="58">
+            <img src="${best.face || 'assets/card-' + best.id + '.webp'}" alt="" width="92" height="58">
             <div><h3>${best.name}</h3><p>${best.country}</p></div>
           </div>
           <p class="finder-reason">${best.highlights[0]}.</p>

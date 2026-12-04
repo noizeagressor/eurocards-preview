@@ -3,6 +3,7 @@
 
   const main = document.querySelector('#mini-main');
   const products = window.EuroMiniProducts || [];
+  const packages = window.EuroMiniPackages;
   const filters = [['all', 'Все'], ['travel', 'Поездки'], ['transfers', 'Переводы'], ['subscriptions', 'Подписки']];
   const accents = {
     onyx: 'onyx-stone.webp',
@@ -17,6 +18,7 @@
   let catalogScroll = 0;
   const apiOrigin = document.querySelector('meta[name="eurocards-api"]')?.content;
   let checkoutAvailable = false;
+  let onyxFormatSelection = false;
   let pendingReminderChange = Promise.resolve();
   let writeAccessGranted = false;
 
@@ -36,6 +38,7 @@
       if (response.ok && response.headers.get('content-type')?.includes('application/json')) {
         const info = await response.json();
         checkoutAvailable = info.checkout_version === 1 && info.pricing_version === 2 && info.bot_id === '8408096186';
+        onyxFormatSelection = info.onyx_formats?.includes('with_plastic') === true;
         if (checkoutAvailable) window.EuroMiniPricing?.setServerTime(info.server_time, (started + performance.now()) / 2);
       }
     } catch { /* The manager chat is available while the order service is offline. */ }
@@ -268,20 +271,32 @@
 
   function detail(product) {
     main.innerHTML = `${backLink()}<article class="detail tone-${product.id}">
-      <div class="detail-hero">${art(product, true)}
+      <div class="detail-hero tone-${product.id}">${art(product, true)}
         <div class="detail-title">${product.country ? `<p class="country">${html(product.country)}</p>` : ''}
-          <h1 tabindex="-1">${html(product.name)}</h1><p class="summary">${html(product.summary)}</p></div>
+          <h1 tabindex="-1">${html(product.name)}</h1><p class="summary">${html(product.summary)}</p>
+          <button type="button" class="package-jump">Сравнить Base и Plus ${arrow()}</button></div>
       </div>
       <div class="detail-body">
         ${product.facts.length || product.highlights.length ? `<section class="conditions"><h2>Возможности карты</h2>
           <ul class="highlights">${product.highlights.map(text => `<li>${html(text)}</li>`).join('')}</ul>
           <dl class="facts">${product.facts.map(([label, value]) => `<div><dt>${html(label)}</dt><dd>${html(value)}</dd></div>`).join('')}</dl>
         </section>` : ''}
-        <div class="purchase"><div class="purchase-line"><span>Сопровождение Base</span><strong><mini-base-price data-product="${product.id}"></mini-base-price></strong></div>
+        <section class="purchase" aria-labelledby="packages-heading">
+          <div class="package-cover"><img src="assets/telegram-packages.jpg" width="1200" height="600" loading="lazy" decoding="async" alt="">
+            <h2 id="packages-heading" tabindex="-1">Пакеты<br>EuroCards</h2></div>
+          ${Object.entries(packages).map(([name, plan]) => `<div class="package-summary">
+            <div class="purchase-line"><h3>${name}</h3>${name === 'Base' ? `<strong><mini-base-price data-product="${product.id}"></mini-base-price></strong>` : `<strong>+${window.EuroMiniPricing.plusFee.toLocaleString('ru-RU')} ₽</strong>`}</div>
+            <p class="package-title">${html(plan.title)}</p><p>${html(plan.description)}</p>
+          </div>`).join('')}
           <a class="primary-button" href="#order/${product.id}">Оформить заявку ${arrow()}</a>
-        </div>
+        </section>
       </div>
     </article>`;
+    main.querySelector('.package-jump').addEventListener('click', () => {
+      const heading = document.getElementById('packages-heading');
+      heading.scrollIntoView({block: 'start'});
+      heading.focus({preventScroll: true});
+    });
     attachReminder(product);
   }
 
@@ -336,7 +351,7 @@
       main.innerHTML = `${backLink(product)}<div id="order-content"></div>`;
       const box = document.querySelector('#order-content');
       if (window.EuroMiniCheckout) window.EuroMiniCheckout.open(product, box, {
-        telegram, post: canSend() ? post : null, track: () => track(product, 'handoff')
+        telegram, post: canSend() && (product.id !== 'onyx' || onyxFormatSelection) ? post : null, track: () => track(product, 'handoff')
       });
       else box.innerHTML = '<h1>Заявка временно недоступна</h1><p><a href="https://t.me/vladethlemon">Написать консультанту</a></p>';
     }
@@ -382,9 +397,8 @@
     if (!featured) return;
     const {product, amount} = event.detail;
     const saving = product.price - amount;
-    featured.querySelector('.summary').textContent = saving > 0
-      ? 'Скидка ' + saving.toLocaleString('ru-RU') + ' ₽ на оформление с пакетом Base или Plus.'
-      : product.summary;
+    featured.querySelector('.summary').textContent = product.summary + (saving > 0
+      ? ' Скидка ' + saving.toLocaleString('ru-RU') + ' ₽ на Base и Plus.' : '');
   });
 
   document.addEventListener('click', event => {

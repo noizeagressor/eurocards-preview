@@ -4,21 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fdfefe">
-  <meta name="description" content="Подберите зарубежную карту для поездок, подписок и выплат. Сравните четыре направления EuroCards и узнайте, что входит в сопровождение.">
+  <meta name="description" content="Подберите зарубежную карту для поездок, подписок и выплат. Сравните условия Onyx, Orange, Gold, Ocean и Green и узнайте, что входит в сопровождение EuroCards.">
   <title>EuroCards — зарубежные карты и счета</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css?v=fa3e11a5e4">
   <link rel="stylesheet" href="editorial.css?v=62c3cd3f69">
-  <link rel="stylesheet" href="card-art.css?v=47eaee6b13">
+  <link rel="stylesheet" href="card-art.css?v=0b731314a6">
   <link rel="stylesheet" href="dialog.css?v=4cf099286a">
   <link rel="stylesheet" href="hero-motion.css?v=45bd333abf">
   <link rel="stylesheet" href="cover.css?v=ea9c378a2a">
   <link rel="stylesheet" href="benefits.css?v=f9eb8c9a76">
   <link rel="stylesheet" href="finder.css?v=1b3baa6938">
-  <script defer src="catalog.js?v=dbc88de814"></script>
+  <script defer src="app-products.js?v=8d3e2ca927"></script>
+  <script defer src="catalog.js?v=66ef0c2a98"></script>
   <script defer src="page.js?v=af540112d0"></script>
   <script defer src="hero-motion.js?v=f699afb195"></script>
-  <script defer src="finder.js?v=4f1a850116"></script>
+  <script defer src="finder.js?v=6bb9a29596"></script>
   <script defer src="benefits.js?v=cb09f34bbf"></script>
 </head>
 <body id="top">
@@ -60,7 +61,7 @@
           <div class="hero-intro sbp-intro">
             <img class="sbp-symbol" src="assets/sbp-glass-angle.webp" width="550" height="640" alt="">
             <p class="sbp-title">Пополнение в рублях<span class="visually-hidden"> через Систему быстрых платежей</span></p>
-            <p>Подберём карту для поездок и подписок, уточним курс до перевода.</p>
+            <p>Подберём карту для поездок и подписок. Срок выпуска зависит от проверки документов, курс уточним до перевода.</p>
           </div>
           <div class="hero-actions">
             <a class="button primary-button" href="#cards">Выпустить карту<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4.5 12h14m-6-6 6 6-6 6"/></svg></a>
@@ -94,7 +95,7 @@
         <button class="compare-button" type="button" data-compare aria-haspopup="dialog" aria-controls="product-dialog"><svg class="icon" aria-hidden="true"><use href="#i-compare"/></svg>Сравнить карты</button>
       </div>
       <div class="filters" id="filters" role="group" aria-label="Фильтр по задаче">
-        <button type="button" data-filter="all" aria-pressed="true">Все карты <span>4</span></button>
+        <button type="button" data-filter="all" aria-pressed="true">Все карты <span>6</span></button>
         <button type="button" data-filter="travel" aria-pressed="false">Поездки</button>
         <button type="button" data-filter="subscriptions" aria-pressed="false">Подписки</button>
         <button type="button" data-filter="europe" aria-pressed="false">Переводы в Европе</button>
@@ -104,10 +105,12 @@
       <div id="product-grid" class="product-grid"></div>
       <noscript>
         <ul>
-          <li><strong>Orange Card · Великобритания</strong> — поездки, подписки и переводы в евро. Сопровождение Base — от&nbsp;24&nbsp;000&nbsp;₽.</li>
+          <li><strong>Orange Card · Реквизиты США</strong> — виртуальная Visa и пластик для поездок, входящие переводы в USD по ACH и FedWire. Сопровождение Base — от&nbsp;24&nbsp;000&nbsp;₽.</li>
           <li><strong>Gold Card · Болгария</strong> — европейский IBAN, SEPA и SWIFT. Сопровождение Base — от&nbsp;24&nbsp;000&nbsp;₽.</li>
           <li><strong>Ocean Card · США</strong> — выплаты в долларах по ACH и Wire. Сопровождение Base — от&nbsp;24&nbsp;000&nbsp;₽.</li>
-          <li><strong>Ruby Card · Гонконг</strong> — виртуальная карта для онлайн-покупок. Сопровождение Base — от&nbsp;9&nbsp;000&nbsp;₽.</li>
+          <li><strong>Onyx Card · Швейцария</strong> — BIN Пуэрто-Рико, личные реквизиты ACH и Wire, виртуальная карта и пластик.</li>
+          <li><strong>Green Card · Великобритания</strong> — виртуальная Visa для подписок с кешбэком. Сопровождение Base — от&nbsp;12&nbsp;000&nbsp;₽.</li>
+          <li><strong>Ruby Card · Гонконг</strong> — выпуск временно приостановлен.</li>
         </ul>
         <p><a href="https://t.me/vladethlemon">Подобрать карту в Telegram</a></p>
       </noscript>
@@ -121,7 +124,7 @@
           <div><h3><a class="benefit-open" data-benefit="travel" href="#cards">Платить в поездках</a></h3><p>Покупайте в магазинах за границей. Для отеля или аренды авто поможем проверить, примут ли карту для депозита.</p></div>
           <template>
             <img src="assets/benefit-trip-studio.webp" width="960" height="1200" alt="">
-            <p>Для покупок в поездке удобно добавить Orange в Apple Pay или Google Pay. Если в дороге понадобится физическая карта, пластик можно заказать к Orange или Gold.</p>
+            <p>Для покупок в поездке удобно добавить Orange в Apple Pay или Google Pay. Если в дороге понадобится физическая карта, пластик можно заказать к Orange, Gold или Onyx.</p>
             <h3>Если бронируете отель или машину</h3>
             <p>Спросите у отеля или проката, какую карту нужно предъявить при заселении или получении ключей. Уточните, подходит ли дебетовая карта, обязателен ли пластик на имя гостя и какую сумму заблокируют под депозит.</p>
             <a href="#cards" data-benefit-filter="travel">Посмотреть карты для поездки</a>
@@ -129,10 +132,10 @@
         </article>
         <article class="everyday-card everyday-rubles">
           <img class="everyday-object" src="assets/benefit-coins-cutout.webp" loading="lazy" width="776" height="635" alt="">
-          <div><h3><a class="benefit-open" data-benefit="rubles" href="journal/topup.html">Пополнять рублями</a></h3><p>Для Orange и Gold подберём маршрут из российского банка. Курс и комиссию за пополнение через СБП уточним до перевода.</p></div>
+          <div><h3><a class="benefit-open" data-benefit="rubles" href="journal/topup.html">Пополнять рублями</a></h3><p>Для Gold проверим маршрут из российского банка. Курс, комиссию и сумму к зачислению уточним до перевода.</p></div>
           <template>
             <img src="assets/benefit-exchange.webp" width="960" height="640" alt="">
-            <p>Для Orange и Gold проверим, как пополнить карту из ВТБ или Т-Банка. Скажите, из какого банка хотите отправить рубли и сколько нужно получить на карту.</p>
+            <p>Для Gold проверим варианты пополнения из ВТБ или Т-Банка. Orange принимает USDT, USDC и переводы в долларах по личным американским реквизитам.</p>
             <h3>Как узнать итоговую сумму</h3>
             <p>До отправки сверим способ перевода, курс обмена, комиссии и лимит. Так вы заранее увидите две суммы — сколько спишется в рублях и сколько поступит в валюте карты.</p>
             <a href="journal/topup.html">Как пополнить карту из рублей</a>
@@ -144,7 +147,7 @@
             <div class="everyday-wallet-marks"><img src="assets/brands/applepay.svg" loading="lazy" alt="Apple Pay"><img src="assets/brands/googlepay.svg" loading="lazy" alt="Google Pay"></div>
           </div>
           <template>
-            <p>На iPhone можно добавить в Apple Pay карты Orange, Gold и Ocean. Для Google Pay на Android подходят Orange, Ocean и Ruby.</p>
+            <p>На iPhone можно добавить в Apple Pay карты Orange, Gold, Ocean и Green. Для Google Pay на Android подходят Orange, Ocean и Green.</p>
             <h3>До первой покупки</h3>
             <p>Добавьте карту в кошелёк и подтвердите её способом, который предложит эмитент. В магазине за границей проверьте, принимает ли терминал бесконтактные платежи.</p>
             <a href="#wallets">Как добавить карту в телефон</a>
@@ -152,12 +155,12 @@
         </article>
         <article class="everyday-card everyday-plastic">
           <img class="everyday-object" src="assets/benefit-envelope.webp" loading="lazy" width="320" height="320" alt="">
-          <div><h3><a class="benefit-open" data-benefit="plastic" href="#cards">Заказать пластик</a></h3><p>Для Orange и Gold есть доставка в Россию. Стоимость — 150 USD, срок после передачи в доставку — 10–20 дней.</p></div>
+          <div><h3><a class="benefit-open" data-benefit="plastic" href="#cards">Заказать пластик</a></h3><p>К виртуальной Onyx, Orange или Gold можно добавить пластиковую карту за 12 000 ₽.</p></div>
           <template>
-            <p>К виртуальной Orange или Gold можно заказать физическую карту с доставкой в Россию. Ocean и Ruby выпускаются в виртуальном формате.</p>
+            <p>Выберите в заявке «Виртуальная + пластиковая». Пластик доступен для Onyx, Orange и Gold. Green и Ocean выпускаются в виртуальном формате.</p>
             <h3>Сколько заложить до поездки</h3>
-            <p>На доставку после отправки заложите примерно 10–20 дней. Выпуск карты занимает дополнительное время. Доставка стоит 150 USD, а плату за сам выпуск уточним по тарифу выбранной карты.</p>
-            <a href="#cards" data-benefit-filter="travel">Посмотреть Orange и Gold</a>
+            <p>Для Gold ориентир доставки в Россию — 10–20 дней после отправки. Для Orange и Onyx заранее проверим адрес, срок и расходы на доставку.</p>
+            <a href="#cards" data-benefit-filter="travel">Посмотреть карты для поездок</a>
           </template>
         </article>
         <article class="everyday-card everyday-refund">
@@ -190,8 +193,8 @@
       <details class="support-plans" id="packages">
         <summary><span>Что входит в сопровождение</span><span class="support-summary">Base и Plus</span></summary>
         <div class="support-plan-list">
-          <article><h3>Base <span>от 9 000 ₽</span></h3><p>Инструкции по регистрации, проверке личности и пополнению через P2P. Разберём ограничения выбранного сервиса.</p><a href="#cards">Выбрать карту <span aria-hidden="true">↗</span></a></article>
-          <article><h3>Plus <span>по запросу</span></h3><p>Всё из Base, европейская eSIM для регистрации и кодов, личная поддержка и помощь с маршрутом пополнения.</p><a href="https://t.me/vladethlemon?text=Хочу%20уточнить%20условия%20пакета%20Plus" target="_blank" rel="noopener noreferrer">Уточнить условия Plus <span aria-hidden="true">↗</span></a></article>
+          <article><h3>Base <span>от 12 000 ₽</span></h3><p>Инструкции по регистрации, проверке личности и пополнению через P2P. Разберём ограничения выбранного сервиса.</p><a href="#cards">Выбрать карту <span aria-hidden="true">↗</span></a></article>
+          <article><h3>Plus <span>+6 000 ₽ к Base</span></h3><p>Всё из Base, европейская eSIM для регистрации и кодов, личная поддержка и помощь с маршрутом пополнения.</p><a href="#cards">Выбрать карту <span aria-hidden="true">↗</span></a></article>
         </div>
       </details>
     </section>
@@ -534,8 +537,8 @@
       <div class="faq-list">
         <details name="faqs"><summary>За что именно я плачу?</summary><p>За подбор зарубежного платёжного решения и сопровождение по выбранному пакету. Работаем по полной предоплате. Заранее согласуем стоимость услуги и обсудим расходы на обслуживание карты, пополнение и доставку, если она нужна.</p></details>
         <details name="faqs"><summary>Кто открывает счёт и у кого будет доступ?</summary><p>Вы самостоятельно регистрируетесь в сервисе и подтверждаете свою личность. Решение об открытии принимает финансовая организация. Пароли, коды подтверждения и доступ к деньгам остаются у вас.</p></details>
-        <details name="faqs"><summary>Можно ли пополнять карту из России?</summary><p>Для направлений Великобритании и Болгарии есть варианты пополнения из российских банков. Перед выбором уточним доступность маршрута, комиссию, курс и лимиты для вашей операции.</p></details>
-        <details name="faqs"><summary>Можно ли заказать физическую карту?</summary><p>Для Великобритании и Болгарии возможна доставка в Россию. После выпуска и передачи в доставку ориентир — 10–20 дней. Доставка стоит 150 USD. Для США и Гонконга предусмотрена виртуальная карта.</p></details>
+        <details name="faqs"><summary>Можно ли пополнять карту из России?</summary><p>Для Gold проверим варианты перевода из вашего банка, для Green — пополнение из рублей через сервисы пакета Plus. Orange можно пополнить в USDT, USDC или переводом долларов по реквизитам США. Курс, комиссию и лимиты уточним для вашей операции.</p></details>
+        <details name="faqs"><summary>Можно ли заказать физическую карту?</summary><p>Да, для Onyx, Orange и Gold. Опция «Виртуальная + пластиковая» добавляет 12 000 ₽ к выбранному пакету. Для Gold доставка в Россию обычно занимает 10–20 дней после отправки. Условия доставки вашей карты согласуем до заказа.</p></details>
         <details name="faqs"><summary>Что будет, если мне откажут в верификации?</summary><p>При отказе финансовой организации в верификации EuroCards возвращает полную стоимость услуги. Порядок возврата и возможные расходы сторонних сервисов уточним до оплаты.</p></details>
       </div>
     </section>

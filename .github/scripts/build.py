@@ -10,7 +10,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
 ROOT_PAGES = {"index.html", "info.html", "app.html"}
-ASSET = re.compile(r"assets/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\.(?:webp|png|svg|woff2)")
+ASSET = re.compile(r"assets/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\.(?:webp|png|jpg|svg|woff2)")
 LICENSE = re.compile(r"assets/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+-LICENSE\.txt")
 ARTICLE = re.compile(r"journal/[a-z0-9-]+\.html")
 
@@ -75,7 +75,9 @@ def build(destination):
     if not products:
         raise ValueError("Product catalog is empty")
     for product in products:
-        for name in (f"assets/card-{product}.webp", f"assets/catalog-{product}-face.webp"):
+        custom_face = re.search(rf"id: '{product}', name:[^}}]*?face: '([^']+)'", catalog)
+        photos = [custom_face.group(1)] if custom_face else [f"assets/card-{product}.webp", f"assets/catalog-{product}-face.webp"]
+        for name in photos:
             if name not in files:
                 raise ValueError(f"Missing catalog photo: {name}")
 

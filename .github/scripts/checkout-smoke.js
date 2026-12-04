@@ -23,8 +23,19 @@
 
   try {
     if (get('.offer-grid .offer:first-child').id !== 'offer-onyx' || !get('#offer-onyx').classList.contains('offer-featured')) throw new Error('Onyx is not featured');
+    for (const filter of ['travel', 'transfers', 'subscriptions', 'all']) {
+      get('[data-filter="' + filter + '"]').click();
+      get('#offer-onyx');
+    }
     get('#offer-onyx').click();
     requireText(get('h1').textContent, 'Onyx Card');
+    for (const fact of ['Швейцария', 'Пуэрто-Рико', 'ACH', 'Wire', 'кешбэк', 'eSIM']) requireText(get('main').textContent, fact);
+    get('a[href="#order/onyx"]').click();
+    const onyx = window.EuroMiniProducts.find(product => product.id === 'onyx');
+    const startingPrice = window.EuroMiniPricing.basePrice(onyx);
+    get('.checkout-packages label:nth-of-type(2)').click();
+    get('.checkout-formats label:nth-of-type(2)').click();
+    requireText(get('.checkout-total strong').textContent, (startingPrice + 18000) + ' ₽');
     get('.wordmark').click();
     get('#offer-gold').click();
     get('a[href="#order/gold"]').click();

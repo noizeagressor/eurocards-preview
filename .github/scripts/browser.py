@@ -14,9 +14,12 @@ class Catalog(HTMLParser):
         super().__init__()
         self.contacts = []
         self.finder = False
+        self.cards = set()
 
     def handle_starttag(self, tag, items):
         attrs = dict(items)
+        if tag == "h3" and attrs.get("id", "").startswith("tile-"):
+            self.cards.add(attrs["id"][5:])
         if tag == "a" and "catalog-apply" in attrs.get("class", "").split():
             self.contacts.append(urlsplit(attrs["href"]))
         if attrs.get("id") == "finder-launch":
@@ -50,12 +53,13 @@ def rendered_html(url, *flags):
 def check(url):
     catalog = Catalog()
     catalog.feed(rendered_html(url))
-    if not catalog.finder or len(catalog.contacts) != 4 or not all(
-        link.scheme == "https" and link.hostname == "t.me" and len(link.path) > 1 and link.query
+    expected_routes = {f"start=card_{card}" for card in ("onyx", "travel", "gold", "ocean", "uk")}
+    if not catalog.finder or catalog.cards != {"onyx", "orange", "gold", "ocean", "green", "ruby"} or len(catalog.contacts) != 5 or {link.query for link in catalog.contacts} != expected_routes or not all(
+        link.scheme == "https" and link.hostname == "t.me" and link.path == "/eurocardsapp_bot"
         for link in catalog.contacts
     ):
         raise ValueError(f"Catalog actions or card finder did not render at {url}")
-    print(f"Chrome rendered four card application links and the card finder at {url}")
+    print(f"Chrome rendered six cards, five application links and the card finder at {url}")
 
 
 def check_checkout():

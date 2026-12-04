@@ -32,6 +32,16 @@
 #cards .catalog-gold, .product-art.catalog-gold { --face-angle: -12deg; }
 #cards .catalog-ocean, .product-art.catalog-ocean { --face-angle: -14deg; --stage: #c8dfe4; --halo: #ebf5f4; --edge: #d8e3e6; }
 #cards .catalog-ruby, .product-art.catalog-ruby { --face-angle: -13deg; --stage: #efd4db; --halo: #fff1ef; --edge: #ecdadc; }
+#cards .catalog-onyx, .product-art.catalog-onyx { --face-angle: -12deg; --stage: #c9c4d2; --halo: #f5f2fa; --edge: #d7d1de; }
+#cards .catalog-green, .product-art.catalog-green { --face-angle: -10deg; --stage: #b7decb; --halo: #eef9eb; --edge: #cfe4d8; }
+.flag-ch { background: linear-gradient(white,white) center / 56% 17% no-repeat, linear-gradient(white,white) center / 17% 56% no-repeat, #d33242; }
+.catalog-onyx .accent-stone { width: 58%; right: -24%; top: -25%; transform: rotate(12deg); }
+.catalog-green .accent-usdt { width: 33%; right: -19%; top: -1%; transform: rotate(9deg); }
+mini-base-price .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+mini-base-price .sale-prices { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35em; }
+mini-base-price del { color: #686373; font-size: .73em; font-weight: 500; }
+mini-base-price .sale-countdown { display: block; font-size: 11px; line-height: 1.5; font-weight: 500; letter-spacing: 0; color: #64596a; font-variant-numeric: tabular-nums; }
+#cards .catalog-ruby .product-price strong { font-size: 16px; }
 #cards .catalog-featured {
   --edge: #f1d4b9;
   grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr;
@@ -86,7 +96,7 @@
 .catalog-orange .accent-back { width: 34%; left: -21%; top: -6%; transform: rotate(-12deg); }
 .catalog-orange .accent-cashback { width: 25%; right: -17%; top: 21%; transform: rotate(10deg); }
 .catalog-gold .accent-back { width: 39%; right: -23%; top: -10%; transform: rotate(12deg); }
-.product-model .accent-iban-glass { width: 39%; left: -20%; top: 76%; transform: rotate(-8deg); }
+.catalog-orange .accent-ach { width: 39%; left: -20%; top: 76%; transform: rotate(-8deg); }
 .catalog-gold .accent-iban-swift { width: 66%; left: -20%; top: 78%; transform: rotate(-6deg); }
 .catalog-ocean .accent-back { width: 43%; left: -25%; top: 5%; transform: rotate(-10deg); }
 .catalog-ocean .accent-front { width: 37%; right: -22%; top: 28%; transform: rotate(7deg); }
@@ -122,12 +132,11 @@
   font-weight: 650;
   letter-spacing: -.025em;
 }
-#cards .catalog-orange .flag-gb {
+#cards .catalog-orange .flag-us {
   flex: none;
   width: 36px;
   height: 18px;
   border-radius: 3px;
-  background: #012169 url("assets/flag-gb.svg") center / cover no-repeat;
 }
 .catalog-wallets { display: inline-flex; align-items: center; gap: 5px; }
 .catalog-wallets img { width: 52px; height: 29px; padding: 5px 6px; object-fit: contain; background: #fff; border: 1px solid #322b431c; border-radius: 7px; }
