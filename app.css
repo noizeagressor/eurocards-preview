@@ -145,10 +145,8 @@ h1 { font-size: clamp(32px, 6.7vw, 58px); line-height: 1.025; letter-spacing: -.
 [data-theme="dark"] .offer-featured .offer-bottom { border-color: #786054; }
 [data-theme="dark"] .offer-featured .offer-forward { color: #342820; background: #ffe4c7; }
 .detail-body { display: grid; gap: 18px; margin-top: 14px; }
-.conditions, .surface, .purchase { background: var(--surface); border: 1px solid var(--line); border-radius: 19px; padding: 18px; }
-.conditions h2, .purchase h2 { font-size: 22px; line-height: 1.12; letter-spacing: -.048em; }
-.package-jump { display: inline-flex; gap: 7px; align-items: center; min-height: 44px; margin-top: 6px; border: 0; padding: 0; background: transparent; color: inherit; font-size: 13px; font-weight: 640; }
-.package-jump .arrow { width: 15px; transform: rotate(90deg); }
+.conditions, .surface { background: var(--surface); border: 1px solid var(--line); border-radius: 19px; padding: 18px; }
+.conditions h2 { font-size: 22px; line-height: 1.12; letter-spacing: -.048em; }
 .highlights { list-style: none; margin: 14px 0; padding: 0; display: grid; gap: 9px; }
 .highlights li { display: flex; gap: 10px; align-items: baseline; font-size: 14px; }
 .highlights li::before { content: ""; flex: none; display: inline-block; width: 9px; height: 5px; border-left: 1.65px solid var(--accent); border-bottom: 1.65px solid var(--accent); transform: translateY(-2px) rotate(-45deg); }
@@ -156,24 +154,11 @@ h1 { font-size: clamp(32px, 6.7vw, 58px); line-height: 1.025; letter-spacing: -.
 .facts div:last-child { padding-bottom: 0; }
 .facts dd, .facts dt { font-size: 14px; line-height: 1.48; overflow-wrap: anywhere; }
 .facts dt { font-weight: 640; }
-.facts dd, .package-summary p { color: var(--muted); }
-.package-summary { margin-block: 15px; padding-top: 13px; border-top: 1px solid var(--line); }
-.package-summary p { font-size: 13px; line-height: 1.5; }
-.package-summary .package-title { margin: 4px 0; font-weight: 620; color: var(--ink); }
-.package-cover { display: grid; align-items: center; margin: -18px -18px 0; border-radius: 18px 18px 0 0; overflow: hidden; background: #d3bfd7; color: #302036; }
-.package-cover > * { grid-area: 1 / 1; }
-.package-cover img { width: 100%; height: auto; }
-.package-cover h2 { position: relative; margin-inline-start: 18px; font-size: clamp(22px, 3vw, 29px); }
-.package-cover + .package-summary { padding-top: 0; border: 0; }
-.purchase-line { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; justify-content: space-between; }
-.purchase-line h3 { font-size: 21px; line-height: 1.15; letter-spacing: -.045em; }
-#packages-heading { scroll-margin-block: 15px; }
-.purchase-line span { color: var(--muted); font-size: 13px; }
-.purchase-line strong { font-size: 20px; letter-spacing: -.045em; line-height: 1.2; }
+.facts dd { color: var(--muted); }
 .primary-button, .secondary-button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 47px; border: 0; border-radius: 12px; padding: 11px 18px; font-weight: 600; font-size: 14px; line-height: 1.3; text-align: center; }
 .primary-button { background: var(--action); color: var(--on-action); }
 .secondary-button { background: var(--soft); color: var(--ink); }
-.purchase .primary-button { width: 100%; }
+.choose-package { justify-self: stretch; }
 .card-reminder { margin-top: 12px; padding-top: 7px; border-top: 1px solid var(--line); }
 .reminder-button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 3px 4px; margin-left: -4px; border: 0; border-radius: 6px; background: transparent; color: var(--accent); font-size: 14px; font-weight: 580; }
 .reminder-button svg { width: 16px; height: 16px; flex: none; }
@@ -228,10 +213,8 @@ h1 { font-size: clamp(32px, 6.7vw, 58px); line-height: 1.025; letter-spacing: -.
 }
 @media (min-width: 720px) {
   .filters { margin: 23px 0 20px; }
-  .detail-body { grid-template-columns: minmax(0,1.5fr) minmax(0,.9fr); align-items: start; }
-  .purchase { grid-column: 2; grid-row: 1; }
-  .purchase:only-child { grid-column: 1/-1; }
-  .conditions { grid-column: 1; grid-row: 1; }
+  .facts div { grid-template-columns: minmax(140px, .7fr) minmax(0, 2fr); gap: 20px; }
+  .choose-package { justify-self: end; min-width: 220px; }
   .offer-bottom { padding-top: 20px; }
 }
 @media (max-width: 350px) {

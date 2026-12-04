@@ -59,3 +59,6 @@
     transform: translateY(-3px) perspective(750px) rotateY(-10deg) rotate(-12deg);
   }
 }
+.tone-ruby { --tint: #e8bec9; --light: #fff1f3; --shade: #c98e9e; }
+[data-theme="dark"] .tone-ruby { --tint: #593247; --light: #39232c; --shade: #875469; }
+.art-ruby .art-accent { width: 31%; bottom: -3%; left: -13%; transform: rotate(-9deg); }

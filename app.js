@@ -3,14 +3,14 @@
 
   const main = document.querySelector('#mini-main');
   const products = window.EuroMiniProducts || [];
-  const packages = window.EuroMiniPackages;
   const filters = [['all', 'Все'], ['travel', 'Поездки'], ['transfers', 'Переводы'], ['subscriptions', 'Подписки']];
   const accents = {
     onyx: 'onyx-stone.webp',
     travel: 'benefit-suitcase-cutout.webp',
     gold: 'catalog-accent-iban-swift.webp',
     ocean: 'catalog-accent-ach.webp',
-    uk: 'catalog-accent-usdt.webp'
+    uk: 'catalog-accent-usdt.webp',
+    ruby: 'catalog-accent-usdc.webp'
   };
   let filter = 'all';
   let active;
@@ -125,8 +125,10 @@
     updateList();
   }
 
-  function backLink(product) {
-    return `<a class="back-link" href="${product ? '#card/' + product.id : '#catalog'}" data-back>${arrow(true)}${product ? 'К условиям карты' : 'Все карты'}</a>`;
+  function backLink() {
+    const target = parentHash();
+    const label = {catalog: 'Все карты', card: 'К условиям карты', packages: 'К выбору пакета', format: 'К формату карты', order: 'К итогу заявки'}[target.slice(1).split('/')[0]];
+    return `<a class="back-link" href="${target}" data-back>${arrow(true)}${label}</a>`;
   }
 
   function attachReminder(product) {
@@ -145,7 +147,7 @@
           <button type="button" class="reminder-dismiss">Закрыть</button>
         </div>
       </div>`;
-    main.querySelector('.purchase').append(box);
+    main.querySelector('.checkout-form').append(box);
     const button = box.querySelector('button');
     const label = button.querySelector('span');
     const note = box.querySelector('p');
@@ -273,47 +275,37 @@
     main.innerHTML = `${backLink()}<article class="detail tone-${product.id}">
       <div class="detail-hero tone-${product.id}">${art(product, true)}
         <div class="detail-title">${product.country ? `<p class="country">${html(product.country)}</p>` : ''}
-          <h1 tabindex="-1">${html(product.name)}</h1><p class="summary">${html(product.summary)}</p>
-          <button type="button" class="package-jump">Сравнить Base и Plus ${arrow()}</button></div>
+          <h1 tabindex="-1">${html(product.name)}</h1><p class="summary">${html(product.summary)}</p></div>
       </div>
       <div class="detail-body">
         ${product.facts.length || product.highlights.length ? `<section class="conditions"><h2>Возможности карты</h2>
           <ul class="highlights">${product.highlights.map(text => `<li>${html(text)}</li>`).join('')}</ul>
           <dl class="facts">${product.facts.map(([label, value]) => `<div><dt>${html(label)}</dt><dd>${html(value)}</dd></div>`).join('')}</dl>
         </section>` : ''}
-        <section class="purchase" aria-labelledby="packages-heading">
-          <div class="package-cover"><img src="assets/telegram-packages.jpg" width="1200" height="600" loading="lazy" decoding="async" alt="">
-            <h2 id="packages-heading" tabindex="-1">Пакеты<br>EuroCards</h2></div>
-          ${Object.entries(packages).map(([name, plan]) => `<div class="package-summary">
-            <div class="purchase-line"><h3>${name}</h3>${name === 'Base' ? `<strong><mini-base-price data-product="${product.id}"></mini-base-price></strong>` : `<strong>+${window.EuroMiniPricing.plusFee.toLocaleString('ru-RU')} ₽</strong>`}</div>
-            <p class="package-title">${html(plan.title)}</p><p>${html(plan.description)}</p>
-          </div>`).join('')}
-          <a class="primary-button" href="#order/${product.id}">Оформить заявку ${arrow()}</a>
-        </section>
+        <a class="primary-button choose-package" href="#packages/${product.id}">Выбрать пакет ${arrow()}</a>
       </div>
     </article>`;
-    main.querySelector('.package-jump').addEventListener('click', () => {
-      const heading = document.getElementById('packages-heading');
-      heading.scrollIntoView({block: 'start'});
-      heading.focus({preventScroll: true});
-    });
-    attachReminder(product);
   }
 
   function route() {
-    const match = /^#(card|order)\/([a-z]+)$/.exec(location.hash);
+    const match = /^#(card|packages|format|order)\/([a-z]+)$/.exec(location.hash);
     const product = match && products.find(item => item.id === match[2]);
     return product ? { screen: match[1], product } : { screen: 'catalog' };
   }
 
   function parentHash() {
-    return active?.screen === 'order' ? '#card/' + active.product.id : '#catalog';
+    const {screen, product} = active || {};
+    if (!product || screen === 'card') return '#catalog';
+    if (history.state?.euroEdit) return '#order/' + product.id;
+    if (screen === 'order' && window.EuroMiniCheckout?.requiresSummary(product, telegram)) return '#card/' + product.id;
+    const parent = {packages: 'card', format: 'packages', order: 'format'}[screen];
+    return '#' + parent + '/' + product.id;
   }
 
-  function go(hash, replace = false) {
+  function go(hash, replace = false, edit = false) {
     if (hash === location.hash) return;
-    const parent = active?.screen === 'card' ? '#card/' + active.product.id : '#catalog';
-    const state = { euroParent: replace ? null : parent };
+    const parent = active?.product ? '#' + active.screen + '/' + active.product.id : '#catalog';
+    const state = {euroParent: replace ? null : parent, euroEdit: edit};
     const method = replace ? 'replaceState' : 'pushState';
     history[method](state, '', hash);
     render();
@@ -337,7 +329,11 @@
     const { screen, product } = active;
     if (last?.screen === screen && last?.product === product) return;
     if (last?.screen === 'catalog' && screen !== 'catalog') catalogScroll = window.scrollY;
-    if (last?.screen === 'order') window.EuroMiniCheckout?.dispose?.();
+    window.EuroMiniCheckout?.dispose?.();
+    if (['packages', 'format'].includes(screen) && window.EuroMiniCheckout?.requiresSummary(product, telegram)) {
+      go('#order/' + product.id, true);
+      return;
+    }
     document.title = (screen === 'order' ? 'Заявка на ' + product.name : product?.name || 'Зарубежные карты') + ' · EuroCards';
     main.dataset.screen = screen;
     if (!products.length) {
@@ -347,13 +343,23 @@
     if (screen === 'catalog') catalog();
     else if (screen === 'card') { detail(product); track(product, 'view'); }
     else {
-      track(product, 'checkout');
-      main.innerHTML = `${backLink(product)}<div id="order-content"></div>`;
+      if (!last || !['packages', 'format', 'order'].includes(last.screen) || last.product !== product) track(product, 'checkout');
+      main.innerHTML = `${backLink()}<div id="order-content"></div>`;
       const box = document.querySelector('#order-content');
       if (window.EuroMiniCheckout) window.EuroMiniCheckout.open(product, box, {
-        telegram, post: canSend() && (product.id !== 'onyx' || onyxFormatSelection) ? post : null, track: () => track(product, 'handoff')
+        screen, editing: Boolean(history.state?.euroEdit), telegram,
+        post: canSend() && (product.id !== 'onyx' || onyxFormatSelection) ? post : null,
+        track: () => track(product, 'handoff'), back,
+        restart: () => go('#packages/' + product.id, true),
+        updateBack: () => { main.querySelector('.back-link').outerHTML = backLink(); },
+        sync: () => {
+          if (active?.product !== product || active.screen === 'card') return;
+          active = undefined;
+          render();
+        }
       });
       else box.innerHTML = '<h1>Заявка временно недоступна</h1><p><a href="https://t.me/vladethlemon">Написать консультанту</a></p>';
+      if (screen === 'packages' && box.querySelector('.checkout-form')) attachReminder(product);
     }
     paintTelegramBack();
     if (!last) return;
@@ -420,9 +426,9 @@
     } else if (link.hasAttribute('data-back')) {
       event.preventDefault();
       back();
-    } else if (/^#(catalog$|card\/|order\/)/.test(link.getAttribute('href') || '')) {
+    } else if (/^#(catalog$|card\/|packages\/|format\/|order\/)/.test(link.getAttribute('href') || '')) {
       event.preventDefault();
-      go(link.hash);
+      go(link.hash, false, link.hasAttribute('data-edit'));
     }
   });
   window.addEventListener('popstate', render);

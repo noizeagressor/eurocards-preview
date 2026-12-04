@@ -53,13 +53,13 @@ def rendered_html(url, *flags):
 def check(url):
     catalog = Catalog()
     catalog.feed(rendered_html(url))
-    expected_routes = {f"start=card_{card}" for card in ("onyx", "travel", "gold", "ocean", "uk")}
-    if not catalog.finder or catalog.cards != {"onyx", "orange", "gold", "ocean", "green", "ruby"} or len(catalog.contacts) != 5 or {link.query for link in catalog.contacts} != expected_routes or not all(
+    expected_routes = {f"start=card_{card}" for card in ("onyx", "travel", "gold", "ocean", "uk", "ruby")}
+    if not catalog.finder or catalog.cards != {"onyx", "orange", "gold", "ocean", "green", "ruby"} or len(catalog.contacts) != len(expected_routes) or {link.query for link in catalog.contacts} != expected_routes or not all(
         link.scheme == "https" and link.hostname == "t.me" and link.path == "/eurocardsapp_bot"
         for link in catalog.contacts
     ):
         raise ValueError(f"Catalog actions or card finder did not render at {url}")
-    print(f"Chrome rendered six cards, five application links and the card finder at {url}")
+    print(f"Chrome rendered six cards, six application links and the card finder at {url}")
 
 
 def check_checkout():

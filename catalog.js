@@ -3,16 +3,37 @@
 
   const products = [
     {
-      id: 'orange', name: 'Orange Card', country: 'Реквизиты США', flag: 'us',
-      primaryFilter: 'travel', filters: ['travel', 'us'], price: 'от 24 000 ₽',
-      criteria: ['physical', 'ach', 'wire', 'stablecoins'],
+      id: 'onyx', name: 'Onyx Card', country: 'Швейцария', flag: 'ch',
+      primaryFilter: 'us', filters: ['travel', 'subscriptions', 'us'],
+      price: '<mini-base-price class="offer-price" data-product="onyx"></mini-base-price>',
+      face: 'assets/onyx-card-face.webp',
+      criteria: ['physical', 'ach', 'wire'],
+      summary: 'Для поездок, подписок и получения переводов в долларах.',
+      wallets: ['applepay', 'googlepay'],
+      highlights: ['Личные реквизиты ACH и Wire', 'Кешбэк за подходящие покупки', 'Можно заказать пластик'],
+      task: 'Поездки и получение долларов из США',
+      format: 'Виртуальная и физическая', bin: 'Пуэрто-Рико',
+      transfers: 'Личные реквизиты для получения переводов в USD по ACH и Wire',
+      description: 'Юрисдикция сервиса — Швейцария, BIN карты — Пуэрто-Рико. Карту можно добавить в Apple Pay или Google Pay. На личные реквизиты можно получать доллары по ACH и Wire.',
+      fundingShort: 'Входящий перевод ACH или Wire в USD',
+      funding: 'Для получения долларов передайте отправителю свои реквизиты ACH или Wire. Если деньги в рублях, в пакете Plus разберём доступный маршрут из России, курс и расходы до перевода.',
+      feeShort: 'Кешбэк за подходящие покупки. Условия зависят от тарифа',
+      feeTitle: 'Стоимость сопровождения и опций',
+      feeScope: 'К стоимости Base можно добавить пакет Plus и пластиковую карту.',
+      fees: [['Пакет Plus', '+6 000 ₽'], ['Пластик к виртуальной карте', '+12 000 ₽']],
+      check: 'В заявке можно сразу выбрать виртуальную карту с пластиком. Страну доставки и срок для вашего адреса согласуем до заказа.'
+    },
+    {
+      id: 'orange', name: 'Orange Card', country: 'Великобритания', flag: 'gb',
+      primaryFilter: 'travel', filters: ['travel', 'us', 'europe'], price: 'от 24 000 ₽',
+      criteria: ['physical', 'ach', 'wire', 'sepa', 'stablecoins'],
       summary: 'Для покупок в поездках, бронирования отелей и аренды авто.',
       wallets: ['applepay', 'googlepay'],
-      highlights: ['Visa с кредитным BIN и возможностью заказать пластик', 'Личные долларовые реквизиты для ACH и FedWire', 'Кешбэк за подходящие покупки'],
+      highlights: ['Visa с кредитным BIN и возможностью заказать пластик', 'Реквизиты США для ACH и FedWire, переводы в евро по SEPA', 'Кешбэк за подходящие покупки'],
       task: 'Поездки, бронирования и получение долларов',
       format: 'Виртуальная и физическая Visa',
       bin: 'Страну выпуска уточним перед оформлением',
-      transfers: 'Личные реквизиты США для входящих переводов в USD по ACH и FedWire',
+      transfers: 'Личные реквизиты США для входящих переводов в USD по ACH и FedWire. Переводы в EUR по SEPA',
       description: 'Покупки и депозиты оплачиваются из ваших средств. Перед поездкой уточните у отеля или проката, принимают ли они эту карту и нужен ли именной пластик. Для оформления подойдёт внутренний паспорт РФ и нужен адрес проживания в поддерживаемой стране.',
       fundingShort: 'USDT, USDC или входящий перевод в USD',
       funding: 'Переведите USDT или USDC либо получите доллары по личным routing number и account number через ACH или FedWire. Входящие доллары зачисляются в USDC.',
@@ -63,27 +84,6 @@
       check: 'Уточните у отправителя, как он перечислит доллары — по ACH или Wire. Перед оплатой проверим доступность реквизитов для вашей страны проживания.'
     },
     {
-      id: 'onyx', name: 'Onyx Card', country: 'Швейцария', flag: 'ch',
-      primaryFilter: 'us', filters: ['travel', 'subscriptions', 'us'],
-      price: '<mini-base-price class="offer-price" data-product="onyx"></mini-base-price>',
-      face: 'assets/onyx-card-face.webp',
-      criteria: ['physical', 'ach', 'wire'],
-      summary: 'Для поездок, подписок и получения переводов в долларах.',
-      wallets: [],
-      highlights: ['Личные реквизиты ACH и Wire', 'Кешбэк за подходящие покупки', 'Можно заказать пластик'],
-      task: 'Поездки и получение долларов из США',
-      format: 'Виртуальная и физическая', bin: 'Пуэрто-Рико',
-      transfers: 'Личные реквизиты для получения переводов в USD по ACH и Wire',
-      description: 'Юрисдикция сервиса — Швейцария, BIN карты — Пуэрто-Рико. Картой можно оплачивать покупки и подписки, а на личные реквизиты получать доллары по ACH и Wire.',
-      fundingShort: 'Входящий перевод ACH или Wire в USD',
-      funding: 'Для получения долларов передайте отправителю свои реквизиты ACH или Wire. Если деньги в рублях, в пакете Plus разберём доступный маршрут из России, курс и расходы до перевода.',
-      feeShort: 'Кешбэк за подходящие покупки. Условия зависят от тарифа',
-      feeTitle: 'Стоимость сопровождения и опций',
-      feeScope: 'К стоимости Base можно добавить пакет Plus и пластиковую карту.',
-      fees: [['Пакет Plus', '+6 000 ₽'], ['Пластик к виртуальной карте', '+12 000 ₽']],
-      check: 'В заявке можно сразу выбрать виртуальную карту с пластиком. Страну доставки и срок для вашего адреса согласуем до заказа.'
-    },
-    {
       id: 'green', name: 'Green Card', country: 'Великобритания', flag: 'gb',
       primaryFilter: 'subscriptions', filters: ['subscriptions', 'travel'], price: 'от 12 000 ₽',
       face: 'assets/green-card-face.webp',
@@ -103,7 +103,7 @@
     },
     {
       id: 'ruby', name: 'Ruby Card', country: 'Гонконг', flag: 'hk',
-      primaryFilter: 'subscriptions', filters: ['subscriptions'], paused: true, price: 'Выпуск приостановлен',
+      primaryFilter: 'subscriptions', filters: ['subscriptions'], price: 'от 12 000 ₽',
       criteria: ['virtualOnly', 'stablecoins'],
       summary: 'Для подписок и покупок в зарубежных магазинах.',
       wallets: ['googlepay'],
@@ -151,7 +151,7 @@
     orange: ['mailer', 'cashback', 'ach'],
     gold: ['mailer', 'iban-swift'],
     ocean: ['us', 'ach'],
-    ruby: ['usdc', 'usdt'], green: ['usdt'], onyx: ['stone']
+    ruby: ['usdc', 'usdt'], green: ['usdt'], onyx: ['stone', 'cashback', 'ach']
   };
 
   function artwork(product) {
@@ -185,7 +185,7 @@
       .sort((a, b) => Number(b.primaryFilter === filter) - Number(a.primaryFilter === filter));
     grid.classList.toggle('catalog-filtered', !overview);
     grid.innerHTML = visible.map(product => {
-      const featured = overview && product.id === 'orange';
+      const featured = overview && product.id === 'onyx';
       const facts = overview ? product.highlights : product.highlights.slice(0, 2);
       return `
       <article class="product-tile catalog-${product.id}${featured ? ' catalog-featured' : ''}" aria-labelledby="tile-${product.id}">
@@ -265,7 +265,7 @@
         </div>
         <div class="dialog-purchase">
           <div>${product.paused ? '' : '<small>Сопровождение Base</small>'}<strong>${product.price}</strong></div>
-          ${product.paused ? '<button class="catalog-conditions" type="button" data-compare>Сравнить доступные карты</button>' : `<a class="dialog-contact" href="${contactUrl(product)}" target="_blank" rel="noopener noreferrer">Обсудить в Telegram ${arrow}</a>`}
+          ${product.paused ? '<button class="catalog-conditions" type="button" data-compare>Сравнить доступные карты</button>' : `<a class="dialog-contact" href="${product.id === 'ruby' ? botUrl(product) : contactUrl(product)}" target="_blank" rel="noopener noreferrer">${product.id === 'ruby' ? 'Оформить в Telegram' : 'Обсудить в Telegram'} ${arrow}</a>`}
         </div>
         <p class="dialog-note">В стоимость входят подбор сервиса и инструкция по самостоятельной регистрации. Решение о выпуске принимает финансовая организация.</p>
       </div>`, 'detail', trigger, fromComparison ? product.id : '');

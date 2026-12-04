@@ -36,6 +36,7 @@
       format: keepLegacy || product.formats.includes(value?.format) ? value.format : (product.formats[0] ?? legacyFormat),
       promo: typeof value?.promo === 'string' ? value.promo.slice(0, 64) : '',
       requestKey: value?.requestKey || null,
+      expectedPrice: value?.expectedPrice,
       receipt: value?.receipt || null
     };
   }
@@ -51,7 +52,7 @@
   function prefill(product, promo, telegram) {
     const key = draftKey(product, telegram);
     const draft = readDraft(product, key);
-    if (draft.promo !== promo && !draft.receipt) {
+    if (draft.promo !== promo && !draft.requestKey && !draft.receipt) {
       saveDraft(product, key, {...draft, promo, requestKey: null});
     }
   }
@@ -73,6 +74,75 @@
     return format === 'Пластиковая' ? 'Виртуальная + пластиковая' : format;
   }
 
+  function choose(product, form, draft, options, on) {
+    const plans = options.screen === 'packages';
+    const field = plans ? 'plan' : 'format';
+    const values = plans ? Object.keys(packages) : product.formats;
+    const title = plans ? 'Пакет сопровождения' : 'Формат карты';
+    form.innerHTML = `<fieldset class="checkout-options"><legend class="sr-only"></legend>
+      <div class="${plans ? 'checkout-packages' : 'checkout-formats'}"></div></fieldset>
+      <a class="primary-button checkout-next"></a>`;
+    form.querySelector('legend').textContent = title;
+    const group = form.querySelector('fieldset > div');
+    for (const value of values) {
+      const label = document.createElement('label');
+      label.className = 'checkout-choice' + (value === 'Plus' ? ' plan-plus' : '');
+      const plastic = value === 'Пластиковая';
+      label.innerHTML = `<input type="radio">
+        ${plans ? '' : `<span aria-hidden="true" class="format-art${plastic ? ' with-plastic' : ''}">
+          <span class="format-phone"><img alt=""></span>${plastic ? '<img class="format-plastic" alt="">' : ''}</span>`}
+        <span class="choice-copy"><strong class="choice-name"></strong>
+          <span class="choice-price"></span>${plans ? '<span class="plan-purpose"></span><span class="plan-details"></span>' : ''}</span>`;
+      const input = label.querySelector('input');
+      input.name = field;
+      input.value = value;
+      input.checked = value === (values.includes(draft[field]) ? draft[field] : values[0]);
+      label.querySelector('.choice-name').textContent = plans ? value : formatLabel(value);
+      const price = label.querySelector('.choice-price');
+      if (plans) {
+        if (value === 'Base') {
+          const base = document.createElement('mini-base-price');
+          base.dataset.product = product.id;
+          price.append(base);
+        } else {
+          price.textContent = '+ ' + rubles(plusFee) + ' к Base';
+        }
+        label.querySelector('.plan-purpose').textContent = packages[value].title;
+        label.querySelector('.plan-details').textContent = packages[value].description;
+      } else {
+        label.querySelectorAll('img').forEach(image => { image.src = product.asset; });
+        price.textContent = plastic ? '+ ' + rubles(plasticFee) : 'Входит в пакет';
+      }
+      group.append(label);
+    }
+    const next = form.querySelector('.checkout-next');
+    next.href = '#' + (plans && !options.editing ? 'format' : 'order') + '/' + product.id;
+    next.textContent = options.editing ? 'Вернуться к итогу' : plans ? 'Оформить заявку' : 'Проверить заявку';
+    function saveChoice() {
+      const key = draftKey(product, options.telegram);
+      const saved = readDraft(product, key);
+      if (saved.requestKey || saved.receipt) {
+        options.sync();
+        return false;
+      }
+      const value = group.querySelector('input:checked')?.value;
+      if (!value || draft[field] === value) return true;
+      draft[field] = value;
+      if (draft.format === legacyFormat) draft.format = product.formats[0];
+      draft.requestKey = null;
+      saveDraft(product, key, draft);
+      return true;
+    }
+    group.addEventListener('change', saveChoice, on);
+    next.addEventListener('click', event => {
+      if (!saveChoice()) { event.preventDefault(); return; }
+      if (options.editing && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+        event.preventDefault();
+        options.back();
+      }
+    }, on);
+  }
+
   function open(product, container, options = {}) {
     release?.();
     const listeners = new AbortController();
@@ -88,23 +158,25 @@
     let busy = false;
     listeners.signal.addEventListener('abort', () => clearTimeout(checkTimer), {once:true});
 
+    const choosing = ['packages', 'format'].includes(options.screen);
+    const packageScreen = options.screen === 'packages';
+    const title = options.screen === 'format' ? 'Формат карты' : 'Итог заявки';
     container.innerHTML = `
       <section class="checkout" aria-labelledby="checkout-title">
-        <h1 id="checkout-title">Оформление заявки</h1>
+        ${packageScreen ? `<div class="package-cover">
+          <img src="assets/telegram-packages.jpg" alt="" width="1200" height="600">
+          <div><p class="checkout-name"></p><h1 id="checkout-title">Пакеты<br>EuroCards</h1></div>
+        </div>` : `<h1 id="checkout-title">${title}</h1>
         <div class="checkout-product">
           <img alt="" width="94" height="60">
           <div><strong class="checkout-name"></strong><small class="checkout-country"></small></div>
-        </div>
-        <div class="checkout-form">
-        <fieldset class="checkout-options">
-          <legend>Пакет сопровождения</legend>
-          <div class="checkout-packages"></div>
-          <p class="checkout-hint" id="plan-info" aria-live="polite"></p>
-        </fieldset>
-        <fieldset class="checkout-options checkout-formats">
-          <legend>Формат карты</legend>
-          <div></div>
-        </fieldset>
+        </div>`}
+        <div class="checkout-form">${choosing ? '' : `
+        <dl class="order-summary">
+          <div><dt>Пакет</dt><dd class="order-plan"></dd><dd><a data-edit href="#packages/${product.id}" aria-label="Изменить пакет">Изменить</a></dd></div>
+          <div><dt>Формат</dt><dd class="order-format"></dd><dd><a data-edit href="#format/${product.id}" aria-label="Изменить формат">Изменить</a></dd></div>
+        </dl>
+        <mini-base-price hidden data-product="${product.id}"></mini-base-price>
         <div class="checkout-promo">
           <label for="order-promo">Промокод <small>если есть</small></label>
           <input id="order-promo" name="promo" type="text" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="promo-response">
@@ -117,8 +189,7 @@
         <a class="primary-button checkout-send" target="_blank" rel="noopener noreferrer">Открыть заявку в Telegram <span aria-hidden="true">↗</span></a>
         <button type="button" class="checkout-copy">Скопировать текст заявки</button>
         <span class="checkout-copy-status" role="status"></span>
-        <textarea class="checkout-manual" rows="7" aria-label="Текст заявки для копирования" readonly hidden></textarea>
-        </div>
+        <textarea class="checkout-manual" rows="7" aria-label="Текст заявки для копирования" readonly hidden></textarea>`}</div>
         <div class="checkout-receipt" hidden>
           <h2 tabindex="-1"></h2><p class="receipt-summary"></p><p class="receipt-total"></p>
           <p>Менеджер проверит условия и согласует с вами следующий шаг в Telegram. Оплата на этом этапе не требуется.</p>
@@ -129,57 +200,19 @@
       </section>`;
     const panel = container.querySelector('.checkout');
     const get = selector => panel.querySelector(selector);
-    get('.checkout-product img').src = product.asset;
     get('.checkout-name').textContent = product.name;
-    get('.checkout-country').textContent = product.country || '';
-    get('.checkout-country').hidden = !product.country;
+    if (!packageScreen) {
+      get('.checkout-product img').src = product.asset;
+      get('.checkout-country').textContent = product.country || '';
+      get('.checkout-country').hidden = !product.country;
+    }
 
-    function radio(group, value, selected, title, caption) {
-      const label = document.createElement('label');
-      label.className = 'checkout-choice';
-      const input = document.createElement('input');
-      input.type = 'radio';
-      input.name = group;
-      input.value = value;
-      input.checked = value === selected;
-      const main = document.createElement('span');
-      main.textContent = title;
-      label.append(input, main);
-      if (caption) {
-        const small = document.createElement('small');
-        small.textContent = caption;
-        label.append(small);
-      }
-      return label;
+    if (choosing) {
+      choose(product, get('.checkout-form'), draft, options, on);
+      return;
     }
-    for (const plan of Object.keys(packages)) {
-      const choice = radio('plan', plan, draft.plan, plan, plan === 'Plus' ? '+ ' + rubles(plusFee) : '');
-      if (plan === 'Base') {
-        const price = document.createElement('mini-base-price');
-        price.dataset.product = product.id;
-        const caption = document.createElement('small');
-        caption.append(price);
-        choice.append(caption);
-      }
-      const purpose = document.createElement('small');
-      purpose.className = 'plan-purpose';
-      purpose.textContent = packages[plan].title;
-      choice.append(purpose);
-      get('.checkout-packages').append(choice);
-    }
-    const formatGroup = get('.checkout-formats div');
-    if (product.formats.length > 1) {
-      for (const format of product.formats) {
-        const caption = format === 'Пластиковая' ? '+ ' + rubles(plasticFee) : 'Включена';
-        formatGroup.append(radio('format', format, draft.format, formatLabel(format), caption));
-      }
-      if (draft.format === legacyFormat) {
-        formatGroup.append(radio('format', legacyFormat, draft.format, legacyFormat, 'В ранее отправленной заявке'));
-      }
-    } else {
-      formatGroup.textContent = formatLabel(draft.format);
-      formatGroup.className = 'checkout-only-format';
-    }
+    get('.order-plan').textContent = draft.plan;
+    get('.order-format').textContent = formatLabel(draft.format);
     const promo = get('#order-promo');
     const send = get('.checkout-send');
     const manual = get('.checkout-manual');
@@ -200,6 +233,7 @@
     }
 
     function totalAmount() {
+      if (draft.requestKey && draft.expectedPrice !== undefined) return draft.expectedPrice;
       if (serverQuote != null) return serverQuote;
       if (validation?.valid && Number.isSafeInteger(validation.final_price)) return validation.final_price;
       const base = window.EuroMiniPricing.basePrice(product);
@@ -224,9 +258,13 @@
       const url = new URL(manager);
       url.searchParams.set('text', 'Здравствуйте! Моя заявка EuroCards №' + id + ' на ' + product.name + '.');
       get('.receipt-chat').href = url.href;
+      options.updateBack();
     }
 
     function message() {
+      if (draft.requestKey && !draft.receipt) {
+        return 'Здравствуйте! Прошу проверить статус заявки на ' + product.name + '. Код заявки для сверки: ' + draft.requestKey;
+      }
       const lines = [
         'Здравствуйте! Хочу оформить заявку EuroCards.',
         'Карта: ' + [product.name, product.country].filter(Boolean).join(' · '),
@@ -239,8 +277,6 @@
     }
 
     function update() {
-      const planInfo = get('#plan-info');
-      if (planInfo.textContent !== packages[draft.plan].description) planInfo.textContent = packages[draft.plan].description;
       displayedAmount = totalAmount();
       const amount = total();
       if (totalPrice.textContent !== amount) totalPrice.textContent = amount;
@@ -248,10 +284,9 @@
       const hint = get('#promo-response');
       hint.textContent = !code ? '' : product.id === 'uk' && code.toUpperCase() === 'EUROCARDS'
         ? 'Условия акции — скидка 50% на первый год платного тарифа Green Card. Менеджер уточнит, действует ли она для вас. Сопровождение оплачивается отдельно.'
-        : validation?.message || (native ? 'Проверяем промокод…' : 'Код будет в заявке. Менеджер проверит, какая скидка доступна.');
+        : validation?.message || (draft.requestKey ? 'Промокод указан в заявке.' : native ? 'Проверяем промокод…' : 'Код будет в заявке. Менеджер проверит, какая скидка доступна.');
       const url = new URL(manager);
-      const reconciliation = draft.requestKey && !error.hidden ? '\nКод заявки для сверки: ' + draft.requestKey : '';
-      url.searchParams.set('text', message() + reconciliation);
+      url.searchParams.set('text', message());
       send.href = url.href;
       copyStatus.textContent = '';
       manual.hidden = true;
@@ -277,7 +312,7 @@
       serverQuote = null;
       const version = ++validationVersion;
       const code = draft.promo.trim();
-      if (native && code && !(product.id === 'uk' && code.toUpperCase() === 'EUROCARDS') && !draft.receipt) {
+      if (native && code && !(product.id === 'uk' && code.toUpperCase() === 'EUROCARDS') && !draft.receipt && !draft.requestKey) {
         checkTimer = setTimeout(() => validate(version), 400);
       }
       update();
@@ -294,26 +329,21 @@
     }
 
     function changed() {
-      const oldChoice = formatGroup.querySelector('input[value="' + legacyFormat + '"]');
-      if (oldChoice) {
-        oldChoice.closest('label').remove();
-        if (draft.format === legacyFormat) draft.format = product.formats[0];
-        formatGroup.querySelector('input[value="' + draft.format + '"]').checked = true;
+      if (draft.format === legacyFormat) {
+        draft.format = product.formats[0];
+        get('.order-format').textContent = formatLabel(draft.format);
       }
       draft.requestKey = null;
+      delete draft.expectedPrice;
       draft.receipt = null;
       saveDraft(product, key, draft);
       error.hidden = true;
       send.hidden = native;
       refresh();
     }
-    panel.addEventListener('change', event => {
-      if (event.target.name === 'plan') draft.plan = event.target.value;
-      else if (event.target.name === 'format') draft.format = event.target.value;
-      else return;
-      changed();
-    }, on);
     promo.addEventListener('input', () => {
+      const saved = readDraft(product, key);
+      if (saved.requestKey || saved.receipt) { options.sync(); return; }
       draft.promo = promo.value;
       changed();
     }, on);
@@ -334,6 +364,10 @@
     submit.addEventListener('click', async () => {
       if (busy || draft.receipt || !confirmDisplayedPrice()) return;
       const saved = readDraft(product, key);
+      if ((saved.requestKey || saved.receipt) && (saved.plan !== draft.plan || saved.format !== draft.format || saved.promo !== draft.promo || saved.requestKey !== draft.requestKey)) {
+        options.sync();
+        return;
+      }
       if (saved.plan === draft.plan && saved.format === draft.format && saved.promo === draft.promo) {
         draft.requestKey ||= saved.requestKey;
         if (saved.receipt) {
@@ -347,17 +381,20 @@
       validationVersion++;
       error.hidden = true;
       send.hidden = true;
-      const controls = panel.querySelectorAll('fieldset, #order-promo, .checkout-submit');
+      get('.order-summary').inert = true;
+      const controls = panel.querySelectorAll('#order-promo, .checkout-submit');
       controls.forEach(el => { el.disabled = true; });
       submit.textContent = 'Отправляем…';
       draft.requestKey ||= requestId();
+      if (draft.expectedPrice === undefined) draft.expectedPrice = displayedAmount;
       saveDraft(product, key, draft);
       const requestKey = draft.requestKey;
+      options.updateBack();
       try {
         const receipt = await options.post('orders/request', {
           bank_id: product.id, tier: draft.plan.toLowerCase(), format: selectedFormat(),
           promo_code: draft.promo.trim() || null, request_key: requestKey,
-          expected_price: displayedAmount
+          expected_price: draft.expectedPrice
         });
         if (!receipt?.id) throw new Error('Empty receipt');
         if (readDraft(product, key).requestKey !== requestKey) return;
@@ -366,9 +403,17 @@
         if (!listeners.signal.aborted) {
           showReceipt();
           get('.checkout-receipt h2').focus();
-        }
+        } else options.sync();
       } catch (failure) {
-        if (listeners.signal.aborted) return;
+        const latest = readDraft(product, key);
+        if (latest.receipt || latest.requestKey !== requestKey) { options.sync(); return; }
+        if ([400, 409, 422].includes(failure.status)) {
+          draft.requestKey = null;
+          delete draft.expectedPrice;
+          saveDraft(product, key, draft);
+        }
+        if (listeners.signal.aborted) { options.sync(); return; }
+        options.updateBack();
         error.hidden = false;
         if (failure.status === 409) {
           if (Number.isSafeInteger(failure.detail?.price)) {
@@ -390,13 +435,12 @@
         busy = false;
         submit.textContent = 'Отправить заявку';
         controls.forEach(el => { el.disabled = false; });
+        lockChoices();
       }
     }, on);
     get('.receipt-another').addEventListener('click', () => {
       changed();
-      get('.checkout-receipt').hidden = true;
-      get('.checkout-form').hidden = false;
-      submit.focus();
+      options.restart();
     }, on);
     get('.checkout-copy').addEventListener('click', async () => {
       if (!confirmDisplayedPrice()) return;
@@ -416,9 +460,28 @@
     submit.hidden = !native;
     send.hidden = native;
     if (native) get('.checkout-note').textContent = 'Бот зарегистрирует заявку с выбранными условиями. Менеджер свяжется с вами в Telegram. Оплата пока не требуется.';
+    function lockChoices() {
+      get('.order-summary').querySelectorAll('[data-edit]').forEach(link => { link.hidden = Boolean(draft.requestKey); });
+      get('.order-summary').inert = false;
+      promo.readOnly = Boolean(draft.requestKey);
+    }
+    if (draft.requestKey && !draft.receipt) {
+      error.hidden = false;
+      error.textContent = 'Подтверждение пока не получено. Повторите отправку с теми же условиями или уточните статус у менеджера.';
+      send.hidden = false;
+      send.textContent = 'Открыть чат с менеджером ↗';
+    }
+    lockChoices();
     refresh();
     if (draft.receipt) showReceipt();
   }
 
-  window.EuroMiniCheckout = {open, prefill, dispose() { release?.(); release = null; }};
+  window.EuroMiniCheckout = {
+    open, prefill,
+    requiresSummary(product, telegram) {
+      const draft = readDraft(product, draftKey(product, telegram));
+      return Boolean(draft.requestKey || draft.receipt);
+    },
+    dispose() { release?.(); release = null; }
+  };
 })();
