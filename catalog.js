@@ -23,7 +23,7 @@
     },
     {
       id: 'gold', name: 'Gold Card', country: 'Болгария', flag: 'bg',
-      primaryFilter: 'europe', filters: ['travel', 'europe'], price: 'от 20 000 ₽',
+      primaryFilter: 'europe', filters: ['travel', 'europe'], price: 'от 24 000 ₽',
       criteria: ['physical', 'iban', 'sepa', 'swift', 'rubTopup', 'sepaInstant'],
       summary: 'Для зарплаты в евро и европейских переводов.',
       wallets: ['applepay'],

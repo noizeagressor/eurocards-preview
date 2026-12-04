@@ -22,6 +22,7 @@
   }
 
   try {
+    if (get('.offer-grid .offer:first-child').id !== 'offer-onyx' || !get('#offer-onyx').classList.contains('offer-featured')) throw new Error('Onyx is not featured');
     get('#offer-onyx').click();
     requireText(get('h1').textContent, 'Onyx Card');
     get('.wordmark').click();
@@ -31,19 +32,19 @@
     const formats = document.querySelectorAll('.checkout-formats label');
     requireText(plans[1].textContent, '+6 000 ₽');
     requireText(formats[1].textContent, '+12 000 ₽');
-    requireText(checkGold(20000), 'Base');
+    requireText(checkGold(24000), 'Base');
     plans[1].click();
-    requireText(checkGold(26000), 'Plus');
+    requireText(checkGold(30000), 'Plus');
     const promo = get('#order-promo');
     if (promo.disabled || promo.readOnly) throw new Error('Promo field is unavailable');
     promo.value = 'ТЕСТ & +';
     promo.dispatchEvent(new Event('input', {bubbles: true}));
     formats[1].click();
-    const message = checkGold(38000);
+    const message = checkGold(42000);
     requireText(message, 'Виртуальная + пластиковая');
     requireText(message, 'ТЕСТ & +');
     plans[0].click();
-    checkGold(32000);
+    checkGold(36000);
     document.documentElement.dataset.checkoutCheck = 'passed';
   } catch (error) {
     document.documentElement.dataset.checkoutCheck = error.message;

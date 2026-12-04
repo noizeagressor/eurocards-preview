@@ -71,12 +71,6 @@
     return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
   }
 
-  function estimate(product, plan, format) {
-    const extra = (plan === 'Plus' ? plusFee : 0) + (format === 'Пластиковая' ? plasticFee : 0);
-    if (product.price != null) return 'от ' + rubles(product.price + extra);
-    return extra ? 'База по запросу + ' + rubles(extra) : 'По запросу';
-  }
-
   function formatLabel(format) {
     return format === 'Пластиковая' ? 'Виртуальная + пластиковая' : format;
   }
@@ -89,6 +83,8 @@
     const key = draftKey(product, options.telegram);
     const draft = readDraft(product, key);
     let validation;
+    let serverQuote;
+    let displayedAmount;
     let validationVersion = 0;
     let checkTimer;
     let busy = false;
@@ -159,8 +155,15 @@
       return label;
     }
     for (const plan of Object.keys(packages)) {
-      const caption = plan === 'Plus' ? '+ ' + rubles(plusFee) : estimate(product, 'Base', 'Виртуальная');
-      get('.checkout-packages').append(radio('plan', plan, draft.plan, plan, caption));
+      const choice = radio('plan', plan, draft.plan, plan, plan === 'Plus' ? '+ ' + rubles(plusFee) : '');
+      if (plan === 'Base') {
+        const price = document.createElement('mini-base-price');
+        price.dataset.product = product.id;
+        const caption = document.createElement('small');
+        caption.append(price);
+        choice.append(caption);
+      }
+      get('.checkout-packages').append(choice);
     }
     const formatGroup = get('.checkout-formats div');
     if (product.formats.length > 1) {
@@ -187,9 +190,20 @@
       return draft.format === 'Виртуальная' ? 'virtual' : 'ask';
     }
 
+    function extraFees() {
+      return (draft.plan === 'Plus' ? plusFee : 0) + (draft.format === 'Пластиковая' ? plasticFee : 0);
+    }
+
+    function totalAmount() {
+      if (serverQuote != null) return serverQuote;
+      if (validation?.valid && Number.isSafeInteger(validation.final_price)) return validation.final_price;
+      const base = window.EuroMiniPricing.basePrice(product);
+      return base == null ? null : base + extraFees();
+    }
+
     function total() {
-      return validation?.valid && Number.isSafeInteger(validation.final_price)
-        ? 'от ' + rubles(validation.final_price) : estimate(product, draft.plan, draft.format);
+      if (displayedAmount != null) return 'от ' + rubles(displayedAmount);
+      return extraFees() ? 'База по запросу + ' + rubles(extraFees()) : 'По запросу';
     }
 
     function showReceipt() {
@@ -221,6 +235,7 @@
 
     function update() {
       get('#plan-info').textContent = packages[draft.plan];
+      displayedAmount = totalAmount();
       const amount = total();
       if (totalPrice.textContent !== amount) totalPrice.textContent = amount;
       const code = draft.promo.trim();
@@ -253,12 +268,23 @@
     function refresh() {
       clearTimeout(checkTimer);
       validation = null;
+      serverQuote = null;
       const version = ++validationVersion;
       const code = draft.promo.trim();
       if (native && code && !(product.id === 'uk' && code.toUpperCase() === 'EUROCARDS') && !draft.receipt) {
         checkTimer = setTimeout(() => validate(version), 400);
       }
       update();
+    }
+
+    panel.addEventListener('basepricechange', refresh, on);
+    function confirmDisplayedPrice() {
+      const previous = displayedAmount;
+      get('mini-base-price').updatePrice();
+      if (previous === displayedAmount) return true;
+      error.hidden = false;
+      error.textContent = 'Стоимость изменилась. Проверьте обновлённый итог и подтвердите заявку ещё раз.';
+      return false;
     }
 
     function changed() {
@@ -289,11 +315,12 @@
     }
     get('.receipt-chat').addEventListener('click', openChat, on);
     send.addEventListener('click', event => {
+      if (!confirmDisplayedPrice()) { event.preventDefault(); return; }
       options.track?.();
       openChat(event);
     }, on);
     submit.addEventListener('click', async () => {
-      if (busy || draft.receipt) return;
+      if (busy || draft.receipt || !confirmDisplayedPrice()) return;
       const saved = readDraft(product, key);
       if (saved.plan === draft.plan && saved.format === draft.format && saved.promo === draft.promo) {
         draft.requestKey ||= saved.requestKey;
@@ -318,7 +345,7 @@
         const receipt = await options.post('orders/request', {
           bank_id: product.id, tier: draft.plan.toLowerCase(), format: selectedFormat(),
           promo_code: draft.promo.trim() || null, request_key: requestKey,
-          expected_price: validation?.valid ? validation.final_price : null
+          expected_price: displayedAmount
         });
         if (!receipt?.id) throw new Error('Empty receipt');
         if (readDraft(product, key).requestKey !== requestKey) return;
@@ -331,7 +358,12 @@
       } catch (failure) {
         if (listeners.signal.aborted) return;
         error.hidden = false;
-        if (failure.status === 409) refresh();
+        if (failure.status === 409) {
+          if (Number.isSafeInteger(failure.detail?.price)) {
+            serverQuote = failure.detail.price;
+            validation = {message: 'Условия изменились. Проверьте новую сумму.'};
+          } else refresh();
+        }
         error.textContent = failure.status === 409
           ? 'Условия изменились. Проверьте обновлённый итог и нажмите «Отправить заявку» ещё раз.'
           : failure.status === 401 || failure.status === 403
@@ -356,6 +388,7 @@
       submit.focus();
     }, on);
     get('.checkout-copy').addEventListener('click', async () => {
+      if (!confirmDisplayedPrice()) return;
       const text = message();
       try {
         await navigator.clipboard.writeText(text);

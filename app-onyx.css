@@ -1,0 +1,61 @@
+.offer-featured.tone-onyx, .detail-hero.tone-onyx {
+  --onyx-ink: #211d2b;
+  --onyx-secondary: #544d60;
+  --onyx-line: #bfb9cc;
+  --onyx-button: #302c3b;
+  --onyx-button-ink: #fff;
+  color: var(--onyx-ink);
+  border-color: var(--onyx-line);
+  background: radial-gradient(ellipse at 77% 28%, #faf8fc 0%, transparent 54%),
+    linear-gradient(115deg, #eeeaf2 4%, #d7d2e0 66%, #b4b1c2);
+}
+[data-theme="dark"] :is(.offer-featured, .detail-hero).tone-onyx {
+  --onyx-ink: #f7f5fa;
+  --onyx-secondary: #d3ccdb;
+  --onyx-line: #57515f;
+  --onyx-button: #eee9f2;
+  --onyx-button-ink: #282430;
+  background: radial-gradient(ellipse at 76% 32%, #777181 0%, transparent 55%),
+    linear-gradient(115deg, #28252f 4%, #393541 65%, #4f4a59);
+}
+.offer-featured.tone-onyx :is(.country, .summary),
+.detail-hero.tone-onyx .detail-title :is(.country, .summary) { color: var(--onyx-secondary); }
+.detail-hero.tone-onyx .detail-title { color: var(--onyx-ink); }
+.offer-featured.tone-onyx .offer-forward { color: var(--onyx-button-ink); background: var(--onyx-button); }
+.offer-featured.tone-onyx .offer-bottom { border-color: var(--onyx-line); gap: 12px; }
+.offer-featured.tone-onyx .offer-price { font-size: clamp(20px, 3vw, 25px); letter-spacing: -.045em; }
+.offer-featured.tone-onyx .sale-prices del { color: var(--onyx-secondary); font-size: .73em; }
+.offer-featured.tone-onyx .sale-countdown { color: var(--onyx-secondary); letter-spacing: 0; }
+.offer-featured.tone-onyx .offer-copy { padding-top: 0; }
+.offer-featured.tone-onyx h2 { font-size: clamp(33px, 6vw, 52px); }
+.art-onyx .art-object {
+  width: min(52cqw, 106cqh);
+  transform: translate(-6%, 8%);
+}
+.art-onyx .art-object::before {
+  width: 120%;
+  height: 24%;
+  right: -17%;
+  bottom: -19%;
+  background: radial-gradient(ellipse closest-side, #2018294a, #20182916 63%, transparent);
+}
+.art-onyx .card-face {
+  transform: perspective(750px) rotateY(-12deg) rotate(-13deg);
+  filter: drop-shadow(0 3px 2px #19151c24);
+}
+.art-onyx .art-accent, .offer-featured .art-onyx .art-accent {
+  width: 61%;
+  right: -29%;
+  top: -30%;
+  z-index: 0;
+  transform: rotate(12deg);
+}
+@media (min-width: 540px) {
+  .offer-featured.tone-onyx .offer-copy { padding-top: clamp(22px, 3vw, 34px); }
+  .offer-featured .art-onyx .art-object { width: min(60cqw, 95cqh); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .offer-featured:hover .art-onyx .card-face {
+    transform: translateY(-3px) perspective(750px) rotateY(-10deg) rotate(-12deg);
+  }
+}

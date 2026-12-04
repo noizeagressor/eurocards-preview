@@ -9,21 +9,38 @@
   <meta name="description" content="Подберите зарубежную карту для поездок, подписок и переводов и оформите заявку на сопровождение EuroCards.">
   <title>Карты · EuroCards</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="app.css?v=c29b148ac8">
-  <link rel="stylesheet" href="app-checkout.css?v=c5e24a0448">
-  <script defer src="telegram-web-app.js?v=67e190efbd"></script>
-  <script defer src="app-products.js?v=900712571e"></script>
-  <script defer src="app-checkout.js?v=186ea75687"></script>
-  <script defer src="app.js?v=3e5ba0c91a"></script>
+  <script src="telegram-web-app.js?v=67e190efbd"></script>
+  <script src="app-theme.js?v=34702a847d"></script>
+  <link rel="stylesheet" href="app.css?v=2ead0522cf">
+  <link rel="stylesheet" href="app-checkout.css?v=e0183d13e0">
+  <link rel="stylesheet" href="app-onyx.css?v=b50ce4e9e0">
+  <script defer src="app-products.js?v=902f7cc691"></script>
+  <script defer src="app-checkout.js?v=429941c10b"></script>
+  <script defer src="app.js?v=747f70c780"></script>
 </head>
 <body>
   <a class="skip" href="#mini-main">К содержанию</a>
   <header class="app-header wrap">
     <a class="wordmark" href="#catalog" aria-label="EuroCards, в каталог">EURO<span>CARDS</span></a>
-    <a class="support" href="https://t.me/vladethlemon" target="_blank" rel="noopener noreferrer" data-support>
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14v-2a9 9 0 0 1 18 0v3a5 5 0 0 1-5 5h-2"/><rect x="3" y="11" width="4" height="7" rx="2"/><rect x="17" y="11" width="4" height="7" rx="2"/></svg>
-      Поддержка
-    </a>
+    <div class="header-actions">
+      <label class="theme-switch" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <g class="theme-auto"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></g>
+          <g class="theme-light"><circle cx="12" cy="12" r="3.6"/><path d="M12 2.5v2m0 15v2M2.5 12h2m15 0h2M5.3 5.3l1.5 1.5m10.4 10.4 1.5 1.5m0-13.4-1.5 1.5M6.8 17.2l-1.5 1.5"/></g>
+          <path class="theme-dark" d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.4 8.4 0 1 0 10.4 10.4Z"/>
+        </svg>
+        <span aria-hidden="true">Тема</span>
+        <select id="theme-choice" aria-label="Тема оформления">
+          <option value="auto">Как в системе</option>
+          <option value="light">Светлая</option>
+          <option value="dark">Тёмная</option>
+        </select>
+      </label>
+      <a class="support" href="https://t.me/vladethlemon" target="_blank" rel="noopener noreferrer" data-support>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14v-2a9 9 0 0 1 18 0v3a5 5 0 0 1-5 5h-2"/><rect x="3" y="11" width="4" height="7" rx="2"/><rect x="17" y="11" width="4" height="7" rx="2"/></svg>
+        Поддержка
+      </a>
+    </div>
   </header>
   <main class="wrap" id="mini-main" tabindex="-1">
     <p class="loading" role="status">Открываем каталог…</p>

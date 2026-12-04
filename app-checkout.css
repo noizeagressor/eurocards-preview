@@ -38,3 +38,10 @@
 .checkout-receipt h2 { font-size: 23px; letter-spacing: -.045em; }
 .checkout-receipt p { margin-top: 10px; font-size: 14px; color: var(--muted); }
 .checkout-receipt .receipt-total { color: var(--ink); font-weight: 600; }
+mini-base-price { display: block; min-width: 0; font-variant-numeric: tabular-nums; }
+mini-base-price .sale-prices { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 8px; color: inherit; font: inherit; }
+.sale-prices del { font-size: .82em; font-weight: 500; text-decoration-thickness: 1.5px; }
+.sale-prices b { font-weight: 720; }
+mini-base-price .sale-countdown { display: block; margin-top: 3px; color: inherit; font-size: 11px; font-weight: 550; line-height: 1.4; letter-spacing: 0; }
+.checkout-choice mini-base-price { color: var(--ink); }
+.purchase-line mini-base-price .sale-prices { font: inherit; color: var(--ink); }

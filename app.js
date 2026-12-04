@@ -5,13 +5,12 @@
   const products = window.EuroMiniProducts || [];
   const filters = [['all', 'Все'], ['travel', 'Поездки'], ['transfers', 'Переводы'], ['subscriptions', 'Подписки']];
   const accents = {
+    onyx: 'onyx-stone.webp',
     travel: 'benefit-suitcase-cutout.webp',
     gold: 'catalog-accent-iban-swift.webp',
     ocean: 'catalog-accent-ach.webp',
     uk: 'catalog-accent-usdt.webp'
   };
-  const currency = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 });
-  const darkPreference = matchMedia('(prefers-color-scheme: dark)');
   let filter = 'all';
   let active;
   let telegram;
@@ -29,13 +28,15 @@
     if (!telegram?.initData || !telegram.initDataUnsafe?.user?.id || !apiOrigin?.startsWith('https://')) return;
     const timer = new AbortController();
     const timeout = setTimeout(() => timer.abort(), 1500);
+    const started = performance.now();
     try {
       const response = await fetch(apiOrigin + '/api/v1/health', {
         signal: timer.signal, redirect: 'error', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer'
       });
       if (response.ok && response.headers.get('content-type')?.includes('application/json')) {
         const info = await response.json();
-        checkoutAvailable = info.checkout_version === 1 && info.bot_id === '8408096186';
+        checkoutAvailable = info.checkout_version === 1 && info.pricing_version === 2 && info.bot_id === '8408096186';
+        if (checkoutAvailable) window.EuroMiniPricing?.setServerTime(info.server_time, (started + performance.now()) / 2);
       }
     } catch { /* The manager chat is available while the order service is offline. */ }
     finally { clearTimeout(timeout); }
@@ -54,6 +55,9 @@
       if (!response.ok) {
         const error = new Error('Request failed');
         error.status = response.status;
+        if (response.status === 409) {
+          try { error.detail = (await response.json()).detail; } catch {}
+        }
         throw error;
       }
       return await response.json();
@@ -66,10 +70,6 @@
 
   function html(value) {
     return String(value).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
-  }
-
-  function price(product) {
-    return product.price == null ? 'По запросу' : 'от ' + currency.format(product.price);
   }
 
   function arrow(back = false) {
@@ -88,14 +88,14 @@
   }
 
   function tile(product) {
-    const featured = product.id === 'travel' && filter === 'all';
+    const featured = product.id === 'onyx' && filter === 'all';
     return `<a class="offer tone-${product.id}${featured ? ' offer-featured' : ''}" id="offer-${product.id}" href="#card/${product.id}" aria-labelledby="name-${product.id} price-${product.id}">
       ${art(product, featured)}
       <div class="offer-copy">
         ${product.country ? `<p class="country">${html(product.country)}</p>` : ''}
         <h2 id="name-${product.id}">${html(product.name)}</h2>
         <p class="summary">${html(product.summary)}</p>
-        <div class="offer-bottom"><span id="price-${product.id}" class="offer-price">${price(product)}</span>
+        <div class="offer-bottom"><mini-base-price data-product="${product.id}" id="price-${product.id}" class="offer-price"></mini-base-price>
           <span class="offer-forward" aria-hidden="true">${featured ? '<span>Условия карты</span>' : ''}${arrow()}</span></div>
       </div>
     </a>`;
@@ -277,7 +277,7 @@
           <ul class="highlights">${product.highlights.map(text => `<li>${html(text)}</li>`).join('')}</ul>
           <dl class="facts">${product.facts.map(([label, value]) => `<div><dt>${html(label)}</dt><dd>${html(value)}</dd></div>`).join('')}</dl>
         </section>` : ''}
-        <div class="purchase"><div class="purchase-line"><span>Сопровождение Base</span><strong>${price(product)}</strong></div>
+        <div class="purchase"><div class="purchase-line"><span>Сопровождение Base</span><strong><mini-base-price data-product="${product.id}"></mini-base-price></strong></div>
           <a class="primary-button" href="#order/${product.id}">Оформить заявку ${arrow()}</a>
         </div>
       </div>
@@ -353,22 +353,11 @@
     }
   }
 
-  function theme() {
-    const dark = telegram ? telegram.colorScheme === 'dark' : darkPreference.matches;
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    const color = dark ? '#151922' : '#f6f7fa';
-    document.querySelector('meta[name="theme-color"]').content = color;
-    if (telegram?.isVersionAtLeast?.('6.9')) telegram.setHeaderColor(color);
-    if (telegram?.isVersionAtLeast?.('6.1')) telegram.setBackgroundColor(color);
-  }
-
   function attachTelegram() {
     const app = window.Telegram?.WebApp;
     if (!app || telegram || (!app.initData && (!app.platform || app.platform === 'unknown'))) return;
     telegram = app;
-    telegram.onEvent?.('themeChanged', theme);
     if (app.isVersionAtLeast?.('6.1')) app.BackButton?.onClick(back);
-    theme();
     app.ready();
     app.expand();
   }
@@ -387,6 +376,16 @@
     url.searchParams.delete('promo');
     history.replaceState(history.state, '', url.pathname + url.search + url.hash);
   }
+
+  main.addEventListener('basepricechange', event => {
+    const featured = event.target.closest('.offer-featured');
+    if (!featured) return;
+    const {product, amount} = event.detail;
+    const saving = product.price - amount;
+    featured.querySelector('.summary').textContent = saving > 0
+      ? 'Скидка ' + saving.toLocaleString('ru-RU') + ' ₽ на оформление с пакетом Base или Plus.'
+      : product.summary;
+  });
 
   document.addEventListener('click', event => {
     const button = event.target.closest('[data-filter]');
@@ -414,9 +413,9 @@
   });
   window.addEventListener('popstate', render);
   window.addEventListener('hashchange', render);
-  darkPreference.addEventListener('change', theme);
+  window.addEventListener('pageshow', event => { if (event.persisted && checkoutAvailable) checkCheckout(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && checkoutAvailable) checkCheckout(); });
   attachTelegram();
   readLaunchLink();
-  theme();
   checkCheckout().then(render);
 })();
