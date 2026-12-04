@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#314ee9"/><path d="M16 15h32v8H25v5h20v8H25v6h23v8H16z" fill="white"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <title>EuroCards</title>
+  <style>
+    path { fill: #17161a; }
+    @media (prefers-color-scheme: dark) {
+      path { fill: #fffaf2; }
+    }
+  </style>
+  <path d="M0 2h8v3H3v2h5v2H3v2h5v3H0z M11 2h5v3h-5z M8 5h3v2H8z M8 9h3v2H8z M11 11h5v3h-5z"/>
+</svg>
