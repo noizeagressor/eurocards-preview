@@ -53,16 +53,16 @@ def rendered_html(url, *flags):
 def check(url):
     catalog = Catalog()
     catalog.feed(rendered_html(url))
-    expected_routes = {f"start=card_{card}" for card in ("onyx", "travel", "gold", "ocean", "uk", "ruby")}
-    if not catalog.finder or catalog.cards != {"onyx", "orange", "gold", "ocean", "green", "ruby"} or len(catalog.contacts) != len(expected_routes) or {link.query for link in catalog.contacts} != expected_routes or not all(
-        link.scheme == "https" and link.hostname == "t.me" and link.path == "/eurocardsapp_bot"
+    expected_routes = {f"packages/{card}" for card in ("onyx", "travel", "gold", "ocean", "uk", "ruby")}
+    if not catalog.finder or catalog.cards != {"onyx", "orange", "gold", "ocean", "green", "ruby"} or len(catalog.contacts) != len(expected_routes) or {link.fragment for link in catalog.contacts} != expected_routes or not all(
+        not link.netloc and not link.scheme and link.path == "app.html"
         for link in catalog.contacts
     ):
         raise ValueError(f"Catalog actions or card finder did not render at {url}")
     print(f"Chrome rendered six cards, six application links and the card finder at {url}")
 
 
-def check_checkout():
+def check_checkout(viewport):
     app = Path("app.html").resolve()
     probe = Path(__file__).with_name("checkout-smoke.js").resolve().as_uri()
     with tempfile.NamedTemporaryFile(dir=app.parent, suffix=".html", delete=False) as file:
@@ -71,15 +71,16 @@ def check_checkout():
         template = app.read_text(encoding="utf-8")
         page.write_text(template.replace("</head>", f'<script defer src="{probe}"></script></head>'), encoding="utf-8")
         checkout = CheckoutResult()
-        checkout.feed(rendered_html(page.as_uri(), "--no-proxy-server", "--host-resolver-rules=MAP telegram.org ~NOTFOUND"))
+        checkout.feed(rendered_html(page.as_uri(), f"--window-size={viewport}", "--no-proxy-server", "--host-resolver-rules=MAP telegram.org ~NOTFOUND"))
         if checkout.outcome != "passed":
             raise ValueError(f"Mini App checkout: {checkout.outcome or 'browser check did not run'}")
     finally:
         page.unlink()
-    print("Chrome verified Onyx, Gold totals and the populated order link without sending a message.")
+    print(f"Chrome verified website checkout, discounted and invalid codes, guest receipt and Mini App retries at {viewport}.")
 
 
 if __name__ == "__main__":
     check(sys.argv[1] if len(sys.argv) > 1 else Path("index.html").resolve().as_uri())
     if len(sys.argv) == 1:
-        check_checkout()
+        for viewport in ("390,844", "1440,900"):
+            check_checkout(viewport)

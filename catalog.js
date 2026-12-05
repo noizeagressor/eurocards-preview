@@ -168,14 +168,10 @@
     return `<span class="product-country"><span aria-hidden="true" class="flag flag-${product.flag}"></span>${product.country}</span>`;
   }
 
-  function contactUrl(product) {
-    const message = `Здравствуйте! Хочу обсудить ${product.name} (${product.country}).`;
-    return `https://t.me/vladethlemon?text=${encodeURIComponent(message)}`;
-  }
-
-  function botUrl(product) {
+  function checkoutUrl(product) {
     const id = {orange: 'travel', green: 'uk'}[product.id] || product.id;
-    return 'https://t.me/eurocardsapp_bot?start=card_' + id;
+    const promo = new URLSearchParams(location.search).get('promo')?.trim().slice(0, 64);
+    return 'app.html' + (promo ? '?' + new URLSearchParams({promo}) : '') + '#packages/' + id;
   }
 
   function showProducts(filter) {
@@ -206,7 +202,7 @@
           <div class="catalog-order">
             <div class="product-price"><strong>${product.price}</strong>${product.paused ? '' : '<small>Сопровождение Base</small>'}</div>
             <div class="catalog-actions">
-              ${product.paused ? '' : `<a class="catalog-apply" href="${botUrl(product)}" target="_blank" rel="noopener noreferrer" aria-label="Оформить ${product.name} в Telegram">Оформить карту</a>`}
+              ${product.paused ? '' : `<a class="catalog-apply" href="${checkoutUrl(product)}" aria-label="Оформить ${product.name} на сайте">Оформить карту</a>`}
               <button class="catalog-conditions" type="button" data-product="${product.id}" aria-haspopup="dialog" aria-controls="product-dialog" aria-label="Условия ${product.name}">Условия ${arrow}</button>
             </div>
           </div>
@@ -265,7 +261,7 @@
         </div>
         <div class="dialog-purchase">
           <div>${product.paused ? '' : '<small>Сопровождение Base</small>'}<strong>${product.price}</strong></div>
-          ${product.paused ? '<button class="catalog-conditions" type="button" data-compare>Сравнить доступные карты</button>' : `<a class="dialog-contact" href="${product.id === 'ruby' ? botUrl(product) : contactUrl(product)}" target="_blank" rel="noopener noreferrer">${product.id === 'ruby' ? 'Оформить в Telegram' : 'Обсудить в Telegram'} ${arrow}</a>`}
+          ${product.paused ? '<button class="catalog-conditions" type="button" data-compare>Сравнить доступные карты</button>' : `<a class="dialog-contact" href="${checkoutUrl(product)}">Выбрать пакет ${arrow}</a>`}
         </div>
         <p class="dialog-note">В стоимость входят подбор сервиса и инструкция по самостоятельной регистрации. Решение о выпуске принимает финансовая организация.</p>
       </div>`, 'detail', trigger, fromComparison ? product.id : '');

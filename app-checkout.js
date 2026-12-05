@@ -35,6 +35,7 @@
       plan: value?.plan === 'Plus' ? 'Plus' : 'Base',
       format: keepLegacy || product.formats.includes(value?.format) ? value.format : (product.formats[0] ?? legacyFormat),
       promo: typeof value?.promo === 'string' ? value.promo.slice(0, 64) : '',
+      contact: typeof value?.contact === 'string' ? value.contact : '',
       requestKey: value?.requestKey || null,
       expectedPrice: value?.expectedPrice,
       receipt: value?.receipt || null
@@ -152,6 +153,7 @@
     const draft = readDraft(product, key);
     let validation;
     let serverQuote;
+    let quoteState = 'idle';
     let displayedAmount;
     let validationVersion = 0;
     let checkTimer;
@@ -171,7 +173,7 @@
           <img alt="" width="94" height="60">
           <div><strong class="checkout-name"></strong><small class="checkout-country"></small></div>
         </div>`}
-        <div class="checkout-form">${choosing ? '' : `
+        <form class="checkout-form" novalidate>${choosing ? '' : `
         <dl class="order-summary">
           <div><dt>Пакет</dt><dd class="order-plan"></dd><dd><a data-edit href="#packages/${product.id}" aria-label="Изменить пакет">Изменить</a></dd></div>
           <div><dt>Формат</dt><dd class="order-format"></dd><dd><a data-edit href="#format/${product.id}" aria-label="Изменить формат">Изменить</a></dd></div>
@@ -181,18 +183,24 @@
           <label for="order-promo">Промокод <small>если есть</small></label>
           <input id="order-promo" name="promo" type="text" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="promo-response">
           <p id="promo-response" class="checkout-hint" aria-live="polite"></p>
+          ${options.guest ? `<a class="promo-bot" href="https://t.me/eurocardsapp_bot?start=card_${product.id}" target="_blank" rel="noopener noreferrer" hidden>Применить персональный код в Telegram ↗</a>` : ''}
         </div>
+        ${options.guest ? `<div class="checkout-contact">
+          <label for="order-contact">Как с вами связаться?</label>
+          <input id="order-contact" name="contact" type="text" maxlength="254" required autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="contact-hint" placeholder="@username, телефон или email">
+          <p id="contact-hint" class="checkout-hint">По этому контакту менеджер ответит на вашу заявку.</p>
+        </div>` : ''}
         <div class="checkout-total" role="status" aria-atomic="true"><span>Итого</span><strong></strong></div>
         <p class="checkout-note">В Telegram откроется готовая заявка. Нажмите «Отправить» в чате — менеджер получит выбранные условия и уточнит стоимость.</p>
-        <button type="button" class="primary-button checkout-submit" hidden>Отправить заявку</button>
+        <button type="submit" class="primary-button checkout-submit" hidden>Отправить заявку</button>
         <p class="checkout-error" role="status" hidden></p>
         <a class="primary-button checkout-send" target="_blank" rel="noopener noreferrer">Открыть заявку в Telegram <span aria-hidden="true">↗</span></a>
         <button type="button" class="checkout-copy">Скопировать текст заявки</button>
         <span class="checkout-copy-status" role="status"></span>
-        <textarea class="checkout-manual" rows="7" aria-label="Текст заявки для копирования" readonly hidden></textarea>`}</div>
+        <textarea class="checkout-manual" rows="7" aria-label="Текст заявки для копирования" readonly hidden></textarea>`}</form>
         <div class="checkout-receipt" hidden>
           <h2 tabindex="-1"></h2><p class="receipt-summary"></p><p class="receipt-total"></p>
-          <p>Менеджер проверит условия и согласует с вами следующий шаг в Telegram. Оплата на этом этапе не требуется.</p>
+          <p>${options.guest ? 'Менеджер свяжется с вами по указанному контакту.' : 'Менеджер согласует с вами следующий шаг в Telegram.'} Оплата на этом этапе не требуется.</p>
           <a class="primary-button receipt-chat" target="_blank" rel="noopener noreferrer">Написать менеджеру</a>
           <button type="button" class="checkout-copy receipt-another">Оформить ещё одну заявку</button>
         </div>
@@ -222,6 +230,15 @@
     const error = get('.checkout-error');
     const native = Boolean(options.post);
     promo.value = draft.promo;
+    const contact = get('#order-contact');
+    if (contact) {
+      contact.value = draft.contact;
+      contact.addEventListener('input', () => {
+        contact.setCustomValidity('');
+        draft.contact = contact.value;
+        saveDraft(product, key, draft);
+      }, on);
+    }
 
     function selectedFormat() {
       if (draft.format === 'Пластиковая') return 'with_plastic';
@@ -234,7 +251,7 @@
 
     function totalAmount() {
       if (draft.requestKey && draft.expectedPrice !== undefined) return draft.expectedPrice;
-      if (serverQuote != null) return serverQuote;
+      if (serverQuote !== undefined && (options.guest || serverQuote != null)) return serverQuote;
       if (validation?.valid && Number.isSafeInteger(validation.final_price)) return validation.final_price;
       const base = window.EuroMiniPricing.basePrice(product);
       return base == null ? null : base + extraFees();
@@ -278,13 +295,25 @@
 
     function update() {
       displayedAmount = totalAmount();
-      const amount = total();
+      const needsQuote = options.guest && !draft.requestKey && !draft.receipt;
+      const amount = needsQuote && quoteState !== 'ready'
+        ? (quoteState === 'error' ? 'Расчёт недоступен' : 'Рассчитываем…')
+        : needsQuote && displayedAmount != null ? rubles(displayedAmount) : total();
       if (totalPrice.textContent !== amount) totalPrice.textContent = amount;
       const code = draft.promo.trim();
       const hint = get('#promo-response');
-      hint.textContent = !code ? '' : product.id === 'uk' && code.toUpperCase() === 'EUROCARDS'
+      hint.textContent = !code ? '' : !options.guest && product.id === 'uk' && code.toUpperCase() === 'EUROCARDS'
         ? 'Условия акции — скидка 50% на первый год платного тарифа Green Card. Менеджер уточнит, действует ли она для вас. Сопровождение оплачивается отдельно.'
         : validation?.message || (draft.requestKey ? 'Промокод указан в заявке.' : native ? 'Проверяем промокод…' : 'Код будет в заявке. Менеджер проверит, какая скидка доступна.');
+      if (options.guest) {
+        const invalid = Boolean(code && validation?.valid === false && quoteState === 'ready');
+        get('.promo-bot').hidden = !invalid;
+        promo.setAttribute('aria-invalid', String(invalid));
+        if (!busy) {
+          submit.disabled = needsQuote && (quoteState === 'loading' || invalid);
+          submit.textContent = needsQuote && quoteState === 'error' ? 'Повторить расчёт' : 'Отправить заявку';
+        }
+      }
       const url = new URL(manager);
       url.searchParams.set('text', message());
       send.href = url.href;
@@ -294,14 +323,26 @@
 
     async function validate(version) {
       try {
-        const result = await options.post('promocodes/validate', {
+        const result = options.guest ? await options.post('web/quote', {
+          bank_id: product.id, tier: draft.plan.toLowerCase(), format: selectedFormat(), promo_code: draft.promo.trim() || null
+        }) : await options.post('promocodes/validate', {
           code: draft.promo.trim(), product_id: product.id, tier: draft.plan.toLowerCase(), format: selectedFormat()
         });
         if (version !== validationVersion || listeners.signal.aborted) return;
-        validation = result;
-      } catch {
+        if (options.guest) {
+          if (!result || !(result.price === null || Number.isSafeInteger(result.price)) || typeof result.promo_applied !== 'boolean') throw new Error('Invalid quote');
+          serverQuote = result.price;
+          quoteState = 'ready';
+          validation = {valid: result.promo_applied, message: result.message};
+        } else validation = result;
+      } catch (failure) {
         if (version !== validationVersion || listeners.signal.aborted) return;
-        validation = {message: 'Сейчас код проверить не удалось. Менеджер уточнит условия.'};
+        if (options.guest) {
+          quoteState = 'error';
+          error.hidden = false;
+          error.textContent = failure.status === 429 ? 'Слишком много попыток. Повторите расчёт чуть позже.' : 'Не удалось получить стоимость. Проверьте соединение и повторите расчёт.';
+        }
+        validation = {message: 'Сейчас код проверить не удалось.'};
       }
       update();
     }
@@ -309,11 +350,13 @@
     function refresh() {
       clearTimeout(checkTimer);
       validation = null;
-      serverQuote = null;
+      serverQuote = undefined;
       const version = ++validationVersion;
       const code = draft.promo.trim();
-      if (native && code && !(product.id === 'uk' && code.toUpperCase() === 'EUROCARDS') && !draft.receipt && !draft.requestKey) {
-        checkTimer = setTimeout(() => validate(version), 400);
+      if (native && !draft.receipt && !draft.requestKey &&
+          (options.guest || (code && !(product.id === 'uk' && code.toUpperCase() === 'EUROCARDS')))) {
+        quoteState = 'loading';
+        checkTimer = setTimeout(() => validate(version), code ? 400 : 0);
       }
       update();
     }
@@ -361,8 +404,16 @@
       options.track?.();
       openChat(event);
     }, on);
-    submit.addEventListener('click', async () => {
+    get('.checkout-form').addEventListener('submit', async event => {
+      event.preventDefault();
       if (busy || draft.receipt || !confirmDisplayedPrice()) return;
+      if (options.guest && !draft.requestKey) {
+        if (quoteState === 'error') { error.hidden = true; refresh(); return; }
+        if (quoteState !== 'ready' || (draft.promo.trim() && !validation?.valid)) return;
+        if (!contact.value.trim()) contact.setCustomValidity('Укажите Telegram, номер телефона или email.');
+        if (!contact.reportValidity()) return;
+        draft.contact = contact.value.trim();
+      }
       const saved = readDraft(product, key);
       if ((saved.requestKey || saved.receipt) && (saved.plan !== draft.plan || saved.format !== draft.format || saved.promo !== draft.promo || saved.requestKey !== draft.requestKey)) {
         options.sync();
@@ -382,7 +433,7 @@
       error.hidden = true;
       send.hidden = true;
       get('.order-summary').inert = true;
-      const controls = panel.querySelectorAll('#order-promo, .checkout-submit');
+      const controls = panel.querySelectorAll('#order-promo, #order-contact, .checkout-submit');
       controls.forEach(el => { el.disabled = true; });
       submit.textContent = 'Отправляем…';
       draft.requestKey ||= requestId();
@@ -391,14 +442,17 @@
       const requestKey = draft.requestKey;
       options.updateBack();
       try {
-        const receipt = await options.post('orders/request', {
+        const receipt = await options.post(options.guest ? 'web/orders' : 'orders/request', {
           bank_id: product.id, tier: draft.plan.toLowerCase(), format: selectedFormat(),
           promo_code: draft.promo.trim() || null, request_key: requestKey,
-          expected_price: draft.expectedPrice
+          expected_price: draft.expectedPrice,
+          ...(options.guest ? {contact: draft.contact} : {})
         });
         if (!receipt?.id) throw new Error('Empty receipt');
         if (readDraft(product, key).requestKey !== requestKey) return;
         draft.receipt = {id: receipt.id, price: receipt.price, promoApplied: receipt.promo_applied};
+        draft.contact = '';
+        if (contact) contact.value = '';
         saveDraft(product, key, draft);
         if (!listeners.signal.aborted) {
           showReceipt();
@@ -415,19 +469,26 @@
         if (listeners.signal.aborted) { options.sync(); return; }
         options.updateBack();
         error.hidden = false;
-        if (failure.status === 409) {
+        if (options.guest && [400, 409, 422].includes(failure.status)) {
+          refresh();
+        } else if (failure.status === 409) {
           if (Number.isSafeInteger(failure.detail?.price)) {
             serverQuote = failure.detail.price;
             validation = {message: 'Условия изменились. Проверьте новую сумму.'};
           } else refresh();
         }
-        error.textContent = failure.status === 409
-          ? 'Условия изменились. Проверьте обновлённый итог и нажмите «Отправить заявку» ещё раз.'
-          : failure.status === 401 || failure.status === 403
-          ? 'Сеанс Telegram закончился. Откройте приложение заново из бота или передайте заявку менеджеру.'
-          : failure.status === 422 || failure.status === 400
-          ? 'Проверьте выбранные условия и промокод. Можно сразу обсудить их с менеджером.'
-          : 'Подтверждение пока не получено. Повторите отправку или уточните статус у менеджера.';
+        let explanation = 'Подтверждение пока не получено. Повторите отправку или уточните статус у менеджера.';
+        if (failure.status === 429) explanation = 'Слишком много попыток. Повторите отправку через минуту.';
+        if (failure.status === 409) explanation = 'Условия изменились. Проверьте обновлённый итог и нажмите «Отправить заявку» ещё раз.';
+        if (!options.guest && [401, 403].includes(failure.status)) explanation = 'Сеанс Telegram закончился. Откройте приложение заново из бота или передайте заявку менеджеру.';
+        if ([400, 422].includes(failure.status)) {
+          explanation = typeof failure.detail === 'string' ? failure.detail : 'Проверьте выбранные условия и промокод.';
+          if (contact && Array.isArray(failure.detail) && failure.detail.some(item => item.loc?.includes('contact'))) {
+            explanation = 'Укажите @имя в Telegram, телефон с кодом страны или полный email.';
+            contact.setCustomValidity(explanation);
+          }
+        }
+        error.textContent = explanation;
         send.hidden = false;
         send.textContent = 'Открыть чат с менеджером ↗';
         update();
@@ -436,6 +497,7 @@
         submit.textContent = 'Отправить заявку';
         controls.forEach(el => { el.disabled = false; });
         lockChoices();
+        if (options.guest) update();
       }
     }, on);
     get('.receipt-another').addEventListener('click', () => {
@@ -459,11 +521,14 @@
     }, on);
     submit.hidden = !native;
     send.hidden = native;
-    if (native) get('.checkout-note').textContent = 'Бот зарегистрирует заявку с выбранными условиями. Менеджер свяжется с вами в Telegram. Оплата пока не требуется.';
+    if (native) get('.checkout-note').textContent = options.guest ? 'Заявка будет отправлена менеджеру EuroCards. Оплата на этом этапе не требуется.' :
+      'Бот зарегистрирует заявку с выбранными условиями. Менеджер свяжется с вами в Telegram. Оплата пока не требуется.';
+    if (options.guest) get('.checkout-copy').hidden = true;
     function lockChoices() {
       get('.order-summary').querySelectorAll('[data-edit]').forEach(link => { link.hidden = Boolean(draft.requestKey); });
       get('.order-summary').inert = false;
       promo.readOnly = Boolean(draft.requestKey);
+      if (contact) contact.readOnly = Boolean(draft.requestKey);
     }
     if (draft.requestKey && !draft.receipt) {
       error.hidden = false;

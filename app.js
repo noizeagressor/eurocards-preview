@@ -46,19 +46,21 @@
   }
 
   async function post(path, body, keepalive = false) {
-    if (!canSend()) throw new Error('Telegram login required');
+    const guest = path.startsWith('web/');
+    if (!guest && !canSend()) throw new Error('Telegram login required');
     const timer = new AbortController();
     const timeout = setTimeout(() => timer.abort(), 9000);
     try {
       const response = await fetch(apiOrigin + '/api/v1/' + path, {
         method: 'POST', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer',
-        headers: {'Content-Type': 'application/json', 'X-Telegram-Init-Data': telegram.initData},
+        headers: guest ? {'Content-Type': 'application/json'} :
+          {'Content-Type': 'application/json', 'X-Telegram-Init-Data': telegram.initData},
         body: JSON.stringify(body), signal: timer.signal, keepalive
       });
       if (!response.ok) {
         const error = new Error('Request failed');
         error.status = response.status;
-        if (response.status === 409) {
+        if ([409, 422, 429].includes(response.status)) {
           try { error.detail = (await response.json()).detail; } catch {}
         }
         throw error;
@@ -348,7 +350,8 @@
       const box = document.querySelector('#order-content');
       if (window.EuroMiniCheckout) window.EuroMiniCheckout.open(product, box, {
         screen, editing: Boolean(history.state?.euroEdit), telegram,
-        post: canSend() && (product.id !== 'onyx' || onyxFormatSelection) ? post : null,
+        guest: !telegram?.initData,
+        post: !telegram?.initData || (canSend() && (product.id !== 'onyx' || onyxFormatSelection)) ? post : null,
         track: () => track(product, 'handoff'), back,
         restart: () => go('#packages/' + product.id, true),
         updateBack: () => { main.querySelector('.back-link').outerHTML = backLink(); },
@@ -386,7 +389,7 @@
   function readLaunchLink() {
     const url = new URL(location.href);
     if (!url.searchParams.has('open') && !url.searchParams.has('promo')) return;
-    const match = /^(card|order)\/([a-z]+)$/.exec(url.searchParams.get('open') || '');
+    const match = /^(card|packages|format|order)\/([a-z]+)$/.exec(url.searchParams.get('open') || url.hash.slice(1));
     const product = match && products.find(item => item.id === match[2]);
     if (product) {
       const promo = (url.searchParams.get('promo') || '').trim().slice(0, 64);

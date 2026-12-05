@@ -39,7 +39,7 @@
 .order-summary dd:first-of-type { font-size: 15px; font-weight: 620; }
 .order-summary dd:last-child { grid-column: 2; grid-row: 1 / 3; }
 .order-summary a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: 13px; }
-.checkout-promo > label { display: block; margin-bottom: 10px; font-size: 16px; font-weight: 650; }
+.checkout-promo > label, .checkout-contact > label { display: block; margin-bottom: 10px; font-size: 16px; font-weight: 650; }
 @media (min-width: 520px) {
   .checkout-packages { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .checkout-packages .checkout-choice { padding-right: 17px; }
@@ -47,10 +47,11 @@
 }
 .checkout-choice:has(:focus-visible), .checkout input:focus-visible, .checkout textarea:focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
 .checkout .checkout-hint, .checkout-note { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 9px 0 0; }
-.checkout-promo { margin-block: 24px; }
+.checkout-promo, .checkout-contact { margin-block: 24px; }
+.checkout .promo-bot { display: inline-block; margin-top: 6px; padding-block: 5px; font-size: 13px; color: var(--accent); }
 .checkout-promo label small { margin-left: 4px; font-size: 12px; font-weight: 450; color: var(--muted); }
-.checkout-promo input, .checkout-manual { box-sizing: border-box; width: 100%; color: var(--ink); background: var(--surface); padding: 12px 14px; border: 1px solid var(--line); border-radius: 13px; font: inherit; font-size: 16px; }
-.checkout-promo input { min-height: 47px; }
+.checkout-promo input, .checkout-contact input, .checkout-manual { box-sizing: border-box; width: 100%; color: var(--ink); background: var(--surface); padding: 12px 14px; border: 1px solid var(--line); border-radius: 13px; font: inherit; font-size: 16px; }
+.checkout-promo input, .checkout-contact input { min-height: 47px; }
 .checkout .checkout-hint:empty { margin: 0; }
 .checkout-total { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; padding-top: 18px; border-top: 1px solid var(--line); }
 .checkout-total span { font-size: 14px; }

@@ -6,6 +6,33 @@
     return element;
   }
   const compact = text => text.replace(/\s/g, '').toLowerCase();
+  const guestOrders = [];
+  window.fetch = async (url, options) => {
+    const body = JSON.parse(options.body);
+    if (options.headers['X-Telegram-Init-Data']) throw new Error('Guest sent Telegram credentials');
+    let data;
+    if (url.endsWith('/web/quote')) {
+      const card = window.EuroMiniProducts.find(item => item.id === body.bank_id);
+      const amount = window.EuroMiniPricing.basePrice(card) + (body.tier === 'plus' ? 6000 : 0) +
+        (body.format === 'with_plastic' ? 12000 : 0);
+      const valid = body.promo_code === 'CLIENT10';
+      data = {price: valid ? amount * .9 : amount, promo_applied: valid,
+        message: valid ? 'Скидка 10%' : 'Код не подходит к этой заявке.'};
+    } else if (url.endsWith('/web/orders')) {
+      guestOrders.push(body);
+      if (guestOrders.length === 1) throw new Error('Lost response');
+      data = {id: 230, price: body.expected_price, promo_applied: true};
+    } else throw new Error('Unexpected public endpoint ' + url);
+    return new Response(JSON.stringify(data), {status: 200});
+  };
+  async function until(predicate) {
+    for (let i = 0; i < 80; i++) {
+      if (predicate()) return;
+      await new Promise(resolve => setTimeout(resolve, 12));
+    }
+    throw new Error('Timed out waiting for checkout');
+  }
+  const quoted = () => until(() => /₽/.test(get('.checkout-total strong').textContent));
   function requireText(text, part) {
     if (!compact(text).includes(compact(part))) throw new Error(`Missing "${part}" in "${text}"`);
   }
@@ -99,6 +126,7 @@
     click('input[value="Пластиковая"]');
     click('.checkout-next');
     screen('order');
+    await quoted();
     requireText(get('.checkout-total strong').textContent, (startingPrice + 18000) + ' ₽');
 
     click('.wordmark');
@@ -108,10 +136,12 @@
     click('.checkout-next');
     requireText(get('.checkout-formats').textContent, '+12 000 ₽');
     click('.checkout-next');
+    await quoted();
     requireText(checkGold(24000), 'Base');
     click('[data-edit][href="#packages/gold"]');
     click('input[value="Plus"]');
     await returnToSummary();
+    await quoted();
     requireText(checkGold(30000), 'Plus');
     const promo = get('#order-promo');
     if (promo.disabled || promo.readOnly) throw new Error('Promo field is unavailable');
@@ -120,13 +150,33 @@
     click('[data-edit][href="#format/gold"]');
     click('input[value="Пластиковая"]');
     await returnToSummary();
+    await quoted();
     const message = checkGold(42000);
     requireText(message, 'Виртуальная + пластиковая');
     requireText(message, 'ТЕСТ & +');
     click('[data-edit][href="#packages/gold"]');
     click('input[value="Base"]');
     await returnToSummary();
+    await quoted();
     checkGold(36000);
+    if (!get('.checkout-submit').disabled || get('.promo-bot').hidden) throw new Error('Invalid code allowed');
+    const code = get('#order-promo');
+    code.value = 'CLIENT10';
+    code.dispatchEvent(new Event('input'));
+    await quoted();
+    requireText(get('.checkout-total strong').textContent, '32 400 ₽');
+    click('.checkout-submit');
+    if (guestOrders.length || document.activeElement !== get('#order-contact')) throw new Error('Missing contact accepted');
+    get('#order-contact').value = 'buyer@example.test';
+    get('#order-contact').dispatchEvent(new Event('input'));
+    click('.checkout-submit');
+    await until(() => !get('.checkout-submit').disabled);
+    click('.checkout-submit');
+    await until(() => !get('.checkout-receipt').hidden);
+    if (guestOrders.length !== 2 || JSON.stringify(guestOrders[0]) !== JSON.stringify(guestOrders[1]) ||
+        !guestOrders[0].request_key || guestOrders[0].expected_price !== 32400 || guestOrders[0].promo_code !== 'CLIENT10' ||
+        guestOrders[0].contact !== 'buyer@example.test') throw new Error('Guest retry or payload incorrect');
+    requireText(get('.checkout-receipt h2').textContent, '230');
 
     for (const id of ['ocean', 'uk', 'ruby']) {
       click('.wordmark');
@@ -136,7 +186,7 @@
       if (document.querySelectorAll('input[name="format"]').length !== 1) throw new Error(id + ' must only offer virtual');
       click('.checkout-next');
       requireText(get('.order-format').textContent, 'Виртуальная');
-      if (id === 'ruby') requireText(get('.checkout-total strong').textContent, '12 000 ₽');
+      if (id === 'ruby') { await quoted(); requireText(get('.checkout-total strong').textContent, '12 000 ₽'); }
     }
     await checkUnconfirmedRequest();
     document.documentElement.dataset.checkoutCheck = 'passed';
