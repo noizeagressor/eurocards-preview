@@ -1,12 +1,15 @@
-"""Smoke-test the rendered storefront and the Mini App checkout in Chrome."""
+"""Smoke-test the rendered storefront and both checkout experiences in Chrome."""
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
+from contextlib import contextmanager
 from html.parser import HTMLParser
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from threading import Thread
+from urllib.parse import parse_qs, urlsplit
 
 
 class Catalog(HTMLParser):
@@ -50,33 +53,66 @@ def rendered_html(url, *flags):
     return result.stdout.decode("utf-8")
 
 
-def check(url):
+def check(url, *, legacy_checkout=False):
     catalog = Catalog()
     catalog.feed(rendered_html(url))
-    expected_routes = {f"packages/{card}" for card in ("onyx", "travel", "gold", "ocean", "uk", "ruby")}
-    if not catalog.finder or catalog.cards != {"onyx", "orange", "gold", "ocean", "green", "ruby"} or len(catalog.contacts) != len(expected_routes) or {link.fragment for link in catalog.contacts} != expected_routes or not all(
-        not link.netloc and not link.scheme and link.path == "app.html"
-        for link in catalog.contacts
-    ):
+    products = {"onyx", "travel", "gold", "ocean", "uk", "ruby"}
+    expected_page = "app.html" if legacy_checkout else "checkout.html"
+    if legacy_checkout:
+        routes_ok = {link.fragment for link in catalog.contacts} == {f"packages/{card}" for card in products}
+    else:
+        routes_ok = {tuple(parse_qs(link.query).get("card", [])) for link in catalog.contacts} == {
+            (card,) for card in products
+        }
+    valid_links = all(not link.netloc and not link.scheme and link.path == expected_page for link in catalog.contacts)
+    if (not catalog.finder or catalog.cards != {"onyx", "orange", "gold", "ocean", "green", "ruby"}
+            or len(catalog.contacts) != len(products) or not valid_links or not routes_ok):
         raise ValueError(f"Catalog actions or card finder did not render at {url}")
     print(f"Chrome rendered six cards, six application links and the card finder at {url}")
 
 
-def check_checkout(viewport):
-    app = Path("app.html").resolve()
-    probe = Path(__file__).with_name("checkout-smoke.js").resolve().as_uri()
+@contextmanager
+def checkout_url(page, website):
+    if not website:
+        yield page.as_uri()
+        return
+    # Website checkout updates its query string in place; file: forbids that History API operation.
+    class QuietHandler(SimpleHTTPRequestHandler):
+        def log_message(self, format, *args):
+            pass
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), QuietHandler) as server:
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            yield f"http://127.0.0.1:{server.server_port}/{page.name}?card=gold&promo=CLIENT10"
+        finally:
+            server.shutdown()
+            thread.join()
+
+
+def check_checkout(viewport, *, website=False):
+    app = Path("checkout.html" if website else "app.html").resolve()
+    probe = Path(__file__).with_name("site-checkout-smoke.js" if website else "checkout-smoke.js").resolve()
     with tempfile.NamedTemporaryFile(dir=app.parent, suffix=".html", delete=False) as file:
         page = Path(file.name)
     try:
         template = app.read_text(encoding="utf-8")
-        page.write_text(template.replace("</head>", f'<script defer src="{probe}"></script></head>'), encoding="utf-8")
+        # Install the website fixture before the controller so no request can reach a live API.
+        if website:
+            template = template.replace("<head>", f"<head><script>{probe.read_text(encoding='utf-8')}</script>", 1)
+        else:
+            template = template.replace("</head>", f'<script defer src="{probe.as_uri()}"></script></head>', 1)
+        page.write_text(template, encoding="utf-8")
         checkout = CheckoutResult()
-        checkout.feed(rendered_html(page.as_uri(), f"--window-size={viewport}", "--no-proxy-server", "--host-resolver-rules=MAP telegram.org ~NOTFOUND"))
+        with checkout_url(page, website) as url:
+            checkout.feed(rendered_html(url, f"--window-size={viewport}", "--no-proxy-server",
+                                        "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"))
         if checkout.outcome != "passed":
-            raise ValueError(f"Mini App checkout: {checkout.outcome or 'browser check did not run'}")
+            raise ValueError(f"{app.name} at {viewport}: {checkout.outcome or 'browser check did not run'}")
     finally:
         page.unlink()
-    print(f"Chrome verified website checkout, discounted and invalid codes, guest receipt and Mini App retries at {viewport}.")
+    print(f"Chrome verified {app.name} checkout at {viewport}.")
 
 
 if __name__ == "__main__":
@@ -84,3 +120,5 @@ if __name__ == "__main__":
     if len(sys.argv) == 1:
         for viewport in ("390,844", "1440,900"):
             check_checkout(viewport)
+        for viewport in ("390,844", "1440,900", "2560,1440"):
+            check_checkout(viewport, website=True)

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f6">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>Оформление карты · EuroCards</title>
+  <link rel="icon" href="assets/favicon.svg?v=1b4331a230" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=fa3e11a5e4">
+  <link rel="stylesheet" href="editorial.css?v=62c3cd3f69">
+  <link rel="stylesheet" href="cover.css?v=ea9c378a2a">
+  <link rel="stylesheet" href="checkout.css?v=febc28bd20">
+  <script defer src="app-products.js?v=3bd725b372"></script>
+  <script defer src="app-checkout.js?v=c529222de5"></script>
+  <script defer src="checkout.js?v=7f868a7027"></script>
+</head>
+<body id="top">
+  <a href="#main" class="skip-link">К содержанию</a>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbol-bank" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></symbol>
+    <symbol id="i-support" viewBox="0 0 24 24"><path d="M17 11a2 2 0 0 1-2 2H7l-4 3V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M21 9v9a2 2 0 0 1-2 2h-6l-3 2v-5"/></symbol>
+    <symbol id="i-diagonal" viewBox="0 0 24 24"><path d="M7 7h10v10M7 17 17 7"/></symbol>
+  </svg>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="wordmark" href="index.html" aria-label="EuroCards, в начало">EURO<span>CARDS</span></a>
+      <nav class="primary-nav" id="primary-nav" aria-label="Основная навигация">
+        <a href="index.html#cards">Карты</a><a href="index.html#benefits">Возможности</a><a href="index.html#services">Сервисы</a><a href="index.html#journal">Блог</a><a class="nav-support" href="https://t.me/vladethlemon" target="_blank" rel="noopener noreferrer">Поддержка в Telegram</a>
+      </nav>
+      <div class="header-actions">
+        <a class="support-link" href="https://t.me/vladethlemon" target="_blank" rel="noopener noreferrer" aria-label="Поддержка в Telegram"><svg class="icon" aria-hidden="true"><use href="#i-support"/></svg><span>Поддержка</span></a>
+        <a class="header-issue" href="index.html#cards">Все карты</a>
+        <details class="checkout-menu">
+          <summary aria-label="Меню сайта"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></summary>
+          <nav aria-label="Разделы сайта"><a href="index.html#cards">Карты</a><a href="index.html#benefits">Возможности</a><a href="index.html#services">Сервисы</a><a href="index.html#journal">Блог</a><a href="https://t.me/vladethlemon" target="_blank" rel="noopener noreferrer">Поддержка</a></nav>
+        </details>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="checkout-page shell" tabindex="-1">
+    <a class="order-back" id="checkout-back" href="index.html#cards"><span aria-hidden="true">←</span> <span data-back-label>В каталог карт</span></a>
+    <div class="order-heading">
+      <h1 id="page-title" tabindex="-1">Оформление карты</h1>
+      <nav class="checkout-steps" aria-label="Этапы оформления">
+        <a data-step-link="packages"><span class="step-index" aria-hidden="true">1</span>Пакет</a>
+        <a data-step-link="format"><span class="step-index" aria-hidden="true">2</span>Формат</a>
+        <a data-step-link="order"><span class="step-index" aria-hidden="true">3</span>Заявка</a>
+      </nav>
+    </div>
+    <div id="checkout-layout" class="order-layout">
+      <div id="checkout-content"></div>
+      <aside class="order-aside" aria-label="Выбранная карта и стоимость">
+        <div class="card-scene">
+          <div class="card-heading"><h2 id="card-name"></h2><p id="card-country"></p></div>
+          <div class="card-display" aria-hidden="true"><img id="card-image" alt="" width="1104" height="696"></div>
+        </div>
+        <dl class="order-breakdown">
+          <div><dt>Пакет</dt><dd id="preview-plan"></dd></div>
+          <div><dt>Формат</dt><dd id="preview-format"></dd></div>
+          <div class="breakdown-total"><dt id="preview-total-label">Ориентировочно</dt><dd id="preview-total"></dd></div>
+        </dl>
+      </aside>
+    </div>
+    <section id="checkout-unavailable" class="order-unavailable" hidden><p>Выберите карту в каталоге, чтобы посмотреть условия и оформить заявку.</p><a class="button primary-button" href="index.html#cards">Перейти в каталог</a></section>
+    <noscript><p>Для оформления включите JavaScript или <a href="https://t.me/vladethlemon">напишите менеджеру в Telegram</a>.</p></noscript>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-directory">
+      <div class="footer-brand"><a class="wordmark" href="index.html#top" aria-label="EuroCards, в начало">EURO<span>CARDS</span></a><p>Подбор зарубежных карт <br>и сопровождение при оформлении.</p></div>
+      <nav aria-label="Карты и оплата"><h3>Карты и оплата</h3><a href="index.html#cards">Каталог карт</a><a href="index.html#process">Оформление</a><a href="index.html#wallets">Оплата телефоном</a><a href="index.html#services">Сервисы</a></nav>
+      <nav aria-label="Информация о EuroCards"><h3>EuroCards</h3><a href="info.html#about">О нас</a><a href="index.html#journal">Блог</a><a href="https://t.me/eurocards_reviews" target="_blank" rel="noopener noreferrer">Отзывы клиентов</a><a href="info.html#contacts">Контакты и реквизиты</a></nav>
+      <nav aria-label="Обратная связь"><h3>Связаться</h3><a href="https://t.me/vladethlemon" target="_blank" rel="noopener noreferrer">Поддержка в Telegram <svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a><a href="https://t.me/eurocards_ru" target="_blank" rel="noopener noreferrer">Канал EuroCards <svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a></nav>
+      <div class="footer-legal"><span>© 2026 EuroCards</span><a href="info.html#privacy">Политика конфиденциальности</a><a href="info.html#terms">Условия использования</a><a href="#top">Наверх ↑</a></div>
+    </div>
+  </footer>
+</body>
+</html>

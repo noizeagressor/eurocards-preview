@@ -108,14 +108,16 @@ def verify(revision):
         rel = raw.decode("ascii")
         files["/" + rel] = git_file(revision, rel.split("?")[0])
 
-    # Rollback also verifies older releases that predate the Telegram app.
-    mini = git_file(revision, "app.html", optional=True)
-    if mini is not None:
-        files["/app.html"] = mini
+    # Older releases may predate either checkout entry point.
+    for entry in ("app.html", "checkout.html"):
+        page = git_file(revision, entry, optional=True)
+        if page is None:
+            continue
+        files["/" + entry] = page
         links = Links()
-        links.feed(mini.decode("utf-8"))
+        links.feed(page.decode("utf-8"))
         for reference in links.urls:
-            path = resolve("app.html", reference)
+            path = resolve(entry, reference)
             if not path or not path.endswith((".js", ".css")):
                 continue
             query = urlsplit(reference).query
@@ -178,7 +180,7 @@ def verify(revision):
     browser_target = next((base for base in verified if base != ORIGIN), ORIGIN if ORIGIN in verified else None)
     if browser_target:
         try:
-            check_browser(browser_target + "/")
+            check_browser(browser_target + "/", legacy_checkout="/checkout.html" not in files)
             statuses[browser_target] += "; Chrome catalog and application links verified"
         except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
             statuses[browser_target] = f"Failed — browser check: {error}; HTTPS content matched the release"

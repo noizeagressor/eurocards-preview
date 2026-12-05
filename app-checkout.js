@@ -75,6 +75,15 @@
     return format === 'Пластиковая' ? 'Виртуальная + пластиковая' : format;
   }
 
+  function extraFees(draft) {
+    return (draft.plan === 'Plus' ? plusFee : 0) + (draft.format === 'Пластиковая' ? plasticFee : 0);
+  }
+
+  function estimate(product, draft) {
+    const base = window.EuroMiniPricing.basePrice(product);
+    return base == null ? null : base + extraFees(draft);
+  }
+
   function choose(product, form, draft, options, on) {
     const plans = options.screen === 'packages';
     const field = plans ? 'plan' : 'format';
@@ -118,7 +127,13 @@
     }
     const next = form.querySelector('.checkout-next');
     next.href = '#' + (plans && !options.editing ? 'format' : 'order') + '/' + product.id;
-    next.textContent = options.editing ? 'Вернуться к итогу' : plans ? 'Оформить заявку' : 'Проверить заявку';
+    next.textContent = options.editing ? 'Вернуться к итогу' : plans ? (options.website ? 'Выбрать формат карты' : 'Оформить заявку') : 'Проверить заявку';
+    function preview() {
+      if (!options.onSummary) return;
+      const amount = estimate(product, draft);
+      options.onSummary({plan: draft.plan, format: formatLabel(draft.format),
+        priceText: amount == null ? 'По запросу' : rubles(amount)});
+    }
     function saveChoice() {
       const key = draftKey(product, options.telegram);
       const saved = readDraft(product, key);
@@ -132,8 +147,11 @@
       if (draft.format === legacyFormat) draft.format = product.formats[0];
       draft.requestKey = null;
       saveDraft(product, key, draft);
+      preview();
       return true;
     }
+    preview();
+    form.addEventListener('basepricechange', preview, on);
     group.addEventListener('change', saveChoice, on);
     next.addEventListener('click', event => {
       if (!saveChoice()) { event.preventDefault(); return; }
@@ -164,8 +182,8 @@
     const packageScreen = options.screen === 'packages';
     const title = options.screen === 'format' ? 'Формат карты' : 'Итог заявки';
     container.innerHTML = `
-      <section class="checkout" aria-labelledby="checkout-title">
-        ${packageScreen ? `<div class="package-cover">
+      <section class="checkout" aria-labelledby="${options.website ? 'page-title' : 'checkout-title'}">
+        ${options.website ? '' : packageScreen ? `<div class="package-cover">
           <img src="assets/telegram-packages.jpg" alt="" width="1200" height="600">
           <div><p class="checkout-name"></p><h1 id="checkout-title">Пакеты<br>EuroCards</h1></div>
         </div>` : `<h1 id="checkout-title">${title}</h1>
@@ -208,8 +226,8 @@
       </section>`;
     const panel = container.querySelector('.checkout');
     const get = selector => panel.querySelector(selector);
-    get('.checkout-name').textContent = product.name;
-    if (!packageScreen) {
+    if (!options.website) get('.checkout-name').textContent = product.name;
+    if (!options.website && !packageScreen) {
       get('.checkout-product img').src = product.asset;
       get('.checkout-country').textContent = product.country || '';
       get('.checkout-country').hidden = !product.country;
@@ -245,21 +263,16 @@
       return draft.format === 'Виртуальная' ? 'virtual' : 'ask';
     }
 
-    function extraFees() {
-      return (draft.plan === 'Plus' ? plusFee : 0) + (draft.format === 'Пластиковая' ? plasticFee : 0);
-    }
-
     function totalAmount() {
       if (draft.requestKey && draft.expectedPrice !== undefined) return draft.expectedPrice;
       if (serverQuote !== undefined && (options.guest || serverQuote != null)) return serverQuote;
       if (validation?.valid && Number.isSafeInteger(validation.final_price)) return validation.final_price;
-      const base = window.EuroMiniPricing.basePrice(product);
-      return base == null ? null : base + extraFees();
+      return estimate(product, draft);
     }
 
     function total() {
       if (displayedAmount != null) return 'от ' + rubles(displayedAmount);
-      return extraFees() ? 'База по запросу + ' + rubles(extraFees()) : 'По запросу';
+      return extraFees(draft) ? 'База по запросу + ' + rubles(extraFees(draft)) : 'По запросу';
     }
 
     function showReceipt() {
@@ -275,6 +288,8 @@
       const url = new URL(manager);
       url.searchParams.set('text', 'Здравствуйте! Моя заявка EuroCards №' + id + ' на ' + product.name + '.');
       get('.receipt-chat').href = url.href;
+      options.onSummary?.({plan: draft.plan, format: formatLabel(draft.format), receipt: true,
+        priceText: Number.isSafeInteger(price) ? rubles(price) : 'По запросу'});
       options.updateBack();
     }
 
@@ -300,6 +315,7 @@
         ? (quoteState === 'error' ? 'Расчёт недоступен' : 'Рассчитываем…')
         : needsQuote && displayedAmount != null ? rubles(displayedAmount) : total();
       if (totalPrice.textContent !== amount) totalPrice.textContent = amount;
+      if (!draft.receipt) options.onSummary?.({plan: draft.plan, format: formatLabel(draft.format), priceText: amount});
       const code = draft.promo.trim();
       const hint = get('#promo-response');
       hint.textContent = !code ? '' : !options.guest && product.id === 'uk' && code.toUpperCase() === 'EUROCARDS'

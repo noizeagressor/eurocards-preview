@@ -171,7 +171,9 @@
   function checkoutUrl(product) {
     const id = {orange: 'travel', green: 'uk'}[product.id] || product.id;
     const promo = new URLSearchParams(location.search).get('promo')?.trim().slice(0, 64);
-    return 'app.html' + (promo ? '?' + new URLSearchParams({promo}) : '') + '#packages/' + id;
+    const query = new URLSearchParams({card: id});
+    if (promo) query.set('promo', promo);
+    return 'checkout.html?' + query;
   }
 
   function showProducts(filter) {

@@ -56,7 +56,8 @@ class PublicChecks(unittest.TestCase):
         revision = "d" * 40
         marker = json.dumps({"revision": revision}).encode()
         mini = b'<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="./app.js?v=abcd"></script>'
-        contents = {"index.html": b"home", "app.html": mini, "app.js": b"catalog"}
+        contents = {"index.html": b"home", "app.html": mini, "app.js": b"catalog",
+                    "checkout.html": b'<script src="checkout.js?v=abcd"></script>', "checkout.js": b"web checkout"}
         def response(url, allowed, path):
             self.assertIn(url.split("?", 1)[0].removesuffix(path), allowed)
             if path == "/release.json":
@@ -75,9 +76,11 @@ class PublicChecks(unittest.TestCase):
             fetch.assert_any_call(base + "/release.json", allowed, "/release.json")
             fetch.assert_any_call(base + "/", allowed, "/")
             fetch.assert_any_call(base + "/app.html", allowed, "/app.html")
+            fetch.assert_any_call(base + "/checkout.html", allowed, "/checkout.html")
+            fetch.assert_any_call(base + "/checkout.js?v=abcd", allowed, "/checkout.js")
             fetch.assert_any_call(base + "/app.js?v=abcd", allowed, "/app.js")
             self.assertIn(f"`{base}`: Verified", output.getvalue())
-        browser.assert_called_once_with(verify.DEFAULT_PUBLIC[0] + "/")
+        browser.assert_called_once_with(verify.DEFAULT_PUBLIC[0] + "/", legacy_checkout=False)
 
     def test_redirects(self):
         live, alias, parked, _ = verify.DEFAULT_PUBLIC
@@ -118,7 +121,7 @@ class PublicChecks(unittest.TestCase):
                 self.assertIn(f"`{base}`: Verified", report)
             self.assertIn(f"`{waiting}`: Pending", report)
             self.assertIn(f"`{broken}`: Failed", report)
-            browser.assert_called_once_with(live + "/")
+            browser.assert_called_once_with(live + "/", legacy_checkout=False)
 
     def test_all_parked_and_explicit_override(self):
         revision = "b" * 40
@@ -130,7 +133,7 @@ class PublicChecks(unittest.TestCase):
             return ((json.dumps({"revision": revision}).encode(), {"Cache-Control": "no-cache"})
                     if path == "/release.json" else (b"home", {}))
         with (patch.object(socket, "getaddrinfo", side_effect=lookup),
-              patch.object(verify, "git_file", side_effect=lambda sha, path, **kwargs: None if path == "app.html" else b"home"),
+              patch.object(verify, "git_file", side_effect=lambda sha, path, **kwargs: None if path in ("app.html", "checkout.html") else b"home"),
               patch.object(verify, "fetch", side_effect=origin_response),
               patch.object(verify, "check_browser") as browser,
               patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": "", "EUROCARDS_PUBLIC_URLS": ""})):
@@ -138,7 +141,7 @@ class PublicChecks(unittest.TestCase):
             with contextlib.redirect_stdout(output):
                 verify.verify(revision)
             self.assertEqual(output.getvalue().count(": Pending"), 4)
-            browser.assert_called_once_with(verify.ORIGIN + "/")
+            browser.assert_called_once_with(verify.ORIGIN + "/", legacy_checkout=True)
             os.environ["EUROCARDS_PUBLIC_URLS"] = verify.DEFAULT_PUBLIC[0]
             output = io.StringIO()
             with contextlib.redirect_stdout(output), self.assertRaisesRegex(ValueError, "Release checks failed"):
