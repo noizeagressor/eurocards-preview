@@ -1,127 +1,7 @@
 (() => {
   'use strict';
 
-  const products = [
-    {
-      id: 'onyx', name: 'Onyx Card', country: 'Швейцария', flag: 'ch',
-      primaryFilter: 'us', filters: ['travel', 'subscriptions', 'us'],
-      price: '<mini-base-price class="offer-price" data-product="onyx"></mini-base-price>',
-      face: 'assets/onyx-card-face.webp',
-      criteria: ['physical', 'ach', 'wire'],
-      summary: 'Для поездок, подписок и получения переводов в долларах.',
-      wallets: ['applepay', 'googlepay'],
-      highlights: ['Личные реквизиты ACH и Wire', 'Кешбэк за подходящие покупки', 'Можно заказать пластик'],
-      task: 'Поездки и получение долларов из США',
-      format: 'Виртуальная и физическая', bin: 'Пуэрто-Рико',
-      transfers: 'Личные реквизиты для получения переводов в USD по ACH и Wire',
-      description: 'Юрисдикция сервиса — Швейцария, BIN карты — Пуэрто-Рико. Карту можно добавить в Apple Pay или Google Pay. На личные реквизиты можно получать доллары по ACH и Wire.',
-      fundingShort: 'Входящий перевод ACH или Wire в USD',
-      funding: 'Для получения долларов передайте отправителю свои реквизиты ACH или Wire. Если деньги в рублях, в пакете Plus разберём доступный маршрут из России, курс и расходы до перевода.',
-      feeShort: 'Кешбэк за подходящие покупки. Условия зависят от тарифа',
-      feeTitle: 'Стоимость сопровождения и опций',
-      feeScope: 'К стоимости Base можно добавить пакет Plus и пластиковую карту.',
-      fees: [['Пакет Plus', '+6 000 ₽'], ['Пластик к виртуальной карте', '+12 000 ₽']],
-      check: 'В заявке можно сразу выбрать виртуальную карту с пластиком. Страну доставки и срок для вашего адреса согласуем до заказа.'
-    },
-    {
-      id: 'orange', name: 'Orange Card', country: 'Великобритания', flag: 'gb',
-      primaryFilter: 'travel', filters: ['travel', 'us', 'europe'], price: 'от 24 000 ₽',
-      criteria: ['physical', 'ach', 'wire', 'sepa', 'stablecoins'],
-      summary: 'Для покупок в поездках, бронирования отелей и аренды авто.',
-      wallets: ['applepay', 'googlepay'],
-      highlights: ['Visa с кредитным BIN и возможностью заказать пластик', 'Реквизиты США для ACH и FedWire, переводы в евро по SEPA', 'Кешбэк за подходящие покупки'],
-      task: 'Поездки, бронирования и получение долларов',
-      format: 'Виртуальная и физическая Visa',
-      bin: 'Страну выпуска уточним перед оформлением',
-      transfers: 'Личные реквизиты США для входящих переводов в USD по ACH и FedWire. Переводы в EUR по SEPA',
-      description: 'Покупки и депозиты оплачиваются из ваших средств. Перед поездкой уточните у отеля или проката, принимают ли они эту карту и нужен ли именной пластик. Для оформления подойдёт внутренний паспорт РФ и нужен адрес проживания в поддерживаемой стране.',
-      fundingShort: 'USDT, USDC или входящий перевод в USD',
-      funding: 'Переведите USDT или USDC либо получите доллары по личным routing number и account number через ACH или FedWire. Входящие доллары зачисляются в USDC.',
-      feeShort: 'Тариф карты Basic — без ежемесячной платы',
-      feeTitle: 'Тарифы карты',
-      feeScope: 'Тарифы Basic и Plus действуют у поставщика карты. Сопровождение EuroCards оплачивается отдельно.',
-      fees: [['Basic · Visa Platinum', '0 USD в месяц'], ['Plus · Visa Signature', '29,99 USD в месяц']],
-      feeNote: 'На Basic кешбэк составляет 1% (до 100 USD в месяц), на Plus — 2% (до 300 USD). Учитываются подходящие покупки от 30 USD. Очные покупки в ЕС исключены из программы.',
-      check: 'Пластик к виртуальной карте добавляет 12 000 ₽ к пакету EuroCards. Пластик заказывают в приложении в страну проживания, подтверждённую при регистрации. Срок и тариф доставки появятся перед заказом.'
-    },
-    {
-      id: 'gold', name: 'Gold Card', country: 'Болгария', flag: 'bg',
-      primaryFilter: 'europe', filters: ['travel', 'europe'], price: 'от 24 000 ₽',
-      criteria: ['physical', 'iban', 'sepa', 'swift', 'rubTopup', 'sepaInstant'],
-      summary: 'Для зарплаты в евро и европейских переводов.',
-      wallets: ['applepay'],
-      highlights: ['Личный IBAN, SEPA Instant и SWIFT', 'Виртуальная карта и пластик на заказ'],
-      task: 'Европейские выплаты и переводы',
-      format: 'Виртуальная и физическая',
-      bin: 'Болгария',
-      transfers: 'Болгарский IBAN, SEPA Instant и SWIFT',
-      description: 'Подходит, когда работодателю или заказчику нужен европейский IBAN. Можно принимать выплаты и отправлять переводы в другие банки.',
-      fundingShort: 'Перевод на IBAN, варианты из РФ',
-      funding: 'Деньги можно получить на болгарский IBAN. Для пополнения из рублей проверим варианты через ВТБ или Т-Банк, курс обмена и комиссию за зачисление.',
-      feeShort: 'SEPA — 0,60 €, входящий перевод — 2% на тарифе Standard для граждан стран вне ЕЭЗ',
-      feeScope: 'Тариф Standard для граждан стран вне Европейской экономической зоны, действует с 16 ноября 2026 года.',
-      fees: [['Исходящий SEPA / SEPA Instant', '0,60 €'], ['Входящий перевод', '2%'], ['Исходящий SWIFT', '0,5%, минимум 20 USD']],
-      feeNote: 'Проверка клиента перед открытием счёта стоит 50 € для граждан или постоянных жителей стран вне ЕС, ЕЭЗ и Швейцарии.',
-      check: 'Перед крупной выплатой сверим лимит входящего перевода. Пластик к виртуальной карте — +12 000 ₽. Ориентир доставки в Россию — 10–20 дней после отправки.'
-    },
-    {
-      id: 'ocean', name: 'Ocean Card', country: 'США', flag: 'us',
-      primaryFilter: 'us', filters: ['us'], price: 'от 24 000 ₽',
-      criteria: ['virtualOnly', 'ach', 'wire', 'stablecoins'],
-      summary: 'Для выплат в долларах и переводов внутри США.',
-      wallets: ['applepay', 'googlepay'],
-      highlights: ['Входящие переводы по ACH и Wire', 'Виртуальная карта с BIN США'],
-      task: 'Выплаты в долларах из США',
-      format: 'Виртуальная',
-      bin: 'США',
-      transfers: 'Американские реквизиты для ACH и Wire',
-      description: 'Если американский заказчик просит routing number и account number, ему можно дать местные реквизиты для выплаты в долларах. Карту можно добавить в Apple Pay или Google Pay.',
-      fundingShort: 'Переводы в USD, USDC или USDT',
-      funding: 'Можно получить доллары на американские реквизиты или пополнить баланс стейблкоинами. При пополнении USDC комиссия сервиса составляет 0%, при пополнении USDT — 0,1%.',
-      feeShort: 'Покупки в USD — 0%, в другой валюте — 1,5%',
-      feeScope: 'Комиссии сервиса за покупки виртуальной картой.',
-      fees: [['Покупка в долларах США', '0%'], ['Покупка в другой валюте', '1,5%'], ['Ежемесячное обслуживание карты', '0 USD']],
-      check: 'Уточните у отправителя, как он перечислит доллары — по ACH или Wire. Перед оплатой проверим доступность реквизитов для вашей страны проживания.'
-    },
-    {
-      id: 'green', name: 'Green Card', country: 'Великобритания', flag: 'gb',
-      primaryFilter: 'subscriptions', filters: ['subscriptions', 'travel'], price: 'от 12 000 ₽',
-      face: 'assets/green-card-face.webp',
-      criteria: ['virtualOnly', 'stablecoins', 'rubTopup'],
-      summary: 'Виртуальная Visa с британским BIN для подписок и оплаты телефоном.',
-      wallets: ['applepay', 'googlepay'],
-      highlights: ['Apple Pay и Google Pay', 'Кешбэк 3% на бесплатном тарифе, до 50 USD в месяц'],
-      task: 'Подписки и интернет-покупки', format: 'Виртуальная', bin: 'Великобритания',
-      transfers: 'Личные банковские реквизиты в предложение не входят',
-      description: 'Долларовая виртуальная Visa для зарубежных магазинов и подписок. В поездке можно платить телефоном через Apple Pay или Google Pay.',
-      fundingShort: 'USDT, USDC или из РФ через сервисы Plus',
-      funding: 'Пополняйте баланс напрямую в USDT или USDC. В Plus поможем провести пополнение из рублей через отдельный сервис. Курс и расходы уточняются перед обменом.',
-      feeShort: 'Покупки в USD без комиссии сервиса',
-      feeScope: 'Условия бесплатного тарифа сервиса.',
-      fees: [['Покупки в USD', '0%'], ['Кешбэк за подходящие покупки', '3%, до 50 USD в месяц']],
-      check: 'Для оформления нужен загранпаспорт. Пластик для Green не выпускается.'
-    },
-    {
-      id: 'ruby', name: 'Ruby Card', country: 'Гонконг', flag: 'hk',
-      primaryFilter: 'subscriptions', filters: ['subscriptions'], price: 'от 12 000 ₽',
-      criteria: ['virtualOnly', 'stablecoins'],
-      summary: 'Для подписок и покупок в зарубежных магазинах.',
-      wallets: ['googlepay'],
-      highlights: ['Пополнение в USDT или USDC', 'Виртуальная карта в долларах'],
-      task: 'Подписки и онлайн-покупки',
-      format: 'Виртуальная',
-      bin: 'Уточним до оплаты',
-      transfers: 'Банковские реквизиты в предложение не входят',
-      description: 'Для подписок и покупок в зарубежных магазинах. Можно платить по реквизитам виртуальной карты или добавить её в Google Pay на Android.',
-      fundingShort: 'Стейблкоины USDT или USDC',
-      funding: 'Карту можно пополнять USDT или USDC. Перед переводом проверьте в приложении сеть пополнения. Комиссию сети показывает отправитель.',
-      feeShort: 'Покупки в USD — 0%, в другой валюте — 1%',
-      feeScope: 'Комиссии сервиса за долларовую виртуальную карту.',
-      fees: [['Покупка в долларах США', '0%'], ['Покупка в другой валюте', '1%'], ['Активация', '5 USD']],
-      feeNote: 'После активации 5 USD начисляются на баланс для покупок.',
-      check: 'Гонконг — страна сервиса. Если для подписки нужна карта конкретной страны, до оплаты сверим BIN и требования продавца.'
-    }
-  ];
+  const products = window.EuroCardCatalog;
 
   window.euroCardsProducts = products;
   const grid = document.getElementById('product-grid');
@@ -140,11 +20,12 @@
   ];
   const capabilities = [
     ['sepa', 'SEPA в евро'], ['iban', 'Европейский IBAN'], ['swift', 'Переводы SWIFT'],
-    ['ach', 'Получать USD по ACH'], ['wire', 'Wire внутри США'], ['rubTopup', 'Пополнение из банка РФ']
+    ['ach', 'Получать USD по ACH'], ['wire', 'Wire внутри США'], ['rubTopup', 'Пополнение из банков РФ']
   ];
   const comparisonRows = [
     ['Для чего', 'task'], ['Формат выпуска', 'format'], ['Реквизиты и переводы', 'transfers'],
-    ['Страна BIN', 'bin'], ['Пополнение', 'fundingShort'], ['Комиссии', 'feeShort']
+    ['Пополнение', 'fundingShort'], ['Оплата телефоном', 'wallets'],
+    ['Страна выпуска (BIN)', 'bin'], ['Комиссии', 'feeShort']
   ];
 
   const sceneAccents = {
@@ -168,6 +49,14 @@
     return `<span class="product-country"><span aria-hidden="true" class="flag flag-${product.flag}"></span>${product.country}</span>`;
   }
 
+  function wallets(product) {
+    return `<span class="catalog-wallets">${window.euroWalletLogos(product.wallets)}</span>`;
+  }
+
+  function benefits(facts) {
+    return `<ul class="catalog-highlights">${facts.map(fact => `<li>${fact}</li>`).join('')}</ul>`;
+  }
+
   function checkoutUrl(product) {
     const id = {orange: 'travel', green: 'uk'}[product.id] || product.id;
     const promo = new URLSearchParams(location.search).get('promo')?.trim().slice(0, 64);
@@ -184,7 +73,10 @@
     grid.classList.toggle('catalog-filtered', !overview);
     grid.innerHTML = visible.map(product => {
       const featured = overview && product.id === 'onyx';
-      const facts = overview ? product.highlights : product.highlights.slice(0, 2);
+      const facts = product.highlights.slice(0, overview ? 3 : 2);
+      if (product.criteria.includes('rubTopup') && !facts.some(fact => /банков РФ|банка РФ/i.test(fact))) {
+        facts.push('Пополнение из банков РФ через партнёров');
+      }
       return `
       <article class="product-tile catalog-${product.id}${featured ? ' catalog-featured' : ''}" aria-labelledby="tile-${product.id}">
         <div class="catalog-scene">
@@ -196,11 +88,11 @@
         </div>
         <div class="product-body">
           <div class="catalog-meta">${countryLabel(product)}
-            <span class="catalog-wallets">${product.wallets.map(wallet => `<img src="assets/brands/${wallet}.svg" alt="${wallet === 'applepay' ? 'Apple Pay' : 'Google Pay'}">`).join('')}</span>
+            ${wallets(product)}
           </div>
           <h3 class="product-title" id="tile-${product.id}">${product.name}</h3>
           <p class="product-copy">${product.summary}</p>
-          <ul class="catalog-highlights">${facts.map(fact => `<li>${fact}</li>`).join('')}</ul>
+          ${benefits(facts)}
           <div class="catalog-order">
             <div class="product-price"><strong>${product.price}</strong>${product.paused ? '' : '<small>Сопровождение Base</small>'}</div>
             <div class="catalog-actions">
@@ -239,27 +131,30 @@
       <div class="detail-content">
         <div class="detail-header">
           <div class="catalog-scene product-art catalog-${product.id}">${artwork(product)}</div>
-          <div>
-            ${countryLabel(product)}
+          <div class="detail-overview">
             <p class="dialog-intro">${product.description}</p>
+            ${benefits(product.highlights)}
           </div>
         </div>
         <dl class="detail-specs">
           <div><dt>Страна выпуска (BIN)</dt><dd>${product.bin}</dd></div>
+          ${product.jurisdiction ? `<div><dt>Юрисдикция сервиса</dt><dd>${product.jurisdiction === product.country ? countryLabel(product) : product.jurisdiction}</dd></div>` : ''}
           <div><dt>Формат карты</dt><dd>${product.format}</dd></div>
-          <div><dt>Реквизиты и переводы</dt><dd>${product.transfers}</dd></div>
+          <div><dt>Оплата телефоном</dt><dd>${wallets(product)}</dd></div>
+          <div class="detail-transfers"><dt>Реквизиты и переводы</dt><dd>${product.transfers}</dd></div>
         </dl>
         <div class="detail-facts">
           <div class="detail-use">
             <section><h3>Как пополнять</h3><p>${product.funding}</p></section>
-            <section><h3>${product.id === 'orange' ? 'Доставка пластика' : 'Перед оформлением'}</h3><p>${product.check}</p></section>
+            ${(product.extra || []).map(([title, text]) => `<section><h3>${title}</h3><p>${text}</p></section>`).join('')}
+            <section><h3>Перед оформлением</h3><p>${product.check}</p></section>
           </div>
-          <section class="detail-fees">
+          ${product.fees.length ? `<section class="detail-fees">
             <h3>${product.feeTitle || 'Комиссии сервиса'}</h3>
-            <p class="fee-scope">${product.feeScope}</p>
+            ${product.feeScope ? `<p class="fee-scope">${product.feeScope}</p>` : ''}
             <dl>${product.fees.map(([operation, cost]) => `<div><dt>${operation}</dt><dd>${cost}</dd></div>`).join('')}</dl>
             ${product.feeNote ? `<p class="fee-footnote">${product.feeNote}</p>` : ''}
-          </section>
+          </section>` : ''}
         </div>
         <div class="dialog-purchase">
           <div>${product.paused ? '' : '<small>Сопровождение Base</small>'}<strong>${product.price}</strong></div>
@@ -278,17 +173,18 @@
   }
 
   function comparisonValue(product, field) {
+    if (field === 'wallets') return wallets(product);
     const value = product[field];
     const highlight = text => `<mark>${text}</mark>`;
     if (field === 'transfers') {
-      return value.replace(/\b(SEPA(?: Instant)?|SWIFT|IBAN|ACH|Wire)\b/gi, term =>
-        required.has(term.split(' ')[0].toLowerCase()) ? highlight(term) : term
+      return value.replace(/\b(SEPA(?: Instant)?|SWIFT|IBAN|ACH|(?:Fed)?Wire)\b/gi, term =>
+        required.has(term.split(' ')[0].toLowerCase().replace(/^fedwire$/, 'wire')) ? highlight(term) : term
       );
     }
     if (field === 'format' && issueFormat) {
-      return value.replace(issueFormat === 'physical' ? /физическая/gi : /виртуальная/gi, highlight);
+      return value.replace(issueFormat === 'physical' ? /физическая|пластик(?:овая)?/gi : /виртуальная/gi, highlight);
     }
-    if (field === 'fundingShort' && required.has('rubTopup')) return value.replace(/из (?:банка )?РФ/gi, highlight);
+    if (field === 'fundingShort' && required.has('rubTopup')) return value.replace(/(?:из )?банк(?:ов|а|и) РФ/gi, highlight);
     return value;
   }
 
@@ -301,9 +197,9 @@
         <div class="match-price"><span>Пакет Base</span><strong>${product.price}</strong></div>
       </div>
       <p class="match-task">${product.task}</p>
-      <dl class="match-facts">${comparisonRows.slice(1, 3).map(fact).join('')}</dl>
-      <details class="match-more" ${single ? 'open' : ''}><summary>Пополнение, комиссии и BIN</summary>
-        <dl class="match-facts">${comparisonRows.slice(3).map(fact).join('')}</dl>
+      <dl class="match-facts">${comparisonRows.slice(1, 5).map(fact).join('')}</dl>
+      <details class="match-more" ${single ? 'open' : ''}><summary>Страна выпуска и комиссии</summary>
+        <dl class="match-facts">${comparisonRows.slice(5).map(fact).join('')}</dl>
       </details>
       ${comparisonLink(product, single ? `Открыть условия ${product.name}` : 'Открыть условия')}
     </article>`;
@@ -363,7 +259,7 @@
                 <div><dt>IBAN</dt><dd>Международный формат номера счёта. Отметьте, если отправитель просит IBAN получателя.</dd></div>
                 <div><dt>SWIFT</dt><dd>Для международного перевода, когда отправитель указывает SWIFT и просит код банка BIC.</dd></div>
                 <div><dt>ACH и Wire</dt><dd>Два способа перевода долларов в США. Спросите у отправителя, какой из них он использует.</dd></div>
-                <div><dt>Пополнение из банка РФ</dt><dd>Маршрут может включать обмен валюты. Для Green он доступен через сервисы пакета Plus. Доступность, курс и комиссии уточним для вашего банка.</dd></div>
+                <div><dt>Пополнение из банков РФ</dt><dd>Для пополнения в рублях может понадобиться отдельный сервис обмена. В пакете Plus поможем выбрать способ для вашего банка и проверить курс и комиссии до перевода.</dd></div>
               </dl>
             </details>
           </fieldset>

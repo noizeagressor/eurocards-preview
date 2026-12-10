@@ -8,7 +8,7 @@
 
   const funding = {
     title: 'Как удобнее пополнять карту?',
-    options: [['rubTopup', 'Из российского банка'], ['iban', 'Переводом на свой IBAN'], ['stablecoins', 'В USDT или USDC'], ['', 'Пока не знаю']]
+    options: [['rubTopup', 'Из банка РФ через партнёров'], ['iban', 'Переводом на свой IBAN'], ['stablecoins', 'В USDT или USDC'], ['', 'Пока не знаю']]
   };
   const goals = {
     travel: { label: 'Покупки в поездках', question: funding },
@@ -50,7 +50,7 @@
       title = 'Что ещё обязательно?';
       content = `<p class="finder-hint">Можно выбрать несколько пунктов или пропустить этот шаг.</p>
         <fieldset class="finder-checks"><legend class="visually-hidden">Обязательные возможности карты</legend>
-        ${extras.map(([id, label]) => `<label><input type="checkbox" value="${id}" ${required.has(id) ? 'checked' : ''}>${label}</label>`).join('')}
+        ${extras.map(([id, label]) => `<label><input type="checkbox" value="${id}" ${required.has(id) ? 'checked' : ''}>${id === 'physical' ? label : window.euroWalletLogos([id])}</label>`).join('')}
         </fieldset>
         <button type="button" class="finder-primary" data-finder-result>Показать результат ${chevron}</button>`;
     } else {
@@ -63,7 +63,7 @@
       const brief = [goals[goal].label, selectedFeature, ...extras.filter(([id]) => required.has(id)).map(([, label]) => label)].filter(Boolean);
       const selected = `<p class="finder-selected"><strong>Ваш выбор</strong>${brief.join(' · ')}</p>`;
       const contact = new URL('https://t.me/vladethlemon');
-      contact.searchParams.set('text', `Здравствуйте! Меня интересует ${best ? best.name : 'подбор карты'}. Мои пожелания — ${brief.join(', ')}.`);
+      contact.searchParams.set('text', `Здравствуйте! Меня интересует ${best ? best.name : 'подбор карты'}. Мне важно учесть следующее. ${brief.join(', ')}.`);
       title = best ? 'Вам подойдёт' : 'Точного совпадения нет';
       content = best
         ? `<div class="finder-product">

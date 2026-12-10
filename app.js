@@ -94,12 +94,13 @@
 
   function tile(product) {
     const featured = product.id === 'onyx' && filter === 'all';
-    return `<a class="offer tone-${product.id}${featured ? ' offer-featured' : ''}" id="offer-${product.id}" href="#card/${product.id}" aria-labelledby="name-${product.id} price-${product.id}">
+    return `<a class="offer tone-${product.id}${featured ? ' offer-featured' : ''}" id="offer-${product.id}" href="#card/${product.id}" aria-labelledby="name-${product.id} price-${product.id}" aria-describedby="funding-${product.id}">
       ${art(product, featured)}
       <div class="offer-copy">
         ${product.country ? `<p class="country">${html(product.country)}</p>` : ''}
         <h2 id="name-${product.id}">${html(product.name)}</h2>
         <p class="summary">${html(product.summary)}</p>
+        <p class="offer-funding" id="funding-${product.id}">Пополнение из банков РФ через партнёров</p>
         <div class="offer-bottom"><mini-base-price data-product="${product.id}" id="price-${product.id}" class="offer-price"></mini-base-price>
           <span class="offer-forward" aria-hidden="true">${featured ? '<span>Условия карты</span>' : ''}${arrow()}</span></div>
       </div>
@@ -157,7 +158,7 @@
     const confirm = box.querySelector('.reminder-confirm');
     const dismiss = box.querySelector('.reminder-dismiss');
     box.querySelector('.reminder-format').textContent = product.formats.includes('Пластиковая')
-      ? 'Доплата за пластик — 12 000 ₽ по обычной цене.' : 'У этой карты только виртуальный формат.';
+      ? 'Пластик стоит дополнительно 12 000 ₽ по обычной цене.' : 'У этой карты только виртуальный формат.';
     let state;
 
     function disclosure(open) {
@@ -274,18 +275,38 @@
   }
 
   function detail(product) {
+    const specs = [
+      ['Страна выпуска (BIN)', product.bin],
+      ['Формат карты', product.format],
+      ['Юрисдикция сервиса', product.jurisdiction]
+    ];
+    const row = ([label, value]) => `<div><dt>${html(label)}</dt><dd>${html(value)}</dd></div>`;
     main.innerHTML = `${backLink()}<article class="detail tone-${product.id}">
-      <div class="detail-hero tone-${product.id}">${art(product, true)}
-        <div class="detail-title">${product.country ? `<p class="country">${html(product.country)}</p>` : ''}
-          <h1 tabindex="-1">${html(product.name)}</h1><p class="summary">${html(product.summary)}</p></div>
-      </div>
-      <div class="detail-body">
-        ${product.facts.length || product.highlights.length ? `<section class="conditions"><h2>Возможности карты</h2>
+      <header class="detail-hero">${art(product, true)}
+        <div class="detail-title">
+          <h1 tabindex="-1">${html(product.name)}</h1>
+          <p class="summary">${html(product.description)}</p>
           <ul class="highlights">${product.highlights.map(text => `<li>${html(text)}</li>`).join('')}</ul>
-          <dl class="facts">${product.facts.map(([label, value]) => `<div><dt>${html(label)}</dt><dd>${html(value)}</dd></div>`).join('')}</dl>
+        </div>
+      </header>
+      <dl class="detail-specs">
+        ${specs.filter(([, value]) => value).map(row).join('')}
+        ${product.wallets.length ? `<div><dt>Оплата телефоном</dt><dd class="detail-wallets">${window.euroWalletLogos(product.wallets)}</dd></div>` : ''}
+        ${row(['Реквизиты и переводы', product.transfers])}
+      </dl>
+      <div class="detail-body">
+        <dl class="facts">${product.facts.map(row).join('')}</dl>
+        ${product.fees.length ? `<section class="detail-fees">
+          <h2>${html(product.feeTitle || 'Тарифы и комиссии')}</h2>
+          ${product.feeScope ? `<p>${html(product.feeScope)}</p>` : ''}
+          <dl>${product.fees.map(row).join('')}</dl>
+          ${product.feeNote ? `<p>${html(product.feeNote)}</p>` : ''}
         </section>` : ''}
-        <a class="primary-button choose-package" href="#packages/${product.id}">Выбрать пакет ${arrow()}</a>
       </div>
+      <footer class="detail-purchase">
+        <div>Сопровождение Base<mini-base-price class="offer-price" data-product="${product.id}"></mini-base-price></div>
+        <a class="primary-button choose-package" href="#packages/${product.id}">Выбрать пакет ${arrow()}</a>
+      </footer>
     </article>`;
   }
 

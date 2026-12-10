@@ -209,7 +209,7 @@
           <p id="contact-hint" class="checkout-hint">По этому контакту менеджер ответит на вашу заявку.</p>
         </div>` : ''}
         <div class="checkout-total" role="status" aria-atomic="true"><span>Итого</span><strong></strong></div>
-        <p class="checkout-note">В Telegram откроется готовая заявка. Нажмите «Отправить» в чате — менеджер получит выбранные условия и уточнит стоимость.</p>
+        <p class="checkout-note">В Telegram откроется готовая заявка. Нажмите «Отправить» в чате. Менеджер получит выбранные условия и уточнит стоимость.</p>
         <button type="submit" class="primary-button checkout-submit" hidden>Отправить заявку</button>
         <p class="checkout-error" role="status" hidden></p>
         <a class="primary-button checkout-send" target="_blank" rel="noopener noreferrer">Открыть заявку в Telegram <span aria-hidden="true">↗</span></a>
@@ -282,7 +282,7 @@
       const heading = get('.checkout-receipt h2');
       heading.textContent = 'Заявка №' + id + ' принята';
       get('.receipt-summary').textContent = [product.name, draft.plan, formatLabel(draft.format)].join(' · ');
-      get('.receipt-total').textContent = Number.isSafeInteger(price) ? 'Сумма по заявке — ' + rubles(price) : 'Стоимость согласует менеджер.';
+      get('.receipt-total').textContent = Number.isSafeInteger(price) ? 'Сумма по заявке ' + rubles(price) : 'Стоимость согласует менеджер.';
       if (draft.promo) get('.receipt-total').textContent += draft.receipt.promoApplied
         ? ' Скидка по промокоду учтена.' : ' Промокод передан менеджеру для уточнения.';
       const url = new URL(manager);
@@ -319,7 +319,7 @@
       const code = draft.promo.trim();
       const hint = get('#promo-response');
       hint.textContent = !code ? '' : !options.guest && product.id === 'uk' && code.toUpperCase() === 'EUROCARDS'
-        ? 'Условия акции — скидка 50% на первый год платного тарифа Green Card. Менеджер уточнит, действует ли она для вас. Сопровождение оплачивается отдельно.'
+        ? 'По акции действует скидка 50% на первый год платного тарифа Green Card. Менеджер уточнит, действует ли она для вас. Сопровождение оплачивается отдельно.'
         : validation?.message || (draft.requestKey ? 'Промокод указан в заявке.' : native ? 'Проверяем промокод…' : 'Код будет в заявке. Менеджер проверит, какая скидка доступна.');
       if (options.guest) {
         const invalid = Boolean(code && validation?.valid === false && quoteState === 'ready');

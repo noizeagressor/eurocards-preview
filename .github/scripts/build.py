@@ -70,7 +70,7 @@ def build(destination):
         if versions and hashlib.sha256(Path(target).read_bytes()).hexdigest()[:10] != versions[0]:
             raise ValueError(f"Stale asset version in {name}: {url}")
 
-    catalog = Path("catalog.js").read_text(encoding="utf-8")
+    catalog = Path("app-products.js").read_text(encoding="utf-8")
     products = re.findall(r"id: '([a-z0-9-]+)', name:", catalog)
     if not products:
         raise ValueError("Product catalog is empty")
