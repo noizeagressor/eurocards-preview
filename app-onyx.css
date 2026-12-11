@@ -16,37 +16,8 @@
 .offer-featured.tone-onyx .sale-countdown { color: var(--onyx-secondary); letter-spacing: 0; }
 .offer-featured.tone-onyx .offer-copy { padding-top: 6px; }
 .offer-featured.tone-onyx h2 { font-size: clamp(33px, 6vw, 52px); }
-.art-onyx .art-object {
-  width: min(52cqw, 106cqh);
-  transform: translate(-6%, 8%);
-}
-.art-onyx .art-object::before {
-  width: 120%;
-  height: 24%;
-  right: -17%;
-  bottom: -19%;
-  background: radial-gradient(ellipse closest-side, #2018294a, #20182916 63%, transparent);
-}
-.art-onyx .card-face {
-  transform: perspective(750px) rotateY(-12deg) rotate(-13deg);
-  filter: drop-shadow(0 3px 2px #19151c24);
-}
-.art-onyx .art-accent, .offer-featured .art-onyx .art-accent {
-  width: 61%;
-  right: -29%;
-  top: -30%;
-  z-index: 0;
-  transform: rotate(12deg);
-}
 @media (min-width: 540px) {
   .offer-featured.tone-onyx .offer-copy { padding-top: clamp(22px, 3vw, 34px); }
-  .offer-featured .art-onyx .art-object { width: min(60cqw, 95cqh); }
-}
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .offer-featured:hover .art-onyx .card-face {
-    transform: translateY(-3px) perspective(750px) rotateY(-10deg) rotate(-12deg);
-  }
 }
 .tone-ruby { --tint: #e8bec9; --light: #fff1f3; --shade: #c98e9e; }
 [data-theme="dark"] .tone-ruby { --tint: #593247; --light: #39232c; --shade: #875469; }
-.art-ruby .art-accent { width: 31%; bottom: -3%; left: -13%; transform: rotate(-9deg); }

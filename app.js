@@ -5,14 +5,6 @@
   const products = window.EuroMiniProducts || [];
   const filters = [['all', 'Все'], ['travel', 'Поездки'], ['subscriptions', 'Подписки'],
     ['europe', 'Переводы в €'], ['us', 'Выплаты из США'], ['physical', 'С пластиком']];
-  const accents = {
-    onyx: 'onyx-stone.webp',
-    travel: 'benefit-suitcase-cutout.webp',
-    gold: 'catalog-accent-iban-swift.webp',
-    ocean: 'catalog-accent-ach.webp',
-    uk: 'catalog-accent-usdt.webp',
-    ruby: 'catalog-accent-usdc.webp'
-  };
   let filter = 'all';
   let active;
   let telegram;
@@ -83,14 +75,7 @@
   }
 
   function art(product, eager = false) {
-    const loading = eager ? 'eager' : 'lazy';
-    const accent = accents[product.id];
-    return `<div class="art art-${html(product.id)}" aria-hidden="true">
-      <div class="art-object">
-        <img class="card-face" src="${html(product.asset)}" alt="" width="1104" height="696" loading="${loading}" decoding="async">
-        ${accent ? `<img class="art-accent" src="assets/${accent}" alt="" loading="${loading}" decoding="async">` : ''}
-      </div>
-    </div>`;
+    return `<div class="art art-${html(product.id)}">${window.euroArtwork(product, eager)}</div>`;
   }
 
   function tile(product) {
@@ -311,7 +296,7 @@
           ${product.feeNote ? `<p>${html(product.feeNote)}</p>` : ''}
         </section>` : ''}
       </div>
-      <p class="detail-notice">Выпуск карты зависит от решения финансовой организации.</p>
+      <p class="detail-notice">Выпуск карты зависит от решения финансовой организации. Дизайн карты показан для примера.</p>
       <footer class="detail-purchase">
         <div>Пакет Base<mini-base-price class="offer-price" data-product="${product.id}"></mini-base-price></div>
         <a class="primary-button choose-package" href="#packages/${product.id}">Выбрать пакет ${arrow()}</a>

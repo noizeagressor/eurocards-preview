@@ -160,7 +160,7 @@
   main.dataset.product = product.id;
   document.querySelector('#card-name').textContent = product.name;
   document.querySelector('#card-country').textContent = [product.region, steps.length === 2 ? 'Только виртуальная' : ''].filter(Boolean).join(' · ');
-  document.querySelector('#card-image').src = product.asset;
+  document.querySelector('.card-display').innerHTML = window.euroArtwork(product, true, true);
   document.addEventListener('click', event => {
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return;
     const link = event.target.closest('a[href^="#"]');

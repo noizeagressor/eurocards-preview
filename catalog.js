@@ -29,22 +29,7 @@
     ['Страна выпуска (BIN)', 'bin'], ['Комиссии', 'feeShort']
   ];
 
-  const sceneAccents = {
-    orange: ['mailer', 'cashback', 'ach'],
-    gold: ['mailer', 'iban-swift'],
-    ocean: ['us', 'ach'],
-    ruby: ['usdc', 'usdt'], green: ['usdt'], onyx: ['stone', 'cashback', 'ach']
-  };
-
-  function artwork(product) {
-    const [back, ...front] = sceneAccents[product.id];
-    const accent = (asset, layer) => `<img class="product-accent accent-${layer} accent-${asset}" src="assets/${asset === 'stone' ? 'onyx-stone' : 'catalog-accent-' + asset}.webp" alt="" loading="lazy" decoding="async" draggable="false">`;
-    return `<span class="product-stage" aria-hidden="true"><span class="product-model">
-      ${accent(back, 'back')}
-      <img class="product-face" src="${product.face || 'assets/catalog-' + product.id + '-face.webp'}" alt="" width="1104" height="696" loading="lazy" decoding="async" draggable="false">
-      ${front.map(asset => accent(asset, 'front')).join('')}
-    </span></span>`;
-  }
+  const artwork = window.euroArtwork;
 
   function countryLabel(product, label = product.region) {
     return `<span class="product-country"><span aria-hidden="true" class="flag flag-${product.flag}"></span>${label}</span>`;
@@ -123,7 +108,7 @@
     openDialog(product.name, `
       <div class="detail-content">
         <div class="detail-header">
-          <div class="catalog-scene product-art catalog-${product.id}">${artwork(product)}</div>
+          <div class="catalog-scene product-art catalog-${product.id}">${artwork(product, true)}</div>
           <div class="detail-overview">
             <p class="dialog-intro">${product.description}</p>
             ${benefits(product.highlights)}
@@ -149,7 +134,7 @@
             ${product.feeNote ? `<p class="fee-footnote">${product.feeNote}</p>` : ''}
           </section>` : ''}
         </div>
-        <p class="dialog-note">Base включает подбор сервиса и инструкцию. Решение о выпуске принимает финансовая организация.</p>
+        <p class="dialog-note">Base включает подбор сервиса и инструкцию. Решение о выпуске принимает финансовая организация. Дизайн карты показан для примера.</p>
         <div class="dialog-purchase">
           <div>${product.paused ? '' : '<small>Сопровождение Base</small>'}<strong>${product.price}</strong></div>
           ${product.paused ? '<button class="catalog-conditions" type="button" data-compare>Сравнить доступные карты</button>' : `<a class="dialog-contact" href="${checkoutUrl(product)}">Выбрать пакет ${arrow}</a>`}

@@ -18,20 +18,20 @@ body { background: #faf9f6; }
 .order-layout { display: grid; grid-template-columns: minmax(0, 1.56fr) minmax(0, 1fr); align-items: start; gap: clamp(24px, 3.5vw, 52px); }
 .order-aside { position: sticky; top: 96px; min-width: 0; overflow: hidden; border: 1px solid #dedde3; border-radius: 26px; background: #fff; }
 .card-scene { position: relative; isolation: isolate; overflow: hidden; padding: 26px 30px 8px; background: radial-gradient(ellipse at 87% 1%, var(--stage-glow) 0%, transparent 76%), var(--stage); color: var(--stage-text, #272435); }
-.checkout-page { --stage: #d6cddb; --stage-glow: #f7f2fa; --token: url("assets/catalog-accent-ach.webp"); }
+.checkout-page { --stage: #d6cddb; --stage-glow: #f7f2fa; }
 .checkout-page[data-product="onyx"] { --stage: #302e3a; --stage-glow: #878192; --stage-text: #fff; }
-.checkout-page[data-product="travel"] { --stage: #ffc58e; --stage-glow: #fff4e5; --token: url("assets/catalog-accent-iban-glass.webp"); }
-.checkout-page[data-product="gold"] { --stage: #e2d2ad; --stage-glow: #fff7e2; --token: url("assets/catalog-accent-iban-swift.webp"); }
+.checkout-page[data-product="travel"] { --stage: #ffc58e; --stage-glow: #fff4e5; }
+.checkout-page[data-product="gold"] { --stage: #e2d2ad; --stage-glow: #fff7e2; }
 .checkout-page[data-product="ocean"] { --stage: #afccda; --stage-glow: #ebf8fa; }
-.checkout-page[data-product="uk"] { --stage: #a7d4be; --stage-glow: #ecf8e8; --token: url("assets/catalog-accent-usdt.webp"); }
-.checkout-page[data-product="ruby"] { --stage: #ddb8c4; --stage-glow: #fff0ef; --token: url("assets/catalog-accent-usdc.webp"); }
+.checkout-page[data-product="uk"] { --stage: #a7d4be; --stage-glow: #ecf8e8; }
+.checkout-page[data-product="ruby"] { --stage: #ddb8c4; --stage-glow: #fff0ef; }
 .card-heading { position: relative; z-index: 1; }
 #card-name { font-size: clamp(30px, 2.65vw, 43px); letter-spacing: -.058em; font-weight: 590; line-height: 1.04; }
 #card-country { margin-top: 6px; font-size: 13px; line-height: 1.4; font-weight: 490; }
 .card-display { position: relative; display: grid; place-items: center; height: clamp(166px, 15vw, 223px); }
-.card-display::before { content: ''; position: absolute; width: 64%; height: 12%; inset: auto auto 10% 18%; border-radius: 50%; background: #20192f42; filter: blur(13px); transform: rotate(-6deg); }
-#card-image { display: block; position: relative; width: clamp(150px, 62%, 274px); height: auto; aspect-ratio: 1.585; object-fit: contain; transform: rotate(-11deg); }
-.card-display::after { content: ''; position: absolute; width: 22%; height: 33%; right: 7%; bottom: 8%; background: var(--token) center / contain no-repeat; transform: rotate(6deg); }
+
+
+
 .order-breakdown { margin: 0; padding: 19px clamp(21px, 2vw, 30px) 25px; }
 .order-breakdown > div { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; padding: 6px 0; }
 .order-breakdown dt, .order-summary dt { color: #666c79; }
@@ -112,8 +112,8 @@ body { background: #faf9f6; }
   #card-name { font-size: clamp(24px, 5vw, 33px); }
   #card-country { margin-top: 4px; font-size: 12px; }
   .card-display { height: 95px; }
-  #card-image { width: min(80%, 139px); }
-  .card-display::after { width: 25%; height: 33%; right: 0; }
+
+
   .order-breakdown { border: 1px solid var(--rule); border-radius: 18px; background: white; }
 }
 @media (max-width: 700px) {
@@ -168,7 +168,7 @@ body { background: #faf9f6; }
   .checkout-page { padding-top: 9px; }
   .card-scene { min-height: 84px; padding: 7px 17px; }
   .card-display { height: 75px; }
-  #card-image { width: min(77%, 95px); }
+
   .order-summary { margin-bottom: 12px; padding-bottom: 7px; }
   .order-summary a { display: inline-block; line-height: 32px; }
   .order-summary > div { padding: 2px 0; }

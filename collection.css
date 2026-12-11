@@ -1,0 +1,226 @@
+/* Every view uses the same fixed-ratio card and separately lit foreground and background. */
+ec-art {
+  --mx: 0;
+  --my: 0;
+  --lift: 0;
+  --tilt: -10deg;
+  --glow: #fff;
+  --metal: #c3ccdd;
+  --pace: 6s;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  grid-template: minmax(0, 1fr)/minmax(0, 1fr);
+  container-type: size;
+  overflow: hidden;
+  isolation: isolate;
+  user-select: none;
+  pointer-events: none;
+}
+ec-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 53% 40%, var(--glow), transparent 67%);
+  opacity: .63;
+}
+.ec-rig {
+  position: relative;
+  width: 51%;
+  width: min(53cqw, 92cqh);
+  aspect-ratio: 85.6 / 54;
+  display: block;
+}
+.ec-rig::before {
+  content: "";
+  position: absolute;
+  inset: 101% -8% -18%;
+  background: radial-gradient(ellipse closest-side, #15102142, #19142119 60%, transparent);
+  transform: scaleX(calc(1 - var(--lift) * .12));
+}
+.ec-object, .ec-plastic, .ec-caption { position: absolute; display: block; }
+.ec-object { width: var(--size); left: var(--x); top: var(--y); }
+.ec-object img, .ec-surface, .ec-surface img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  -webkit-user-drag: none;
+}
+.ec-object img { filter: drop-shadow(1px 5px 4px #25172626); }
+.ec-plastic {
+  inset: 0;
+  z-index: 1;
+  transform: perspective(1050px) rotateY(-9deg) rotateZ(var(--tilt));
+}
+.ec-surface {
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  border-radius: 4.35% / 6.9%;
+  box-shadow: inset 0 0 0 1px #fff4, 0 1px 0 var(--metal), 0 2px 1px #1f192c52,
+    0 8px 17px -5px #17132832;
+}
+.ec-surface img { height: 100%; }
+.ec-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(113deg,transparent 23%,#ffffff0d 34%,#ffffff38 41%,#ffffff08 47%,transparent 60%);
+  transform: translateX(-82%);
+}
+.ec-rear { z-index: 0; transform: rotate(var(--angle, 0deg)); }
+.ec-near, .ec-extra { z-index: 3; transform: rotate(var(--angle,0deg)); }
+.ec-caption {
+  z-index: 2;
+  left: var(--lx, 0%);
+  top: var(--ly, 77%);
+  transform: rotate(var(--slant,-6deg));
+  white-space: nowrap;
+  font-size: 13px;
+  font-size: clamp(11px, min(3.65cqw,6.95cqh), 24px);
+  font-weight: 680;
+  letter-spacing: -.025em;
+  line-height: 1.15;
+}
+.ec-caption > span {
+  display: block;
+  padding: .5em .84em .5em var(--indent, 1.5em);
+  border-radius: 2em;
+  color: var(--caption-ink);
+  background: linear-gradient(168deg, #fff, var(--caption));
+  box-shadow: inset 0 0 0 1px #ffffffcc, 0 1.5px 0 var(--edge-foil), 0 5px 11px #1b17272e;
+}
+
+/* Onyx */
+.ec-onyx { --tilt: -12deg; --metal: #cfb383; --glow: #c5b3998c; --caption-ink: #3a2405; --caption: #ffd584; --edge-foil: #b68035; --lx: -3%; --ly: 78%; --indent: 2.4em; }
+.ec-mineral { --size: 64%; --x: 65%; --y: -25%; --angle: 9deg; }
+.ec-return { --size: 32%; --x: -24%; --y: 61%; --angle: -9deg; }
+
+/* Orange */
+.ec-orange { --tilt: 8deg; --metal: #ffb264; --glow: #fff3d4; --pace: 5.2s; }
+.ec-luggage { --size: 43%; --x: -24%; --y: -12%; --angle: -23deg; }
+.ec-jet { --size: 63%; --x: 68%; --y: 19%; --angle: -4deg; }
+.ec-jet img { filter: drop-shadow(0 6px 5px #682d0b40); }
+
+/* Gold */
+.ec-gold { --tilt: -8deg; --metal: #f0d496; --glow: #fffef0; --caption: #ffe6ad; --caption-ink: #55370b; --edge-foil: #b28a37; --pace: 6.7s; --ly: 81%; --lx: -6%; --indent: 2.05em; }
+.ec-parcel { --size: 57%; --x: 72%; --y: -19%; --angle: 12deg; }
+.ec-euro { --size: 29%; --x: -26%; --y: 61%; --angle: -9deg; }
+
+/* Ocean */
+.ec-ocean { --tilt: 8deg; --metal: #72dcff; --glow: #cffbff; --caption: #ade9ff; --caption-ink: #003656; --edge-foil: #50add4; --pace: 5.8s; --lx: -13%; --ly: 69%; --indent: .84em; --slant: -5deg; }
+.ec-flag { --size: 63%; --x: -25%; --y: -12%; --angle: -13deg; }
+.ec-dollar { --size: 31%; --x: 88%; --y: 4%; --angle: 12deg; }
+
+/* Green */
+.ec-green { --tilt: -8deg; --metal: #93efa8; --glow: #deffd1; --caption: #b8ffcf; --caption-ink: #034129; --edge-foil: #48ad87; --pace: 6.3s; --ly: 83%; --lx: -4%; --indent: 2.45em; }
+.ec-calendar { --size: 48%; --x: 80%; --y: -23%; --angle: 15deg; }
+.ec-usdt { --size: 34%; --x: -27%; --y: 58%; --angle: -9deg; }
+
+/* Ruby */
+.ec-ruby { --tilt: -11deg; --metal: #ff9aaf; --glow: #fff0ef; --pace: 5.4s; }
+.ec-gem { --size: 55%; --x: 77%; --y: -20%; --angle: 12deg; }
+.ec-tether { --size: 34%; --x: -25%; --y: 53%; --angle: -15deg; }
+.ec-circle { --size: 27%; --x: 3%; --y: 76%; --angle: 10deg; }
+
+/* Let the same light fall on the product inside its details dialog. */
+.catalog-scene.catalog-onyx { background: radial-gradient(ellipse at 68% 23%,#75685b, #3b383a 45%, #1e1e24); }
+
+/* Studio backgrounds */
+.catalog-scene, .art, .card-display { position: relative; }
+.catalog-scene { aspect-ratio: 1.93; width: 100%; }
+#cards .catalog-featured .catalog-scene { aspect-ratio: auto; height: 100%; }
+#cards .catalog-featured, .offer-featured.tone-onyx {
+  background: radial-gradient(ellipse at 80% 34%, #726555 0%, #3c393b 32%, transparent 65%), #1e1e24;
+}
+#cards .catalog-featured { --edge: #575154; }
+#cards .catalog-featured ec-art .ec-rig { width: min(56cqw, 91cqh); }
+#cards .catalog-featured .ec-caption { font-size: clamp(12px,min(3.8cqw,6.6cqh),24px); }
+.catalog-scene.catalog-orange, #cards .catalog-orange .catalog-scene, .art-travel { background: linear-gradient(138deg, #ffdbaf, #ffb06a); }
+.catalog-scene.catalog-gold, #cards .catalog-gold .catalog-scene, .art-gold { background: linear-gradient(146deg,#f8eed3,#e7c894); }
+.catalog-scene.catalog-ocean, #cards .catalog-ocean .catalog-scene, .art-ocean { background: linear-gradient(130deg,#d9f9ff,#89c5df); }
+.catalog-scene.catalog-green, #cards .catalog-green .catalog-scene, .art-uk { background: linear-gradient(118deg,#c9f1d9,#99dac0); }
+.catalog-scene.catalog-ruby, #cards .catalog-ruby .catalog-scene, .art-ruby { background: linear-gradient(140deg,#ffe5ea,#e89bb3); }
+[data-theme="dark"] .offer:not(.offer-featured) .art, [data-theme="dark"] .detail-hero .art:not(.art-onyx) {
+  background: linear-gradient(134deg,var(--light),var(--tint));
+}
+[data-theme="dark"] .art:not(.art-onyx) ec-art::before { opacity: .19; }
+@media (min-width: 881px) {
+  #cards .product-grid:not(.catalog-filtered) .product-tile:nth-last-child(-n+2) .catalog-scene { aspect-ratio: 2.45; }
+}
+@media (min-width: 660px) and (max-width: 880px) {
+  #cards .product-grid:not(.catalog-filtered) .product-tile:not(.catalog-featured) .catalog-scene { aspect-ratio: auto; }
+}
+@media (max-width: 659px) {
+  #cards .catalog-featured .catalog-scene { aspect-ratio: 1.87; height: auto; }
+  #cards .catalog-featured, .offer-featured.tone-onyx { background: radial-gradient(ellipse at 64% 14%, #75685b 0%, #3b383a 35%, transparent 64%), #1e1e24; }
+}
+@media (max-width: 539px) {
+  .offer-featured .art { min-height: clamp(155px, 47vw, 244px); }
+  .offer:not(.offer-featured) { grid-template-columns: minmax(0, 1fr); }
+  .offer:not(.offer-featured) .art { width: 100%; aspect-ratio: 2.18; }
+  .offer:not(.offer-featured) .offer-copy { padding: 14px 18px; }
+  .offer:not(.offer-featured) h2 { font-size: 26px; }
+  .offer:not(.offer-featured) .offer-price { font-size: 18px; }
+  .offer:not(.offer-featured) .offer-forward { background: var(--accent); color: var(--surface); padding: 6px 12px; border-radius: 20px; }
+}
+.card-display ec-art { overflow: visible; }
+.card-display ec-art::before { content: none; }
+.card-display .ec-rig { width: min(55cqw, 92cqh); }
+@supports not (width: 1cqw) {
+  .ec-rig { max-width: 220px; }
+  .card-display .ec-rig { max-width: 140px; }
+  .ec-caption { font-size: clamp(10px, 3vw, 13px); }
+  @media (max-width: 720px) { .card-display .ec-rig { max-width: 68px; } }
+}
+@container (max-width: 245px) {
+  .ec-caption { font-size: 9px; }
+}
+
+/* The outer layer follows the pointer. Inner layers float independently. */
+@media (prefers-reduced-motion: no-preference) {
+  ec-art.is-hover { --lift: 1; }
+  .ec-rig::before { transition: transform .42s ease; }
+  .ec-plastic, .ec-object, .ec-caption {
+    transition: transform .44s cubic-bezier(.19,.8,.25,1);
+  }
+  .ec-plastic {
+    transform: translate3d(calc(var(--mx)*2.5%),calc(var(--my)*2.8% - var(--lift)*3%),0)
+      perspective(1050px) rotateX(calc(var(--my)*-7deg)) rotateY(calc(-9deg + var(--mx)*10deg))
+      rotateZ(calc(var(--tilt) + var(--lift)*2deg));
+  }
+  .ec-object, .ec-caption {
+    transform: translate3d(calc(var(--mx)*var(--depth) + var(--lift)*var(--dx)),calc(var(--my)*var(--depth) + var(--lift)*var(--dy)),0)
+      rotate(calc(var(--angle, var(--slant,-6deg)) + var(--lift)*var(--twist)));
+  }
+  .ec-rear { --depth: -5%; --dx: 4%; --dy: -4%; --twist: 4deg; }
+  .ec-luggage, .ec-flag { --dx: -4%; --twist: -5deg; }
+  .ec-near { --depth: 10%; --dx: -6%; --dy: -7%; --twist: -6deg; }
+  .ec-jet { --depth: 7%; --dx: 8%; --dy: -15%; --twist: -4deg; }
+  .ec-dollar { --dx: 8%; --twist: 6deg; }
+  .ec-extra { --depth: 9%; --dx: 8%; --dy: -2%; --twist: 7deg; }
+  .ec-caption { --depth: 4%; --dx: -3%; --dy: -10%; --twist: 3deg; }
+  ec-art.is-hover .ec-surface::after { animation: ec-shine .96s ease-out; }
+  .ec-surface, .ec-object img, .ec-caption > span {
+    animation: ec-float var(--pace) ease-in-out infinite alternate;
+    animation-play-state: paused;
+  }
+  .ec-rear img { animation-duration: 4.7s; animation-delay: -2s; }
+  .ec-near img { animation-duration: 3.2s; animation-delay: -1s; }
+  .ec-extra img { animation-duration: 3.9s; animation-delay: -4s; }
+  .ec-caption > span { animation-duration: 3.6s; animation-delay: -1s; }
+  ec-art.is-playing :is(.ec-surface,.ec-object img,.ec-caption > span) { animation-play-state: running; }
+  .ec-surface { --float: -3%; --roll: .9deg; }
+  .ec-rear { --float: 5%; --roll: -3deg; }
+  .ec-near { --float: -8%; --roll: 4deg; }
+  .ec-jet { --float: -11%; --roll: -4deg; }
+  .ec-extra { --float: -9%; --roll: -5deg; }
+  .ec-caption { --float: -9%; --roll: 1deg; }
+  @keyframes ec-float {
+    from { transform: translateY(0) rotate(0); }
+    to { transform: translateY(var(--float)) rotate(var(--roll)); }
+  }
+  @keyframes ec-shine { to { transform: translateX(89%); } }
+}

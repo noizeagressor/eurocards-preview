@@ -5,7 +5,8 @@
   const cards = [
     {
       id: 'onyx', name: 'Onyx Card', country: 'Швейцария', region: 'Сервис в Швейцарии', flag: 'ch',
-      face: 'assets/onyx-card-face.webp', price: 30000,
+      face: 'assets/ec-face-onyx.webp',
+      price: 30000,
       sale: {price: 24000, start: Date.parse('2026-12-04T10:05:00Z'), end: Date.parse('2026-12-14T10:05:00Z')},
       primaryFilter: 'travel', filters: ['travel', 'subscriptions', 'us'],
       criteria: ['physical', 'ach', 'wire', 'stablecoins'],
@@ -27,6 +28,7 @@
     },
     {
       id: 'orange', name: 'Orange Card', country: 'Великобритания', flag: 'gb', miniId: 'travel', price: 24000,
+      face: 'assets/ec-face-orange.webp',
       primaryFilter: 'travel', filters: ['travel', 'us', 'europe', 'subscriptions'],
       criteria: ['physical', 'ach', 'wire', 'sepa', 'stablecoins'],
       purpose: {us: 'Для ACH и Fedwire нужна версия с реквизитами США.', europe: 'Переводы в евро через SEPA.'},
@@ -47,6 +49,7 @@
     },
     {
       id: 'gold', name: 'Gold Card', country: 'Болгария', flag: 'bg', price: 24000,
+      face: 'assets/ec-face-gold.webp',
       primaryFilter: 'europe', filters: ['travel', 'europe'],
       criteria: ['physical', 'iban', 'sepa', 'swift', 'sepaInstant'], wallets: ['applepay'],
       purpose: {europe: 'Личный IBAN, SEPA Instant и SWIFT в евро.'},
@@ -67,6 +70,7 @@
     },
     {
       id: 'ocean', name: 'Ocean Card', country: 'США', flag: 'us', price: 24000,
+      face: 'assets/ec-face-ocean.webp',
       primaryFilter: 'us', filters: ['us', 'subscriptions'],
       criteria: ['virtualOnly', 'ach', 'wire', 'stablecoins'],
       purpose: {us: 'Для выплат в долларах по ACH и Wire внутри США.'},
@@ -86,7 +90,7 @@
     },
     {
       id: 'green', name: 'Green Card', country: 'Великобритания', flag: 'gb', miniId: 'uk', price: 12000,
-      face: 'assets/green-card-face.webp',
+      face: 'assets/ec-face-green.webp',
       primaryFilter: 'subscriptions', filters: ['subscriptions', 'travel'],
       criteria: ['virtualOnly', 'stablecoins'],
       purpose: {travel: 'Оплата телефоном без пластика.'},
@@ -106,6 +110,7 @@
     },
     {
       id: 'ruby', name: 'Ruby Card', country: 'Гонконг', region: 'Сервис в Гонконге', flag: 'hk', price: 12000,
+      face: 'assets/ec-face-ruby.webp',
       primaryFilter: 'subscriptions', filters: ['subscriptions', 'us'],
       criteria: ['virtualOnly', 'stablecoins', 'ach', 'wire', 'swift'], wallets: ['googlepay'],
       purpose: {us: 'Счёт в USD для выплат из США недоступен жителям РФ.'},
@@ -139,7 +144,6 @@
     ...card,
     formatShort: card.criteria.includes('physical') ? 'Можно добавить пластик' : 'Только виртуальная',
     region: card.region || card.country,
-    face: card.face || 'assets/catalog-' + card.id + '-face.webp',
     criteria: [...card.criteria, 'rubTopup'],
     filters: card.criteria.includes('physical') ? [...card.filters, 'physical'] : card.filters,
     fundingShort: 'Из банков РФ через партнёров · ' + card.alternatives,
