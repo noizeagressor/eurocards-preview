@@ -11,8 +11,8 @@
   <link rel="stylesheet" href="editorial.css?v=62c3cd3f69">
   <link rel="stylesheet" href="card-art.css?v=7d2a24a0a1">
   <link rel="stylesheet" href="dialog.css?v=fbb74fc8c3">
-  <link rel="stylesheet" href="hero-motion.css?v=45bd333abf">
-  <link rel="stylesheet" href="cover.css?v=045a6fa156">
+  <link rel="stylesheet" href="cover.css?v=735205c9df">
+  <link rel="stylesheet" href="hero-motion.css?v=7cdca1196b">
   <link rel="stylesheet" href="benefits.css?v=f9eb8c9a76">
   <link rel="stylesheet" href="finder.css?v=5f0e4c92ec">
   <link rel="stylesheet" href="collection.css?v=d8f0b685ab">
@@ -20,7 +20,7 @@
   <script defer src="app-products.js?v=db72603c84"></script>
   <script defer src="catalog.js?v=6b64ee503a"></script>
   <script defer src="page.js?v=5fefeda39b"></script>
-  <script defer src="hero-motion.js?v=f699afb195"></script>
+  <script defer src="hero-motion.js?v=27895918f2"></script>
   <script defer src="finder.js?v=3a03468e11"></script>
   <script defer src="benefits.js?v=cb09f34bbf"></script>
 </head>
@@ -37,7 +37,7 @@
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
     <symbol id="i-telegram" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M20.5 3.9 2.8 10.7c-1.2.5-1.2 1.2-.2 1.5l4.5 1.4 1.7 5.1c.2.6.1.8.7.8.4 0 .6-.2.8-.4l2.2-2.2 4.6 3.4c.9.5 1.5.2 1.7-.8l3-14.3c.3-1.1-.4-1.7-1.3-1.3Zm-12 9.4 9.9-6.2c.5-.3.8-.2.4.1l-8.1 7.4-.3 3.1-1.9-4.4Z"/></symbol>
   </svg>
-  <header class="site-header">
+  <header class="site-header night-nav">
     <div class="shell header-inner">
       <a class="wordmark" href="#top" aria-label="EuroCards, в начало">EURO<span>CARDS</span></a>
       <nav class="primary-nav" id="primary-nav" aria-label="Основная навигация">
@@ -52,42 +52,56 @@
   </header>
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
-      <picture class="alpine-scene" aria-hidden="true">
-        <source media="(max-width: 700px)" srcset="assets/hero-alpine-mobile.webp" width="935" height="1683">
-        <source media="(max-width: 1180px)" srcset="assets/hero-alpine-tablet-ocean.webp" width="1200" height="816">
-        <img src="assets/hero-alpine-wide-ocean.webp" width="1870" height="841" alt="" fetchpriority="high">
-      </picture>
+      <img class="dusk" src="assets/hero-dusk.webp" width="1962" height="801" alt="" fetchpriority="high">
       <div class="hero-inner">
         <div class="hero-copy">
-          <h1 id="hero-title">Зарубежные карты<br>для поездок<br>и подписок</h1>
-          <div class="hero-intro sbp-intro">
-            <img class="sbp-symbol" src="assets/sbp-glass-angle.webp" width="550" height="640" alt="">
-            <p class="sbp-title">Пополнение из банков РФ</p>
-            <p>Все шесть карт можно пополнять рублями через партнёрские сервисы.</p>
-          </div>
+          <h1 id="hero-title">Зарубежные карты<br>для россиян</h1>
+          <p class="hero-intro">Подберём карту для поездок, подписок и&nbsp;выплат из&nbsp;США и&nbsp;Европы.</p>
           <div class="hero-actions">
             <a class="button primary-button" href="#cards">Смотреть карты<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4.5 12h14m-6-6 6 6-6 6"/></svg></a>
             <a class="hero-price" href="#process">Сопровождение<strong>от 12&nbsp;000&nbsp;₽</strong></a>
           </div>
-          <div class="hero-wallets" aria-label="Мобильные кошельки">
-            <div class="wallet-coins">
-              <a href="#wallets" data-wallet="apple" class="wallet-coin pay-apple" aria-label="Apple Pay, как подключить"><img src="assets/brands/applepay.svg" alt="" width="34" height="34"></a>
-              <a href="#wallets" data-wallet="google" class="wallet-coin pay-google" aria-label="Google Pay, как подключить"><img src="assets/brands/googlepay.svg" alt="" width="34" height="34"></a>
-              <a href="#services" data-category="china" class="wallet-coin pay-ali" aria-label="Alipay, уточнить совместимость"><img src="assets/brands/alipay.svg" alt="" width="25" height="25"></a>
-              <a href="#services" data-category="china" class="wallet-coin pay-wechat" aria-label="WeChat Pay, уточнить совместимость"><img src="assets/brands/wechat.svg" alt="" width="27" height="27"></a>
-            </div>
-            <p>Проверим совместимость<br> до оформления</p>
+        </div>
+        <a class="hero-funding" href="journal/topup.html">
+          <img src="assets/sbp-glass-angle.webp" width="550" height="640" alt="">
+          <span><strong>Пополнение из банков РФ</strong>Рублями через партнёрские сервисы</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg>
+        </a>
+        <div class="deck" role="group" aria-roledescription="карусель" aria-label="Карты EuroCards">
+          <div class="deck-stage">
+            <a href="#cards" class="deck-piece" data-place="front" aria-label="Перейти к каталогу карт">
+              <span class="deck-face"><img src="assets/ec-face-orange.webp" width="1104" height="696" draggable="false" alt=""></span>
+            </a>
+          </div>
+          <div class="deck-controls" hidden>
+            <button type="button" class="deck-step" data-step="-1" aria-label="Предыдущая карта"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+            <button type="button" class="deck-detail" aria-controls="product-dialog" aria-haspopup="dialog">
+              <span></span><svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg>
+            </button>
+            <button type="button" class="deck-step" data-step="1" aria-label="Следующая карта"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+          </div>
+          <span class="visually-hidden" role="status" aria-atomic="true"></span>
+        </div>
+      </div>
+      <div class="hero-links">
+        <div class="hero-wallets">
+          <a class="hero-shortcut" href="#wallets">Кошельки<svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a>
+          <div class="wallet-coins">
+            <a href="#wallets" data-wallet="apple" class="wallet-coin pay-apple" aria-label="Apple Pay, как подключить"><img src="assets/brands/applepay.svg" alt="" width="34" height="25"></a>
+            <a href="#wallets" data-wallet="google" class="wallet-coin pay-google" aria-label="Google Pay, как подключить"><img src="assets/brands/googlepay.svg" alt="" width="34" height="25"></a>
+            <a href="#services" data-category="china" class="wallet-coin pay-ali" aria-label="Alipay, уточнить совместимость"><img src="assets/brands/alipay.svg" alt="" width="24" height="24"></a>
+            <a href="#services" data-category="china" class="wallet-coin pay-wechat" aria-label="WeChat Pay, уточнить совместимость"><img src="assets/brands/wechat.svg" alt="" width="25" height="25"></a>
           </div>
         </div>
-        <div class="service-float">
-          <a href="#services" class="float-heading">Что хотите оплатить?<svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a>
-          <span class="float-brands">
-            <a href="#services" data-category="digital"><img src="assets/services/chatgpt.webp" alt="" width="35" height="35">ChatGPT</a>
-            <a href="#services" data-category="work"><img src="assets/services/icloud.webp" alt="" width="35" height="35">iCloud</a>
-            <a href="#services" data-category="travel"><img src="assets/services/uber.webp" alt="" width="35" height="35">Uber</a>
-            <a href="#services" data-category="travel"><img src="assets/services/booking.webp" alt="" width="35" height="35">Booking</a>
-            <a href="#services" data-category="shops"><img src="assets/services/zara.webp" alt="" width="35" height="35">Zara</a>
-          </span>
+        <div class="hero-services">
+          <a class="hero-shortcut" href="#services">Сервисы<svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a>
+          <div class="float-brands">
+            <a href="#services" data-category="digital"><img src="assets/services/chatgpt.webp" alt="" width="34" height="34"><span>ChatGPT</span></a>
+            <a href="#services" data-category="work"><img src="assets/services/icloud.webp" alt="" width="34" height="34"><span>iCloud</span></a>
+            <a href="#services" data-category="travel"><img src="assets/services/uber.webp" alt="" width="34" height="34"><span>Uber</span></a>
+            <a href="#services" data-category="travel"><img src="assets/services/booking.webp" alt="" width="34" height="34"><span>Booking</span></a>
+            <a href="#services" data-category="shops"><img src="assets/services/zara.webp" alt="" width="34" height="34"><span>Zara</span></a>
+          </div>
         </div>
       </div>
     </section>
