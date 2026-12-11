@@ -126,13 +126,33 @@
       group.append(label);
     }
     const next = form.querySelector('.checkout-next');
-    next.href = '#' + (plans && !options.editing ? 'format' : 'order') + '/' + product.id;
-    next.textContent = options.editing ? 'Вернуться к итогу' : plans ? (options.website ? 'Выбрать формат карты' : 'Оформить заявку') : 'Проверить заявку';
+    const pickFormat = plans && product.formats.length > 1 && !options.editing;
+    next.href = '#' + (pickFormat ? 'format' : 'order') + '/' + product.id;
+    next.textContent = options.editing ? 'Вернуться к заявке' : pickFormat ? 'Выбрать формат' : 'Проверить заявку';
+    const previewTotal = document.createElement('span');
+    previewTotal.className = 'next-amount';
+    next.append(previewTotal);
+    if (plans && draft.format === 'Пластиковая') {
+      const note = document.createElement('p');
+      note.className = 'checkout-hint';
+      note.textContent = 'В итог уже включён пластик (+' + rubles(plasticFee) + ').';
+      next.before(note);
+    }
+    if (!plans) {
+      const priceObserver = document.createElement('mini-base-price');
+      priceObserver.hidden = true;
+      priceObserver.dataset.product = product.id;
+      form.append(priceObserver);
+    }
     function preview() {
-      if (!options.onSummary) return;
       const amount = estimate(product, draft);
-      options.onSummary({plan: draft.plan, format: formatLabel(draft.format),
-        priceText: amount == null ? 'По запросу' : rubles(amount)});
+      const priceText = amount == null ? 'По запросу' : rubles(amount);
+      previewTotal.textContent = priceText;
+      const plus = form.querySelector('.plan-plus .choice-price');
+      if (plus && amount != null) {
+        plus.textContent = rubles(window.EuroMiniPricing.basePrice(product) + plusFee) + ' (+' + rubles(plusFee) + ')';
+      }
+      options.onSummary?.({plan: draft.plan, format: formatLabel(draft.format), priceText});
     }
     function saveChoice() {
       const key = draftKey(product, options.telegram);
@@ -180,13 +200,11 @@
 
     const choosing = ['packages', 'format'].includes(options.screen);
     const packageScreen = options.screen === 'packages';
-    const title = options.screen === 'format' ? 'Формат карты' : 'Итог заявки';
+    const title = options.screen === 'format' ? 'Выберите формат' : 'Проверьте заявку';
     container.innerHTML = `
       <section class="checkout" aria-labelledby="${options.website ? 'page-title' : 'checkout-title'}">
-        ${options.website ? '' : packageScreen ? `<div class="package-cover">
-          <img src="assets/telegram-packages.jpg" alt="" width="1200" height="600">
-          <div><p class="checkout-name"></p><h1 id="checkout-title">Пакеты<br>EuroCards</h1></div>
-        </div>` : `<h1 id="checkout-title">${title}</h1>
+        ${options.website ? '' : `<div class="checkout-progress">Шаг ${packageScreen ? 1 : choosing ? 2 : product.formats.length + 1} из ${product.formats.length + 1}</div>
+        <h1 id="checkout-title">${packageScreen ? 'Выберите пакет' : title}</h1>
         <div class="checkout-product">
           <img alt="" width="94" height="60">
           <div><strong class="checkout-name"></strong><small class="checkout-country"></small></div>
@@ -194,20 +212,20 @@
         <form class="checkout-form" novalidate>${choosing ? '' : `
         <dl class="order-summary">
           <div><dt>Пакет</dt><dd class="order-plan"></dd><dd><a data-edit href="#packages/${product.id}" aria-label="Изменить пакет">Изменить</a></dd></div>
-          <div><dt>Формат</dt><dd class="order-format"></dd><dd><a data-edit href="#format/${product.id}" aria-label="Изменить формат">Изменить</a></dd></div>
+          <div><dt>Формат</dt><dd class="order-format"></dd><dd>${product.formats.length > 1 ? `<a data-edit href="#format/${product.id}" aria-label="Изменить формат">Изменить</a>` : ''}</dd></div>
         </dl>
         <mini-base-price hidden data-product="${product.id}"></mini-base-price>
-        <div class="checkout-promo">
-          <label for="order-promo">Промокод <small>если есть</small></label>
-          <input id="order-promo" name="promo" type="text" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="promo-response">
-          <p id="promo-response" class="checkout-hint" aria-live="polite"></p>
-          ${options.guest ? `<a class="promo-bot" href="https://t.me/eurocardsapp_bot?start=card_${product.id}" target="_blank" rel="noopener noreferrer" hidden>Применить персональный код в Telegram ↗</a>` : ''}
-        </div>
         ${options.guest ? `<div class="checkout-contact">
           <label for="order-contact">Как с вами связаться?</label>
           <input id="order-contact" name="contact" type="text" maxlength="254" required autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="contact-hint" placeholder="@username, телефон или email">
-          <p id="contact-hint" class="checkout-hint">По этому контакту менеджер ответит на вашу заявку.</p>
+          <p id="contact-hint" class="checkout-hint" aria-live="polite"></p>
         </div>` : ''}
+        <details class="checkout-promo" ${draft.promo ? 'open' : ''}>
+          <summary>У меня есть промокод</summary>
+          <input aria-label="Промокод" id="order-promo" name="promo" placeholder="Введите промокод" type="text" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="promo-response">
+          <p id="promo-response" class="checkout-hint" aria-live="polite"></p>
+          ${options.guest ? `<a class="promo-bot" href="https://t.me/eurocardsapp_bot?start=card_${product.id}" target="_blank" rel="noopener noreferrer" hidden>Применить персональный код в Telegram ↗</a>` : ''}
+        </details>
         <div class="checkout-total" role="status" aria-atomic="true"><span>Итого</span><strong></strong></div>
         <p class="checkout-note">В Telegram откроется готовая заявка. Нажмите «Отправить» в чате. Менеджер получит выбранные условия и уточнит стоимость.</p>
         <button type="submit" class="primary-button checkout-submit" hidden>Отправить заявку</button>
@@ -226,11 +244,10 @@
       </section>`;
     const panel = container.querySelector('.checkout');
     const get = selector => panel.querySelector(selector);
-    if (!options.website) get('.checkout-name').textContent = product.name;
-    if (!options.website && !packageScreen) {
+    if (!options.website) {
+      get('.checkout-name').textContent = product.name;
       get('.checkout-product img').src = product.asset;
-      get('.checkout-country').textContent = product.country || '';
-      get('.checkout-country').hidden = !product.country;
+      get('.checkout-country').textContent = [product.region, product.formats.length === 1 ? 'Только виртуальная' : ''].filter(Boolean).join(' · ');
     }
 
     if (choosing) {
@@ -248,14 +265,40 @@
     const error = get('.checkout-error');
     const native = Boolean(options.post);
     promo.value = draft.promo;
+    get('.checkout-promo').addEventListener('toggle', event => {
+      if (promo.getAttribute('aria-invalid') === 'true') {
+        event.currentTarget.querySelector('summary').textContent = event.currentTarget.open ? 'Проверить промокод' : 'Исправьте или удалите промокод';
+      }
+      if (event.currentTarget.open && !draft.promo && document.activeElement === get('.checkout-promo summary')) promo.focus();
+    }, on);
     const contact = get('#order-contact');
     if (contact) {
       contact.value = draft.contact;
+      contact.addEventListener('blur', () => {
+        if (contact.value.trim() && !contact.readOnly) validateContact();
+      }, on);
       contact.addEventListener('input', () => {
         contact.setCustomValidity('');
+        contact.removeAttribute('aria-invalid');
+        get('#contact-hint').textContent = '';
         draft.contact = contact.value;
         saveDraft(product, key, draft);
       }, on);
+    }
+
+    function validateContact() {
+      const value = contact.value.trim();
+      const username = /^@[A-Za-z][A-Za-z0-9_]{3,30}[A-Za-z0-9]$/.test(value);
+      const email = /^[^@\s<>]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/.test(value);
+      const phone = /^\+?[0-9]{10,15}$/.test(value.replace(/[ ()-]/g, ''));
+      const hint = username || email || phone ? '' : !value ? 'Оставьте контакт, чтобы менеджер мог вам ответить.'
+        : value.startsWith('@') ? 'Укажите имя в Telegram от 5 до 32 символов после @.'
+        : value.includes('@') ? 'Проверьте адрес почты, например name@example.com.'
+        : 'Введите @username в Telegram, email или телефон из 10–15 цифр.';
+      get('#contact-hint').textContent = hint;
+      contact.setCustomValidity(hint);
+      contact.setAttribute('aria-invalid', String(Boolean(hint)));
+      return !hint;
     }
 
     function selectedFormat() {
@@ -271,7 +314,7 @@
     }
 
     function total() {
-      if (displayedAmount != null) return 'от ' + rubles(displayedAmount);
+      if (displayedAmount != null) return rubles(displayedAmount);
       return extraFees(draft) ? 'База по запросу + ' + rubles(extraFees(draft)) : 'По запросу';
     }
 
@@ -280,6 +323,10 @@
       get('.checkout-form').hidden = true;
       get('.checkout-receipt').hidden = false;
       const heading = get('.checkout-receipt h2');
+      if (!options.website) {
+        get('.checkout-progress').hidden = true;
+        get('#checkout-title').textContent = 'Заявка отправлена';
+      }
       heading.textContent = 'Заявка №' + id + ' принята';
       get('.receipt-summary').textContent = [product.name, draft.plan, formatLabel(draft.format)].join(' · ');
       get('.receipt-total').textContent = Number.isSafeInteger(price) ? 'Сумма по заявке ' + rubles(price) : 'Стоимость согласует менеджер.';
@@ -299,7 +346,7 @@
       }
       const lines = [
         'Здравствуйте! Хочу оформить заявку EuroCards.',
-        'Карта: ' + [product.name, product.country].filter(Boolean).join(' · '),
+        'Карта: ' + [product.name, product.region].filter(Boolean).join(' · '),
         'Формат: ' + formatLabel(draft.format) + (draft.format === 'Пластиковая' ? ' (+' + rubles(plasticFee) + ')' : ''),
         'Сопровождение: ' + draft.plan + (draft.plan === 'Plus' ? ' (+' + rubles(plusFee) + ')' : ''),
         'Итого: ' + total()
@@ -317,16 +364,29 @@
       if (totalPrice.textContent !== amount) totalPrice.textContent = amount;
       if (!draft.receipt) options.onSummary?.({plan: draft.plan, format: formatLabel(draft.format), priceText: amount});
       const code = draft.promo.trim();
+      const promoDetails = get('.checkout-promo');
+      promoDetails.querySelector('summary').textContent = code ? 'Промокод · ' + code : 'У меня есть промокод';
       const hint = get('#promo-response');
       hint.textContent = !code ? '' : !options.guest && product.id === 'uk' && code.toUpperCase() === 'EUROCARDS'
         ? 'По акции действует скидка 50% на первый год платного тарифа Green Card. Менеджер уточнит, действует ли она для вас. Сопровождение оплачивается отдельно.'
         : validation?.message || (draft.requestKey ? 'Промокод указан в заявке.' : native ? 'Проверяем промокод…' : 'Код будет в заявке. Менеджер проверит, какая скидка доступна.');
+      if (!options.guest && native && !busy) {
+        submit.disabled = Boolean(code && quoteState === 'loading' && !draft.requestKey);
+      }
       if (options.guest) {
         const invalid = Boolean(code && validation?.valid === false && quoteState === 'ready');
+        if (invalid) {
+          promoDetails.open = true;
+          if (!validation.message) hint.textContent = 'Промокод не подошёл. Проверьте код или удалите его.';
+        }
         get('.promo-bot').hidden = !invalid;
         promo.setAttribute('aria-invalid', String(invalid));
         if (!busy) {
           submit.disabled = needsQuote && (quoteState === 'loading' || invalid);
+          if (needsQuote && quoteState === 'error') {
+            send.hidden = false;
+            send.textContent = 'Уточнить стоимость в Telegram ↗';
+          }
           submit.textContent = needsQuote && quoteState === 'error' ? 'Повторить расчёт' : 'Отправить заявку';
         }
       }
@@ -350,7 +410,10 @@
           serverQuote = result.price;
           quoteState = 'ready';
           validation = {valid: result.promo_applied, message: result.message};
-        } else validation = result;
+        } else {
+          validation = result;
+          quoteState = 'ready';
+        }
       } catch (failure) {
         if (version !== validationVersion || listeners.signal.aborted) return;
         if (options.guest) {
@@ -358,6 +421,7 @@
           error.hidden = false;
           error.textContent = failure.status === 429 ? 'Слишком много попыток. Повторите расчёт чуть позже.' : 'Не удалось получить стоимость. Проверьте соединение и повторите расчёт.';
         }
+        quoteState = 'error';
         validation = {message: 'Сейчас код проверить не удалось.'};
       }
       update();
@@ -366,8 +430,11 @@
     function refresh() {
       clearTimeout(checkTimer);
       validation = null;
+      const wasQuoteError = quoteState === 'error';
+      quoteState = 'idle';
       serverQuote = undefined;
       const version = ++validationVersion;
+      if (wasQuoteError && !draft.requestKey) send.hidden = true;
       const code = draft.promo.trim();
       if (native && !draft.receipt && !draft.requestKey &&
           (options.guest || (code && !(product.id === 'uk' && code.toUpperCase() === 'EUROCARDS')))) {
@@ -422,12 +489,11 @@
     }, on);
     get('.checkout-form').addEventListener('submit', async event => {
       event.preventDefault();
-      if (busy || draft.receipt || !confirmDisplayedPrice()) return;
+      if (busy || draft.receipt || !confirmDisplayedPrice() || submit.disabled) return;
       if (options.guest && !draft.requestKey) {
         if (quoteState === 'error') { error.hidden = true; refresh(); return; }
         if (quoteState !== 'ready' || (draft.promo.trim() && !validation?.valid)) return;
-        if (!contact.value.trim()) contact.setCustomValidity('Укажите Telegram, номер телефона или email.');
-        if (!contact.reportValidity()) return;
+        if (!validateContact()) { contact.focus(); return; }
         draft.contact = contact.value.trim();
       }
       const saved = readDraft(product, key);
@@ -513,7 +579,7 @@
         submit.textContent = 'Отправить заявку';
         controls.forEach(el => { el.disabled = false; });
         lockChoices();
-        if (options.guest) update();
+        update();
       }
     }, on);
     get('.receipt-another').addEventListener('click', () => {
@@ -537,8 +603,8 @@
     }, on);
     submit.hidden = !native;
     send.hidden = native;
-    if (native) get('.checkout-note').textContent = options.guest ? 'Заявка будет отправлена менеджеру EuroCards. Оплата на этом этапе не требуется.' :
-      'Бот зарегистрирует заявку с выбранными условиями. Менеджер свяжется с вами в Telegram. Оплата пока не требуется.';
+    if (native) get('.checkout-note').textContent = options.guest ? 'Менеджер свяжется с вами для уточнения деталей. Сейчас платить не нужно.' :
+      'Менеджер ответит в Telegram. Сейчас платить не нужно.';
     if (options.guest) get('.checkout-copy').hidden = true;
     function lockChoices() {
       get('.order-summary').querySelectorAll('[data-edit]').forEach(link => { link.hidden = Boolean(draft.requestKey); });

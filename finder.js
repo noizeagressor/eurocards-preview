@@ -1,10 +1,11 @@
 (() => {
   'use strict';
 
-  const launch = document.getElementById('finder-launch');
   const dialog = document.getElementById('finder-dialog');
-  const products = window.euroCardsProducts;
-  if (!launch || !dialog || !products?.length || typeof dialog.showModal !== 'function') return;
+  const products = window.EuroCardCatalog;
+  const mini = Boolean(document.getElementById('mini-main'));
+  let launch;
+  if (!dialog || !products?.length || typeof dialog.showModal !== 'function') return;
 
   const funding = {
     title: 'Как удобнее пополнять карту?',
@@ -22,8 +23,8 @@
       question: { title: 'Как отправитель переведёт доллары?', options: [['ach', 'По ACH'], ['wire', 'По Wire внутри США'], ['', 'Ещё не согласовали']] }
     }
   };
-  const extras = [['physical', 'Физическая карта'], ['applepay', 'Apple Pay'], ['googlepay', 'Google Pay']];
-  const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  const extras = [['physical', 'Пластиковая карта'], ['applepay', 'Apple Pay'], ['googlepay', 'Google Pay']];
+  const icon = name => `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="${name === 'close' ? 'M18 6 6 18M6 6l12 12' : 'M7 17 17 7M7 7h10v10'}"/></svg>`;
   const chevron = '<svg class="icon finder-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>';
   let step = 0;
   let goal = '';
@@ -49,32 +50,38 @@
     } else if (step === 2) {
       title = 'Что ещё обязательно?';
       content = `<p class="finder-hint">Можно выбрать несколько пунктов или пропустить этот шаг.</p>
-        <fieldset class="finder-checks"><legend class="visually-hidden">Обязательные возможности карты</legend>
+        <fieldset class="finder-checks"><legend class="${mini ? 'sr-only' : 'visually-hidden'}">Обязательные возможности карты</legend>
         ${extras.map(([id, label]) => `<label><input type="checkbox" value="${id}" ${required.has(id) ? 'checked' : ''}>${id === 'physical' ? label : window.euroWalletLogos([id])}</label>`).join('')}
         </fieldset>
         <button type="button" class="finder-primary" data-finder-result>Показать результат ${chevron}</button>`;
     } else {
-      const matches = products.filter(product => !product.paused && product.filters.includes(goal)
+      const matches = window.euroCardsFor(products, goal).filter(product => !product.paused
         && (!feature || product.criteria.includes(feature))
         && Array.from(required).every(id => product.criteria.includes(id) || product.wallets.includes(id)));
-      matches.sort((a, b) => Number(b.primaryFilter === goal) - Number(a.primaryFilter === goal));
       const [best, alternate] = matches;
+      const reason = product => {
+        if (goal === 'us' || goal === 'europe') return product.transfers;
+        if (required.has('physical')) return 'К виртуальной карте можно заказать пластик за 12 000 ₽.';
+        if (feature === 'iban') return 'Можно пополнять переводом на личный IBAN.';
+        if (feature === 'stablecoins') return 'Доступно пополнение в USDT и USDC.';
+        return product.summary;
+      };
       const selectedFeature = feature && goals[goal].question.options.find(([id]) => id === feature)?.[1];
       const brief = [goals[goal].label, selectedFeature, ...extras.filter(([id]) => required.has(id)).map(([, label]) => label)].filter(Boolean);
       const selected = `<p class="finder-selected"><strong>Ваш выбор</strong>${brief.join(' · ')}</p>`;
       const contact = new URL('https://t.me/vladethlemon');
-      contact.searchParams.set('text', `Здравствуйте! Меня интересует ${best ? best.name : 'подбор карты'}. Мне важно учесть следующее. ${brief.join(', ')}.`);
-      title = best ? 'Вам подойдёт' : 'Точного совпадения нет';
+      contact.searchParams.set('text', `Здравствуйте! Меня интересует ${best ? best.name : 'подбор карты'}. Мои пожелания — ${brief.join(', ')}.`);
+      title = best ? 'По вашим условиям' : 'Точного совпадения нет';
       content = best
         ? `<div class="finder-product">
             <img src="${best.face || 'assets/card-' + best.id + '.webp'}" alt="" width="92" height="58">
-            <div><h3>${best.name}</h3><p>${best.country}</p></div>
+            <div><h3>${best.name}</h3><p>${best.region}</p></div>
           </div>
-          <p class="finder-reason">${best.highlights[0]}.</p>
+          <p class="finder-reason">${reason(best)}</p>
           ${selected}
-          <p class="finder-cost">Сопровождение Base <strong>${best.price}</strong></p>
-          <button type="button" class="finder-primary" data-product="${best.id}" aria-haspopup="dialog" aria-controls="product-dialog">Посмотреть условия ${icon('diagonal')}</button>
-          ${alternate ? `<button type="button" class="finder-alternate" data-product="${alternate.id}" aria-haspopup="dialog" aria-controls="product-dialog">Также подходит ${alternate.name} ${chevron}</button>` : ''}`
+          <p class="finder-cost">Пакет Base${required.has('physical') ? ' с пластиком' : ''} <strong>${window.euroPriceTag(best, required.has('physical'))}</strong></p>
+          <button type="button" class="finder-primary" data-product="${best.id}" ${mini ? '' : 'aria-haspopup="dialog" aria-controls="product-dialog"'}>Посмотреть условия ${icon('diagonal')}</button>
+          ${alternate ? `<button type="button" class="finder-alternate" data-product="${alternate.id}" ${mini ? '' : 'aria-haspopup="dialog" aria-controls="product-dialog"'}>Ещё вариант · ${alternate.name} ${chevron}</button>` : ''}`
         : `<p class="finder-hint">В каталоге нет карты, которая сочетает все выбранные условия. Вернитесь к ответам или обсудите их с нами.</p>${selected}`;
       content += `<div class="finder-result-actions"><a href="${contact.href}" target="_blank" rel="noopener noreferrer">Обсудить в Telegram ${icon('diagonal')}</a>
         <button type="button" data-finder-restart>Начать заново</button></div>`;
@@ -85,16 +92,27 @@
       <button type="button" class="finder-close" data-finder-close aria-label="Закрыть подбор">${icon('close')}</button>
       </div>
       <h2 id="finder-title" tabindex="-1">${title}</h2>${content}`;
+    if (step < 3) dialog.querySelector('.finder-toolbar').insertAdjacentHTML('afterend',
+      `<div class="finder-progress" data-step="${step}" aria-hidden="true"></div>`);
     dialog.scrollTop = 0;
     if (dialog.open) dialog.querySelector('h2').focus({ preventScroll: true });
   }
 
-  launch.hidden = false;
-  launch.addEventListener('click', () => {
+  if (!mini) {
+    const trigger = document.getElementById('finder-launch');
+    trigger.setAttribute('aria-controls', dialog.id);
+    trigger.setAttribute('aria-haspopup', 'dialog');
+  }
+  document.addEventListener('click', event => {
+    const button = event.target.closest('#finder-launch');
+    if (!button || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    launch = button;
     render();
     dialog.showModal();
     document.documentElement.classList.add('finder-open');
     dialog.querySelector('h2').focus({ preventScroll: true });
+    document.dispatchEvent(new Event('finderstate'));
   });
   dialog.addEventListener('change', event => {
     if (!event.target.matches('input[type="checkbox"]')) return;
@@ -108,7 +126,15 @@
       return;
     }
     const button = event.target.closest('button');
-    if (!button || button.hasAttribute('data-product')) return;
+    if (!button) return;
+    if (button.dataset.product) {
+      if (mini) {
+        const card = products.find(item => item.id === button.dataset.product);
+        dialog.close();
+        document.dispatchEvent(new CustomEvent('findercard', {detail: card.miniId || card.id}));
+      }
+      return;
+    }
     if (button.hasAttribute('data-finder-close')) return dialog.close();
     if (button.hasAttribute('data-finder-back')) step--;
     else if (button.hasAttribute('data-finder-restart')) {
@@ -129,28 +155,7 @@
   });
   dialog.addEventListener('close', () => {
     document.documentElement.classList.remove('finder-open');
-    launch.focus({ preventScroll: true });
+    if (launch?.isConnected) launch.focus({ preventScroll: true });
+    document.dispatchEvent(new Event('finderstate'));
   });
-
-  // Keep the fixed button clear of the hero artwork and the last footer links.
-  const protectedAreas = [document.querySelector('.hero'), document.querySelector('.footer-legal')].filter(Boolean);
-  let dockObserver;
-  function watchDock() {
-    dockObserver?.disconnect();
-    const height = document.documentElement.clientHeight;
-    const clearFrom = Math.max(0, height - 78);
-    function checkSpace() {
-      const rightEdge = document.documentElement.clientWidth - 214;
-      const covered = protectedAreas.some(area => {
-        const bounds = area.getBoundingClientRect();
-        return bounds.right > rightEdge && bounds.bottom >= clearFrom && bounds.top <= height;
-      });
-      launch.classList.toggle('finder-obstructed', covered);
-    }
-    checkSpace();
-    dockObserver = new IntersectionObserver(checkSpace, { rootMargin: `-${clearFrom}px 0px 0px 0px` });
-    protectedAreas.forEach(area => dockObserver.observe(area));
-  }
-  watchDock();
-  window.addEventListener('resize', watchDock);
 })();

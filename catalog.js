@@ -16,9 +16,10 @@
   let issueFormat = '';
   const required = new Set();
   const formats = [
-    ['', 'Любой формат'], ['physical', 'С пластиком'], ['virtualOnly', 'Только виртуальный выпуск']
+    ['', 'Любой формат'], ['physical', 'С пластиком'], ['virtualOnly', 'Только виртуальная']
   ];
   const capabilities = [
+    ['applepay', 'Apple Pay'], ['googlepay', 'Google Pay'],
     ['sepa', 'SEPA в евро'], ['iban', 'Европейский IBAN'], ['swift', 'Переводы SWIFT'],
     ['ach', 'Получать USD по ACH'], ['wire', 'Wire внутри США'], ['rubTopup', 'Пополнение из банков РФ']
   ];
@@ -45,8 +46,8 @@
     </span></span>`;
   }
 
-  function countryLabel(product) {
-    return `<span class="product-country"><span aria-hidden="true" class="flag flag-${product.flag}"></span>${product.country}</span>`;
+  function countryLabel(product, label = product.region) {
+    return `<span class="product-country"><span aria-hidden="true" class="flag flag-${product.flag}"></span>${label}</span>`;
   }
 
   function wallets(product) {
@@ -58,7 +59,7 @@
   }
 
   function checkoutUrl(product) {
-    const id = {orange: 'travel', green: 'uk'}[product.id] || product.id;
+    const id = product.miniId || product.id;
     const promo = new URLSearchParams(location.search).get('promo')?.trim().slice(0, 64);
     const query = new URLSearchParams({card: id});
     if (promo) query.set('promo', promo);
@@ -67,36 +68,28 @@
 
   function showProducts(filter) {
     const overview = filter === 'all';
-    const visible = overview ? products : products
-      .filter(product => product.filters.includes(filter))
-      .sort((a, b) => Number(b.primaryFilter === filter) - Number(a.primaryFilter === filter));
+    const visible = window.euroCardsFor(products, filter);
     grid.classList.toggle('catalog-filtered', !overview);
     grid.innerHTML = visible.map(product => {
       const featured = overview && product.id === 'onyx';
       const facts = product.highlights.slice(0, overview ? 3 : 2);
-      if (product.criteria.includes('rubTopup') && !facts.some(fact => /банков РФ|банка РФ/i.test(fact))) {
-        facts.push('Пополнение из банков РФ через партнёров');
-      }
       return `
       <article class="product-tile catalog-${product.id}${featured ? ' catalog-featured' : ''}" aria-labelledby="tile-${product.id}">
         <div class="catalog-scene">
           ${artwork(product)}
-          ${featured ? `<a class="catalog-service-link" href="#services">
-            <span class="catalog-service-marks" aria-hidden="true"><img src="assets/services/chatgpt.webp" alt=""><img src="assets/services/booking.webp" alt=""><img src="assets/services/uber.webp" alt=""></span>
-            <span>Подобрать по сервису</span>${arrow}
-          </a>` : ''}
         </div>
         <div class="product-body">
           <div class="catalog-meta">${countryLabel(product)}
             ${wallets(product)}
           </div>
           <h3 class="product-title" id="tile-${product.id}">${product.name}</h3>
-          <p class="product-copy">${product.summary}</p>
+          <p class="product-copy">${product.purpose?.[filter] || product.summary}</p>
+          <div class="tile-format">${product.formatShort}${product.criteria.includes('physical') ? ' · +12&nbsp;000&nbsp;₽' : ''}</div>
           ${benefits(facts)}
           <div class="catalog-order">
             <div class="product-price"><strong>${product.price}</strong>${product.paused ? '' : '<small>Сопровождение Base</small>'}</div>
             <div class="catalog-actions">
-              ${product.paused ? '' : `<a class="catalog-apply" href="${checkoutUrl(product)}" aria-label="Оформить ${product.name} на сайте">Оформить карту</a>`}
+              ${product.paused ? '' : `<a class="catalog-apply" href="${checkoutUrl(product)}" aria-label="Оставить заявку на ${product.name}">Оставить заявку</a>`}
               <button class="catalog-conditions" type="button" data-product="${product.id}" aria-haspopup="dialog" aria-controls="product-dialog" aria-label="Условия ${product.name}">Условия ${arrow}</button>
             </div>
           </div>
@@ -138,7 +131,7 @@
         </div>
         <dl class="detail-specs">
           <div><dt>Страна выпуска (BIN)</dt><dd>${product.bin}</dd></div>
-          ${product.jurisdiction ? `<div><dt>Юрисдикция сервиса</dt><dd>${product.jurisdiction === product.country ? countryLabel(product) : product.jurisdiction}</dd></div>` : ''}
+          ${product.jurisdiction ? `<div><dt>Юрисдикция сервиса</dt><dd>${product.jurisdiction === product.country ? countryLabel(product, product.country) : product.jurisdiction}</dd></div>` : ''}
           <div><dt>Формат карты</dt><dd>${product.format}</dd></div>
           <div><dt>Оплата телефоном</dt><dd>${wallets(product)}</dd></div>
           <div class="detail-transfers"><dt>Реквизиты и переводы</dt><dd>${product.transfers}</dd></div>
@@ -156,16 +149,16 @@
             ${product.feeNote ? `<p class="fee-footnote">${product.feeNote}</p>` : ''}
           </section>` : ''}
         </div>
+        <p class="dialog-note">Base включает подбор сервиса и инструкцию. Решение о выпуске принимает финансовая организация.</p>
         <div class="dialog-purchase">
           <div>${product.paused ? '' : '<small>Сопровождение Base</small>'}<strong>${product.price}</strong></div>
           ${product.paused ? '<button class="catalog-conditions" type="button" data-compare>Сравнить доступные карты</button>' : `<a class="dialog-contact" href="${checkoutUrl(product)}">Выбрать пакет ${arrow}</a>`}
         </div>
-        <p class="dialog-note">В стоимость входят подбор сервиса и инструкция по самостоятельной регистрации. Решение о выпуске принимает финансовая организация.</p>
       </div>`, 'detail', trigger, fromComparison ? product.id : '');
   }
 
   function matchingProducts(conditions) {
-    return products.filter(product => !product.paused && conditions.every(id => product.criteria.includes(id)));
+    return products.filter(product => !product.paused && conditions.every(id => product.criteria.includes(id) || product.wallets.includes(id)));
   }
 
   function comparisonLink(product, label) {
@@ -194,7 +187,7 @@
       <div class="match-header">
         <img class="match-art" alt="" src="${product.face || 'assets/card-' + product.id + '.webp'}" width="112" height="70">
         <div><h4>${product.name}</h4>${countryLabel(product)}</div>
-        <div class="match-price"><span>Пакет Base</span><strong>${product.price}</strong></div>
+        <div class="match-price"><span>${issueFormat === 'physical' ? 'Base с пластиком' : 'Пакет Base'}</span><strong>${window.euroPriceTag(product, issueFormat === 'physical')}</strong></div>
       </div>
       <p class="match-task">${product.task}</p>
       <dl class="match-facts">${comparisonRows.slice(1, 5).map(fact).join('')}</dl>
@@ -212,7 +205,7 @@
         <img class="match-art" alt="" src="${product.face || 'assets/card-' + product.id + '.webp'}" width="84" height="52">
         ${comparisonLink(product, product.name)}${countryLabel(product)}
       </th>`).join('')}</tr></thead>
-      <tbody><tr class="price-row"><th scope="row">Сопровождение Base</th>${matches.map(product => `<td>${product.price}</td>`).join('')}</tr>
+      <tbody><tr class="price-row"><th scope="row">${issueFormat === 'physical' ? 'Base с пластиком' : 'Сопровождение Base'}</th>${matches.map(product => `<td>${window.euroPriceTag(product, issueFormat === 'physical')}</td>`).join('')}</tr>
       ${comparisonRows.map(([label, key]) => `<tr><th scope="row">${label}</th>${matches.map(product => `<td>${comparisonValue(product, key)}</td>`).join('')}</tr>`).join('')}</tbody>
     </table>`;
   }
@@ -223,8 +216,8 @@
     const count = matches.length;
     const resultHeading = `Подходящих карт: ${count}`;
     dialog.querySelector('#format-help').textContent = issueFormat === 'virtualOnly'
-      ? 'В подборке останутся только направления без выпуска пластика.'
-      : 'Для каждой доступной карты можно выбрать виртуальный выпуск.';
+      ? 'Только карты, для которых нельзя заказать пластик.'
+      : issueFormat === 'physical' ? 'В цену уже включены 12 000 ₽ за пластик. Доставку согласуем отдельно.' : 'У всех карт есть виртуальная версия.';
     dialog.querySelector('#match-count').textContent = conditions.length ? (count ? resultHeading : 'Совпадений нет') : `Доступно карт: ${count}`;
     dialog.querySelector('[data-reset-requirements]').disabled = !conditions.length;
     const results = dialog.querySelector('#match-results');
@@ -251,7 +244,7 @@
             <div class="format-options">${formats.map(([id, label]) => `<label><input type="radio" name="issue-format" value="${id}" ${issueFormat === id ? 'checked' : ''}><span>${label}</span></label>`).join('')}</div>
             <p id="format-help"></p>
           </fieldset>
-          <fieldset class="capability-filter"><legend>Переводы и пополнение</legend>
+          <fieldset class="capability-filter"><legend>Оплата и переводы</legend>
             <div>${capabilities.map(([id, label]) => `<label><input type="checkbox" name="required-capability" value="${id}" ${required.has(id) ? 'checked' : ''}><span>${label}</span></label>`).join('')}</div>
             <details class="transfer-guide"><summary>Как выбрать способ перевода</summary>
               <dl>

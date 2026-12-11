@@ -1,22 +1,12 @@
 .offer-featured.tone-onyx, .detail-hero .art-onyx {
-  --onyx-ink: #211d2b;
-  --onyx-secondary: #544d60;
-  --onyx-line: #bfb9cc;
-  --onyx-button: #302c3b;
-  --onyx-button-ink: #fff;
+  --onyx-ink: #fff;
+  --onyx-secondary: #edeaf5;
+  --onyx-line: #ffffff40;
+  --onyx-button: #f7f5ff;
+  --onyx-button-ink: #25222d;
   color: var(--onyx-ink);
-  border-color: var(--onyx-line);
-  background: radial-gradient(ellipse at 77% 28%, #faf8fc 0%, transparent 54%),
-    linear-gradient(115deg, #eeeaf2 4%, #d7d2e0 66%, #b4b1c2);
-}
-[data-theme="dark"] :is(.offer-featured.tone-onyx, .detail-hero .art-onyx) {
-  --onyx-ink: #f7f5fa;
-  --onyx-secondary: #d3ccdb;
-  --onyx-line: #57515f;
-  --onyx-button: #eee9f2;
-  --onyx-button-ink: #282430;
-  background: radial-gradient(ellipse at 76% 32%, #777181 0%, transparent 55%),
-    linear-gradient(115deg, #28252f 4%, #393541 65%, #4f4a59);
+  border-color: #494351;
+  background: radial-gradient(ellipse at 74% 16%, #827b90, transparent 56%), #25222d;
 }
 .offer-featured.tone-onyx :is(.country, .summary) { color: var(--onyx-secondary); }
 .offer-featured.tone-onyx .offer-forward { color: var(--onyx-button-ink); background: var(--onyx-button); }
@@ -24,7 +14,7 @@
 .offer-featured.tone-onyx .offer-price { font-size: clamp(20px, 3vw, 25px); letter-spacing: -.045em; }
 .offer-featured.tone-onyx .sale-prices del { color: var(--onyx-secondary); font-size: .73em; }
 .offer-featured.tone-onyx .sale-countdown { color: var(--onyx-secondary); letter-spacing: 0; }
-.offer-featured.tone-onyx .offer-copy { padding-top: 0; }
+.offer-featured.tone-onyx .offer-copy { padding-top: 6px; }
 .offer-featured.tone-onyx h2 { font-size: clamp(33px, 6vw, 52px); }
 .art-onyx .art-object {
   width: min(52cqw, 106cqh);

@@ -7,7 +7,7 @@
   const layout = document.querySelector('#checkout-layout');
   const title = document.querySelector('#page-title');
   const backLink = document.querySelector('#checkout-back');
-  const steps = ['packages', 'format', 'order'];
+  let steps;
   const titles = {packages: 'Выберите пакет', format: 'Выберите формат', order: 'Проверьте заявку', receipt: 'Заявка принята'};
   const catalog = 'index.html#cards';
   const products = window.EuroMiniProducts || [];
@@ -32,6 +32,12 @@
     return;
   }
 
+  steps = product.formats.length > 1 ? ['packages', 'format', 'order'] : ['packages', 'order'];
+  if (steps.length === 2) {
+    main.querySelector('[data-step-link="format"]').hidden = true;
+    main.querySelector('[data-step-link="order"] .step-index').textContent = '2';
+  }
+
   function hashFor(value) {
     return '#' + value + '/' + product.id;
   }
@@ -40,7 +46,7 @@
     if (!location.hash) return 'packages';
     const match = /^#(packages|format|order)(?:\/([a-z]+))?$/.exec(location.hash);
     if (!match || (match[2] && (aliases[match[2]] || match[2]) !== product.id)) return null;
-    return match[1];
+    return steps.includes(match[1]) ? match[1] : 'order';
   }
 
   async function post(path, body) {
@@ -68,6 +74,7 @@
     const currentIndex = steps.indexOf(step);
     for (const link of main.querySelectorAll('[data-step-link]')) {
       const target = link.dataset.stepLink;
+      if (!steps.includes(target)) continue;
       if (target === step) link.setAttribute('aria-current', 'step');
       else link.removeAttribute('aria-current');
       if (!locked && steps.indexOf(target) < currentIndex) {
@@ -111,6 +118,7 @@
 
   function render(force = false) {
     const next = readStep();
+    if (next && location.hash !== hashFor(next)) history.replaceState(history.state, '', hashFor(next));
     if (!next) {
       form.dispose();
       step = null;
@@ -151,7 +159,7 @@
   history.replaceState(history.state, '', url.pathname + url.search + url.hash);
   main.dataset.product = product.id;
   document.querySelector('#card-name').textContent = product.name;
-  document.querySelector('#card-country').textContent = product.country;
+  document.querySelector('#card-country').textContent = [product.region, steps.length === 2 ? 'Только виртуальная' : ''].filter(Boolean).join(' · ');
   document.querySelector('#card-image').src = product.asset;
   document.addEventListener('click', event => {
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return;

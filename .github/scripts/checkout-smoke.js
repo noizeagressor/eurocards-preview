@@ -106,10 +106,14 @@
 
   try {
     if (get('.offer-grid .offer:first-child').id !== 'offer-onyx' || !get('#offer-onyx').classList.contains('offer-featured')) throw new Error('Onyx is not featured');
-    for (const filter of ['travel', 'transfers', 'subscriptions', 'all']) {
+    for (const filter of ['travel', 'us', 'physical', 'subscriptions', 'all']) {
       click('[data-filter="' + filter + '"]');
       get('#offer-onyx');
     }
+    click('[data-filter="europe"]');
+    get('#offer-gold');
+    if (document.querySelector('#offer-onyx')) throw new Error('Euro transfer filter includes Onyx');
+    click('[data-filter="all"]');
     click('#offer-onyx');
     screen('card');
     requireText(get('h1').textContent, 'Onyx Card');
@@ -167,6 +171,10 @@
     requireText(get('.checkout-total strong').textContent, '32 400 ₽');
     click('.checkout-submit');
     if (guestOrders.length || document.activeElement !== get('#order-contact')) throw new Error('Missing contact accepted');
+    get('#order-contact').value = 'buyer@';
+    get('#order-contact').dispatchEvent(new Event('input'));
+    click('.checkout-submit');
+    if (guestOrders.length || !get('#contact-hint').textContent) throw new Error('Malformed contact accepted');
     get('#order-contact').value = 'buyer@example.test';
     get('#order-contact').dispatchEvent(new Event('input'));
     click('.checkout-submit');
@@ -183,8 +191,10 @@
       click('#offer-' + id);
       click('.choose-package');
       click('.checkout-next');
-      if (document.querySelectorAll('input[name="format"]').length !== 1) throw new Error(id + ' must only offer virtual');
-      click('.checkout-next');
+      screen('order');
+      if (document.querySelector('input[name="format"], [data-edit][href^="#format/"]')) {
+        throw new Error(id + ' must skip format selection and disallow plastic');
+      }
       requireText(get('.order-format').textContent, 'Виртуальная');
       if (id === 'ruby') { await quoted(); requireText(get('.checkout-total strong').textContent, '12 000 ₽'); }
     }

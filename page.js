@@ -139,6 +139,10 @@
     } else {
       const group = buttons.findIndex(button => button.dataset.group === link.dataset.category);
       if (group >= 0) chooseGroup(group);
+      if (link.closest('.float-brands')) {
+        field.value = link.textContent.trim();
+        refresh();
+      }
     }
   });
 

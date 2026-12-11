@@ -1,35 +1,13 @@
-.finder-launch {
-  position: fixed;
-  z-index: 4;
-  right: max(20px, env(safe-area-inset-right));
-  bottom: max(20px, env(safe-area-inset-bottom));
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  min-height: 48px;
-  padding: 0 19px;
-  border: 1px solid #ffffff75;
-  border-radius: 999px;
-  background: #282a40;
-  color: #fff;
-  box-shadow: 0 5px 22px -6px #181e3a66;
-  font-size: 14px;
-  font-weight: 580;
-}
-.finder-launch .icon { width: 18px; height: 18px; color: #d9ddff; }
-.finder-launch.finder-obstructed:not(:focus-visible) { visibility: hidden; }
-.finder-launch[hidden], body:has(dialog[open], .primary-nav.is-open) .finder-launch { display: none; }
 .finder-open { overflow: hidden; }
 
 #finder-dialog {
   position: fixed;
-  inset: auto max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) auto;
-  width: min(380px, calc(100% - 32px));
+  inset: 0;
+  width: min(442px, calc(100% - 32px));
   max-width: none;
   max-height: calc(100vh - 32px);
   max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  margin: 0;
+  margin: auto;
   padding: 17px 23px 24px;
   overflow: auto;
   overscroll-behavior: contain;
@@ -39,7 +17,7 @@
   color: #1c2336;
   box-shadow: 0 12px 60px -18px #16203c66;
 }
-#finder-dialog::backdrop { background: #1a234539; }
+#finder-dialog::backdrop { background: #11162e80; }
 body:has(#product-dialog[open]) #finder-dialog { visibility: hidden; }
 body:has(#product-dialog[open]) #finder-dialog::backdrop { background: transparent; }
 #finder-dialog h2 {
@@ -167,23 +145,14 @@ body:has(#product-dialog[open]) #finder-dialog::backdrop { background: transpare
 .finder-result-actions button { margin-left: auto; color: #555e72; }
 
 @media (max-width: 700px) {
-  .finder-launch {
-    right: max(11px, env(safe-area-inset-right));
-    bottom: max(10px, env(safe-area-inset-bottom));
-    min-height: 44px;
-    gap: 7px;
-    padding-inline: 14px;
-    font-size: 13px;
-  }
   #finder-dialog {
-    inset: auto max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) auto;
-    width: min(380px, calc(100% - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    inset: 0;
+    width: min(442px, calc(100% - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)));
     padding: 13px 19px 20px;
     border-radius: 21px;
   }
 }
 @media (hover: hover) {
-  .finder-launch:hover { background: #373c57; }
   .finder-option:hover, .finder-checks label:hover { border-color: #a6afdb; }
   .finder-toolbar button:hover, .finder-alternate:hover { background: #e9ebf5; }
   .finder-primary:hover { background: #2c3dcc; }
@@ -196,3 +165,21 @@ body:has(#product-dialog[open]) #finder-dialog::backdrop { background: transpare
     to { opacity: 1; transform: translateY(0); }
   }
 }
+
+#finder-dialog .icon { flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#finder-dialog button { min-height: 44px; }
+.finder-progress { height: 3px; margin-block: 10px 20px; border-radius: 2px; background: #e4e6f4; }
+.finder-progress::before { content: ''; display: block; width: 33.333%; height: 100%; background: #394bf2; border-radius: inherit; }
+.finder-progress[data-step="1"]::before { width: 66.667%; }
+.finder-progress[data-step="2"]::before { width: 100%; }
+.finder-cost { align-items: center; }
+.finder-cost strong { text-align: right; font-size: 15px; }
+.finder-checks label img { width: 54px; height: 26px; padding: 3px; border-radius: 6px; background: #fff; object-fit: contain; }
+[data-theme="dark"] #finder-dialog { background: var(--surface); color: var(--ink); border-color: var(--line); }
+[data-theme="dark"] #finder-dialog :is(.finder-option, .finder-checks label, .finder-toolbar button, .finder-alternate) { color: var(--ink); background: var(--soft); border-color: var(--line); }
+[data-theme="dark"] #finder-dialog :is(.finder-option[aria-pressed="true"], .finder-checks label:has(:checked)) { border-color: var(--accent); background: #303864; }
+[data-theme="dark"] #finder-dialog :is(.finder-hint,.finder-reason,.finder-selected,.finder-product p,.finder-cost,.finder-toolbar,.finder-chevron) { color: var(--muted); }
+[data-theme="dark"] #finder-dialog :is(.finder-result-actions a, .finder-result-actions button, strong) { color: var(--ink); }
+
+.finder-cost .sale-prices { justify-content: flex-end; }
+.finder-cost .sale-countdown { display: none; }

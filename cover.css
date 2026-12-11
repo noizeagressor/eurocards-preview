@@ -48,8 +48,8 @@ html { scroll-padding-top: 92px; }
 .header-issue:hover { background: #394bf2; }
 .hero {
   --cover-inset: clamp(32px, 4.1vw, 62px);
-  --sbp-width: clamp(96px, 8.6vw, 122px);
-  --sbp-overhang: 20px;
+  --sbp-width: clamp(84px, 7.3vw, 104px);
+  --sbp-overhang: -2px;
   overflow: visible;
   width: var(--shell);
   margin-inline: auto;
@@ -72,7 +72,12 @@ html { scroll-padding-top: 92px; }
   line-height: .99;
   letter-spacing: -.071em;
 }
-.hero h1 em { display: block; color: #4c56bd; font-style: normal; }
+#hero-title { font-weight: 635; letter-spacing: -.062em; line-height: 1.015; }
+.hero-price { display: grid; gap: 1px; color: #35445c; font-size: 13px; font-weight: 510; }
+.hero-price strong { color: #1b2035; font-size: 19px; line-height: 1.16; letter-spacing: -.035em; }
+.hero-price:hover strong { color: #2839cd; }
+.hero-actions { flex-wrap: wrap; }
+main section[id] { scroll-margin-top: 0; }
 .hero-intro { max-width: 39ch; margin-top: 22px; color: #485469; font-size: 16px; line-height: 1.5; }
 .hero-actions { margin-top: 23px; }
 .hero .primary-button {
@@ -207,7 +212,11 @@ html { scroll-padding-top: 92px; }
   }
   .hero-inner { display: flex; flex-direction: column; align-items: stretch; min-height: auto; padding: 0; }
   .hero-copy { width: 100%; max-width: none; padding: 85px var(--cover-inset) 0; }
-  .hero h1 { font-size: clamp(35px, 8.9vw, 59px); line-height: .99; }
+  .hero h1 { font-size: clamp(32px, 8.85vw, 56px); }
+  .hero .hero-actions { gap: clamp(10px,4vw,20px); }
+  .hero-price { font-size: 12px; }
+  .hero-price strong { font-size: 17px; }
+  .hero .sbp-symbol { inset-inline-start: -24px; }
   .hero-intro { max-width: 36ch; margin-top: 16px; font-size: 14px; line-height: 1.45; }
   .hero-actions { margin-top: 18px; }
   .hero .primary-button { min-height: 46px; padding: 0 18px; gap: 15px; font-size: 14px; }
@@ -232,7 +241,10 @@ html { scroll-padding-top: 92px; }
   .header-actions .support-link { display: none; }
   .header-inner .primary-nav .nav-support { display: block; color: #394bf2; }
   .hero { --cover-inset: 14px; --sbp-width: 66px; }
-  .hero h1 { font-size: clamp(30px, 9.5vw, 34px); }
+  .hero h1 { font-size: 8.8vw; }
+  .hero .primary-button { padding-inline: 12px; gap: 8px; font-size: 13px; }
+  .hero-price { font-size: 11px; }
+  .hero .sbp-symbol { inset-inline-start: -17px; }
   .hero-wallets { gap: 6px; }
   .hero-wallets p { max-width: 90px; font-size: 10px; }
   .hero-wallets p br { display: none; }
@@ -279,4 +291,14 @@ html { scroll-padding-top: 92px; }
   .customer-reviews { display: grid; gap: 18px; }
   .customer-reviews p { font-size: 14px; }
   .review-channel { width: min(100%, 300px); }
+}
+
+@media (max-width: 700px) {
+  .hero-wallets { flex-wrap: nowrap; }
+  .hero-wallets p { max-width: 145px; }
+}
+@media (max-width: 359px) {
+  .hero-wallets p { display: none; }
+  .header-inner .wordmark { font-size: 18px; }
+  .hero .hero-actions { gap: 10px; }
 }

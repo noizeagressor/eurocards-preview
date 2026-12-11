@@ -455,3 +455,20 @@
   }
   .transfer-guide summary { min-height: 44px; padding-block: 12px; }
 }
+
+.dialog-purchase {
+  position: sticky; bottom: 0; z-index: 1; background: #fff;
+  padding-block: 12px; box-shadow: 0 -12px 14px -16px #2b345440;
+}
+@media (max-width: 740px) {
+  .dialog-purchase { gap: 6px; }
+  .dialog-purchase strong { font-size: 19px; }
+  .dialog-purchase small { font-size: 11px; }
+  .dialog-contact { padding-inline: 11px; font-size: 13px; }
+  .dialog-purchase .sale-countdown, .dialog-purchase del { display: none; }
+}
+@media (max-width: 370px) {
+  .dialog-contact .icon { display: none; }
+  .dialog-purchase strong { font-size: 17px; }
+}
+@media (max-height: 500px) { .dialog-purchase { position: static; } }

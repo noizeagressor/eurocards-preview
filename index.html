@@ -9,17 +9,17 @@
   <link rel="icon" href="assets/favicon.svg?v=1b4331a230" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css?v=fa3e11a5e4">
   <link rel="stylesheet" href="editorial.css?v=62c3cd3f69">
-  <link rel="stylesheet" href="card-art.css?v=cbb457c63c">
-  <link rel="stylesheet" href="dialog.css?v=ced2c4c1e5">
+  <link rel="stylesheet" href="card-art.css?v=718054b0ad">
+  <link rel="stylesheet" href="dialog.css?v=fbb74fc8c3">
   <link rel="stylesheet" href="hero-motion.css?v=45bd333abf">
-  <link rel="stylesheet" href="cover.css?v=ea9c378a2a">
+  <link rel="stylesheet" href="cover.css?v=045a6fa156">
   <link rel="stylesheet" href="benefits.css?v=f9eb8c9a76">
-  <link rel="stylesheet" href="finder.css?v=1b3baa6938">
-  <script defer src="app-products.js?v=8517df702f"></script>
-  <script defer src="catalog.js?v=1fa95836d7"></script>
-  <script defer src="page.js?v=af540112d0"></script>
+  <link rel="stylesheet" href="finder.css?v=5f0e4c92ec">
+  <script defer src="app-products.js?v=3ece4644f2"></script>
+  <script defer src="catalog.js?v=b25ad46f3a"></script>
+  <script defer src="page.js?v=5fefeda39b"></script>
   <script defer src="hero-motion.js?v=f699afb195"></script>
-  <script defer src="finder.js?v=b62f7d481b"></script>
+  <script defer src="finder.js?v=3a03468e11"></script>
   <script defer src="benefits.js?v=cb09f34bbf"></script>
 </head>
 <body id="top">
@@ -43,7 +43,7 @@
       </nav>
       <div class="header-actions">
         <a class="support-link" href="https://t.me/vladethlemon" target="_blank" rel="noopener noreferrer" aria-label="Поддержка в Telegram"><svg class="icon" aria-hidden="true"><use href="#i-support"/></svg><span>Поддержка</span></a>
-        <a class="header-issue" href="#cards">Оформить карту</a>
+        <a class="header-issue" id="finder-launch" href="#cards">Подобрать карту</a>
         <button type="button" class="menu-toggle" aria-label="Открыть меню" aria-expanded="false" aria-controls="primary-nav"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
       </div>
     </div>
@@ -57,14 +57,15 @@
       </picture>
       <div class="hero-inner">
         <div class="hero-copy">
-          <h1 id="hero-title">Карта<br>зарубежного банка <em>за несколько дней</em></h1>
+          <h1 id="hero-title">Зарубежные карты<br>для поездок<br>и подписок</h1>
           <div class="hero-intro sbp-intro">
             <img class="sbp-symbol" src="assets/sbp-glass-angle.webp" width="550" height="640" alt="">
-            <p class="sbp-title">Пополнение в рублях<span class="visually-hidden"> через Систему быстрых платежей</span></p>
-            <p>Подберём карту для поездок и подписок. Срок выпуска зависит от проверки документов, курс уточним до перевода.</p>
+            <p class="sbp-title">Пополнение из банков РФ</p>
+            <p>Все шесть карт можно пополнять рублями через партнёрские сервисы.</p>
           </div>
           <div class="hero-actions">
-            <a class="button primary-button" href="#cards">Выпустить карту<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4.5 12h14m-6-6 6 6-6 6"/></svg></a>
+            <a class="button primary-button" href="#cards">Смотреть карты<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4.5 12h14m-6-6 6 6-6 6"/></svg></a>
+            <a class="hero-price" href="#process">Сопровождение<strong>от 12&nbsp;000&nbsp;₽</strong></a>
           </div>
           <div class="hero-wallets" aria-label="Мобильные кошельки">
             <div class="wallet-coins">
@@ -73,7 +74,7 @@
               <a href="#services" data-category="china" class="wallet-coin pay-ali" aria-label="Alipay, уточнить совместимость"><img src="assets/brands/alipay.svg" alt="" width="25" height="25"></a>
               <a href="#services" data-category="china" class="wallet-coin pay-wechat" aria-label="WeChat Pay, уточнить совместимость"><img src="assets/brands/wechat.svg" alt="" width="27" height="27"></a>
             </div>
-            <p>Alipay и WeChat Pay<br> проверяем для вашей карты</p>
+            <p>Проверим совместимость<br> до оформления</p>
           </div>
         </div>
         <div class="service-float">
@@ -91,15 +92,16 @@
 
     <section class="shell catalog-section" id="cards" aria-labelledby="catalog-title">
       <div class="section-heading">
-        <div><h2 id="catalog-title">Зарубежные карты</h2><p>Для поездок, подписок и переводов. Выберите карту под свою задачу.</p></div>
+        <div><h2 id="catalog-title">Каталог карт</h2><p>Цены указаны за сопровождение EuroCards. Решение о выпуске принимает финансовая организация.</p></div>
         <button class="compare-button" type="button" data-compare aria-haspopup="dialog" aria-controls="product-dialog"><svg class="icon" aria-hidden="true"><use href="#i-compare"/></svg>Сравнить карты</button>
       </div>
       <div class="filters" id="filters" role="group" aria-label="Фильтр по задаче">
-        <button type="button" data-filter="all" aria-pressed="true">Все карты <span>6</span></button>
+        <button type="button" data-filter="all" aria-pressed="true">Все <span>6</span></button>
         <button type="button" data-filter="travel" aria-pressed="false">Поездки</button>
         <button type="button" data-filter="subscriptions" aria-pressed="false">Подписки</button>
-        <button type="button" data-filter="europe" aria-pressed="false">Переводы в Европе</button>
+        <button type="button" data-filter="europe" aria-pressed="false">Переводы в €</button>
         <button type="button" data-filter="us" aria-pressed="false">Выплаты из США</button>
+        <button type="button" data-filter="physical" aria-pressed="false">С пластиком</button>
       </div>
       <p id="catalog-count" class="visually-hidden" role="status"></p>
       <div id="product-grid" class="product-grid"></div>
@@ -107,7 +109,7 @@
         <p>Все карты можно пополнять из банков РФ через партнёрские сервисы. Помощь с пополнением входит в Plus.</p>
         <ul>
           <li><strong>Onyx Card · Швейцария</strong> · личные реквизиты ACH и Wire, кешбэк, Apple Pay и Google Pay. К виртуальной карте можно заказать пластик.</li>
-          <li><strong>Orange Card · Великобритания</strong> · карта для поездок с возможностью заказать пластик. Есть версия с реквизитами США для ACH и FedWire. Сопровождение Base от&nbsp;24&nbsp;000&nbsp;₽.</li>
+          <li><strong>Orange Card · Великобритания</strong> · карта для поездок с возможностью заказать пластик. Есть версия с реквизитами США для ACH и Fedwire. Сопровождение Base от&nbsp;24&nbsp;000&nbsp;₽.</li>
           <li><strong>Gold Card · Болгария</strong> · европейский IBAN, SEPA и SWIFT. Сопровождение Base от&nbsp;24&nbsp;000&nbsp;₽.</li>
           <li><strong>Ocean Card · США</strong> · выплаты в долларах по ACH и Wire. Сопровождение Base от&nbsp;24&nbsp;000&nbsp;₽.</li>
           <li><strong>Green Card · Великобритания</strong> · виртуальная Visa для подписок с кешбэком. Сопровождение Base от&nbsp;12&nbsp;000&nbsp;₽.</li>
@@ -161,7 +163,7 @@
             <p>Выберите в заявке «Виртуальная + пластиковая». Пластик доступен для Onyx, Orange и Gold. Green, Ocean и Ruby выпускаются в виртуальном формате.</p>
             <h3>Сколько заложить до поездки</h3>
             <p>Для Gold доставка в Россию обычно занимает от 10 до 20 дней после отправки. Для Orange и Onyx заранее проверим адрес, срок и расходы на доставку.</p>
-            <a href="#cards" data-benefit-filter="travel">Посмотреть карты для поездок</a>
+            <a href="#cards" data-benefit-filter="physical">Карты с пластиком</a>
           </template>
         </article>
         <article class="everyday-card everyday-refund">
@@ -185,11 +187,11 @@
     </section>
 
     <section class="shell start-guide" id="process" aria-labelledby="process-title">
-      <div class="start-intro"><h2 id="process-title">Как открыть<br>зарубежную карту</h2><p>Обычно оформление занимает несколько дней. Срок зависит от выбранной карты и проверки документов.</p></div>
+      <div class="start-intro"><h2 id="process-title">Как проходит<br>оформление</h2><p>Заявка бесплатна. До оплаты согласуем стоимость сопровождения и дополнительные расходы.</p></div>
       <ol class="start-flow">
-        <li><h3>Выпустите карту</h3><p>Выберите направление и пакет. По инструкции зарегистрируйтесь на своё имя и подтвердите личность у поставщика карты.</p></li>
-        <li><h3>Пополните баланс</h3><p>Выберите подходящий способ пополнения в условиях карты. Проверьте курс, комиссию и сумму к зачислению.</p></li>
-        <li><h3>Оплатите покупку</h3><p>Введите реквизиты на сайте или добавьте карту в кошелёк телефона для бесконтактной оплаты.</p></li>
+        <li><h3>Оставьте заявку</h3><p>Выберите карту, пакет и формат. Укажите контакт для ответа или отправьте заявку из Telegram.</p></li>
+        <li><h3>Уточните условия</h3><p>Менеджер проверит требования к документам и доступность нужных функций. После оплаты вы получите название сервиса и инструкцию.</p></li>
+        <li><h3>Пройдите проверку</h3><p>Зарегистрируйтесь на своё имя и подтвердите личность в сервисе. После одобрения следуйте инструкции по пополнению карты.</p></li>
       </ol>
       <details class="support-plans" id="packages">
         <summary><span>Что входит в сопровождение</span><span class="support-summary">Base и Plus</span></summary>
@@ -559,10 +561,6 @@
     </div>
   </footer>
   <dialog id="product-dialog"></dialog>
-  <button type="button" class="finder-launch" id="finder-launch" aria-haspopup="dialog" aria-controls="finder-dialog" hidden>
-    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
-    Подобрать карту
-  </button>
   <dialog id="finder-dialog" aria-labelledby="finder-title"></dialog>
 </body>
 </html>

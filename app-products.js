@@ -4,36 +4,38 @@
   // Public product names only. Website and Telegram use different IDs for two cards.
   const cards = [
     {
-      id: 'onyx', name: 'Onyx Card', country: 'Швейцария', flag: 'ch',
+      id: 'onyx', name: 'Onyx Card', country: 'Швейцария', region: 'Сервис в Швейцарии', flag: 'ch',
       face: 'assets/onyx-card-face.webp', price: 30000,
       sale: {price: 24000, start: Date.parse('2026-12-04T10:05:00Z'), end: Date.parse('2026-12-14T10:05:00Z')},
       primaryFilter: 'travel', filters: ['travel', 'subscriptions', 'us'],
       criteria: ['physical', 'ach', 'wire', 'stablecoins'],
-      summary: 'Для поездок, подписок и переводов в долларах.',
-      description: 'Удобно разделить расходы на поездки и подписки. Одну карту можно оставить для регулярных списаний, а вторую взять в дорогу.',
-      highlights: ['До 3 карт на бесплатном тарифе', 'Кешбэк 1% или 2% в зависимости от тарифа', 'Личные долларовые реквизиты в США'],
-      task: 'Поездки, подписки и переводы в USD',
+      purpose: {us: 'Доллары по ACH и Fedwire зачисляются в USDC.'},
+      summary: 'Для поездок, подписок и выплат из США.',
+      description: 'Одну карту можно оставить для подписок, вторую взять в поездку. Для оформления нужен адрес в поддерживаемой стране.',
+      highlights: ['До 3 карт на бесплатном тарифе Basic', 'Кешбэк 1% или 2% за подходящие покупки', 'Личные реквизиты в США для ACH и Fedwire'],
+      task: 'Поездки, подписки и выплаты в долларах',
       jurisdiction: 'Швейцария', bin: 'Пуэрто-Рико', format: 'Visa, виртуальная и пластиковая',
-      transfers: 'Реквизиты США на ваше имя для ACH и FedWire. Доллары поступают на баланс в USDC.',
-      alternatives: 'ACH, FedWire, USDT или USDC',
-      funding: 'Также можно отправить доллары из банка США по ACH или FedWire либо пополнить баланс в USDT или USDC. Для SWIFT эти реквизиты не подходят.',
+      transfers: 'Реквизиты США на ваше имя для ACH и Fedwire. Доллары поступают на баланс в USDC.',
+      alternatives: 'ACH, Fedwire, USDT или USDC',
+      funding: 'Также доступны ACH, Fedwire, USDT и USDC. Реквизиты США не принимают SWIFT.',
       feeTitle: 'Тарифы карты', feeShort: 'Basic бесплатно, Plus 29,99 USD в месяц',
-      feeScope: 'Тарифы карты оплачиваются отдельно от сопровождения EuroCards.',
+      feeScope: 'Basic и Plus у карты — тарифы сервиса. Сопровождение EuroCards оплачивается отдельно.',
       fees: [['Basic · Visa Platinum', '0 USD в месяц'], ['Plus · Visa Signature', '29,99 USD в месяц'], ['Пополнение по ACH', 'Basic 1 USD · Plus 0 USD']],
-      feeNote: 'Лимит выпуска на Basic составляет 3 карты, на Plus можно выпустить до 5. В лимит входят и виртуальные карты, и пластик.',
-      extra: [['Как работает кешбэк', 'За подходящие покупки от 30 USD тариф Basic возвращает 1% (до 100 USD в месяц), а Plus возвращает 2% (до 300 USD). За покупки в торговых точках ЕС кешбэк не начисляется.']],
+      feeNote: 'На Basic можно выпустить до 3 карт, на Plus — до 5. Пластик тоже входит в лимит.',
+      extra: [['Как работает кешбэк', 'За покупки от 30 USD на Basic возвращается 1% (до 100 USD в месяц), на Plus — 2% (до 300 USD в месяц). В торговых точках ЕС кешбэка нет.']],
       check: 'Нужны документ и адрес проживания в поддерживаемой стране. Пластик можно добавить за 12 000 ₽. Срок и стоимость доставки зависят от адреса.'
     },
     {
       id: 'orange', name: 'Orange Card', country: 'Великобритания', flag: 'gb', miniId: 'travel', price: 24000,
       primaryFilter: 'travel', filters: ['travel', 'us', 'europe', 'subscriptions'],
       criteria: ['physical', 'ach', 'wire', 'sepa', 'stablecoins'],
-      summary: 'Для повседневных покупок и поездок. Можно выбрать вариант с реквизитами США.',
-      description: 'Для магазинов и онлайн-покупок подойдёт обычная версия. Если нужны личные реквизиты для получения долларов из США, скажите об этом менеджеру до оплаты.',
-      highlights: ['Снятие наличных в банкоматах с пластиковой картой', 'Переводы в евро через SEPA', 'Вариант с реквизитами США для ACH и FedWire'],
-      task: 'Поездки и покупки, по выбору переводы из США',
+      purpose: {us: 'Для ACH и Fedwire нужна версия с реквизитами США.', europe: 'Переводы в евро через SEPA.'},
+      summary: 'Для поездок и покупок за границей.',
+      description: 'В поездке можно платить телефоном или пластиком. Для получения долларов выберите с менеджером версию с реквизитами США до оплаты.',
+      highlights: ['Пластик для оплаты и снятия наличных', 'Переводы в евро через SEPA', 'Реквизиты США доступны в отдельной версии'],
+      task: 'Поездки, снятие наличных и платежи в евро',
       bin: 'Великобритания', format: 'Виртуальная и пластиковая',
-      transfers: 'EUR через SEPA. В версии с реквизитами США доступны routing number и account number для ACH и FedWire.',
+      transfers: 'EUR через SEPA. В версии с реквизитами США доступны routing number и account number для ACH и Fedwire.',
       alternatives: 'USDT, USDC, SEPA или перевод в USD по условиям версии',
       funding: 'Также доступны USDT и USDC. Если хотите пополнять карту в евро по SEPA или в долларах по американским реквизитам, сообщите об этом при выборе версии.',
       feeTitle: 'Опции EuroCards', feeShort: 'Комиссии за обмен и снятие зависят от версии карты',
@@ -47,15 +49,16 @@
       id: 'gold', name: 'Gold Card', country: 'Болгария', flag: 'bg', price: 24000,
       primaryFilter: 'europe', filters: ['travel', 'europe'],
       criteria: ['physical', 'iban', 'sepa', 'swift', 'sepaInstant'], wallets: ['applepay'],
-      summary: 'Для зарплаты в евро и переводов между европейскими счетами.',
-      description: 'Если работодатель или заказчик просит европейский IBAN, вы сможете дать ему реквизиты на своё имя. С этого же счёта удобно оплачивать счета в евро.',
-      highlights: ['Личный болгарский IBAN', 'Быстрые переводы через SEPA Instant', 'Доставка пластика в Россию'],
+      purpose: {europe: 'Личный IBAN, SEPA Instant и SWIFT в евро.'},
+      summary: 'Для зарплаты в евро и международных переводов.',
+      description: 'Передайте работодателю личный IBAN для выплат в евро. Учитывайте комиссию за входящий перевод и разовую плату за проверку документов.',
+      highlights: ['Личный IBAN в Болгарии', 'SEPA, SEPA Instant и SWIFT', 'Входящие переводы на Standard — 2%'],
       task: 'Зарплата в евро и международные переводы',
       jurisdiction: 'Болгария', bin: 'Болгария', format: 'Виртуальная и пластиковая',
       transfers: 'SEPA и SEPA Instant в евро, SWIFT в евро и долларах США.',
       alternatives: 'перевод на IBAN',
-      funding: 'Для ВТБ и Т-Банка проверим доступный способ перевода. Евро можно получить сразу на свой IBAN.',
-      feeShort: 'Входящие переводы 2%, отправка SEPA 0,60 € на Standard вне ЕЭЗ',
+      funding: 'Евро можно получить по личному IBAN. Для ВТБ и Т-Банка отдельно уточним способ пополнения.',
+      feeShort: 'Standard для граждан стран вне ЕЭЗ — 2% за входящий перевод, 0,60 € за отправку SEPA',
       feeScope: 'Тариф Standard для граждан стран вне Европейской экономической зоны.',
       fees: [['Исходящий SEPA или SEPA Instant', '0,60 €'], ['Входящий перевод', '2%'], ['Исходящий SWIFT', '0,5%, от 20 USD']],
       feeNote: 'Для граждан или постоянных жителей стран вне ЕС, ЕЭЗ и Швейцарии проверка при открытии счёта стоит 50 €.',
@@ -66,9 +69,10 @@
       id: 'ocean', name: 'Ocean Card', country: 'США', flag: 'us', price: 24000,
       primaryFilter: 'us', filters: ['us', 'subscriptions'],
       criteria: ['virtualOnly', 'ach', 'wire', 'stablecoins'],
-      summary: 'Для выплат от заказчиков из США и покупок в американских магазинах.',
-      description: 'Подойдёт, если заказчик платит внутри США и просит местные банковские реквизиты. Полученные доллары можно тратить онлайн без обмена валюты.',
-      highlights: ['Реквизиты США на ваше имя', 'Без ежемесячной платы за карту', 'Лимиты на одну покупку и на день'],
+      purpose: {us: 'Для выплат в долларах по ACH и Wire внутри США.'},
+      summary: 'Для выплат от заказчиков из США и покупок в долларах.',
+      description: 'Если заказчик переводит доллары внутри США, передайте ему routing number и account number. Деньги можно потратить на покупки в USD.',
+      highlights: ['Личные реквизиты для ACH и Wire', 'Без ежемесячной платы', 'Покупки в USD без комиссии'],
       task: 'Выплаты из США и покупки в долларах',
       bin: 'США', format: 'Виртуальная Visa',
       transfers: 'Routing number и account number для входящих переводов в USD по ACH и Wire внутри США.',
@@ -85,30 +89,32 @@
       face: 'assets/green-card-face.webp',
       primaryFilter: 'subscriptions', filters: ['subscriptions', 'travel'],
       criteria: ['virtualOnly', 'stablecoins'],
-      summary: 'Виртуальная Visa с кешбэком для зарубежных подписок и покупок.',
-      description: 'Если каждый месяц платите за несколько сервисов, их удобно собрать на одной карте. За подходящие покупки можно получать кешбэк уже на бесплатном тарифе.',
-      highlights: ['Британский BIN для онлайн-покупок', 'Кешбэк до 3% на бесплатном тарифе', 'Покупки в USD с долларового баланса без комиссии'],
+      purpose: {travel: 'Оплата телефоном без пластика.'},
+      summary: 'Для подписок и покупок с кешбэком.',
+      description: 'Можно собрать регулярные платежи на одной карте. Личные реквизиты для получения зарплаты в этот вариант не входят.',
+      highlights: ['Британская Visa с долларовым балансом', 'Кешбэк до 3% на бесплатном тарифе Core', 'Оплата в USD без комиссии с долларового баланса'],
       task: 'Подписки и интернет-покупки', bin: 'Великобритания', format: 'Виртуальная Visa',
       transfers: 'Личные банковские реквизиты в предложение не входят.',
       alternatives: 'USDT или USDC',
       funding: 'Можно также пополнить баланс напрямую в USDT или USDC. Перед оплатой подписки сверьте валюту списания с валютой баланса.',
       feeTitle: 'Бесплатный тариф Core', feeShort: 'Покупки в USD с долларового баланса без комиссии',
       feeScope: 'Кешбэк зависит от суммы подходящих покупок за месяц.',
-      fees: [['Обслуживание', '0 USD в месяц'], ['Первые 500 USD покупок', '3%'], ['Сверх этой суммы', '1%']],
+      fees: [['Обслуживание', '0 USD в месяц'], ['Кешбэк за первые 500 USD в месяц', '3%'], ['Кешбэк сверх этой суммы', '1%']],
       feeNote: 'С каждой покупки учитывается до 500 USD. Кешбэк становится доступен через 14 дней. Сумма выплаты зависит от выбранной валюты.',
       extra: [['Бонусы за подписки', 'На платных тарифах есть повышенный кешбэк за отдельные ИИ-сервисы, музыку и стриминг. Важны категория продавца и оплата напрямую у сервиса.']],
       check: 'Нужен загранпаспорт. Сообщите, где оформлена подписка и какая страна указана в аккаунте. Проверим требования продавца до оплаты.'
     },
     {
-      id: 'ruby', name: 'Ruby Card', country: 'Гонконг', flag: 'hk', price: 12000,
+      id: 'ruby', name: 'Ruby Card', country: 'Гонконг', region: 'Сервис в Гонконге', flag: 'hk', price: 12000,
       primaryFilter: 'subscriptions', filters: ['subscriptions', 'us'],
       criteria: ['virtualOnly', 'stablecoins', 'ach', 'wire', 'swift'], wallets: ['googlepay'],
-      summary: 'Для подписок, покупок в долларах и оплаты телефоном на Android.',
-      description: 'Удобно завести отдельную карту для онлайн-покупок и задать лимит расходов. Если живёте в поддерживаемой стране, можно ещё и получать доллары от клиентов.',
-      highlights: ['Покупки в USD без комиссии', 'Лимит расходов в приложении', 'Счёт в USD для жителей поддерживаемых стран'],
-      task: 'Подписки и получение USD в поддерживаемых странах',
+      purpose: {us: 'Счёт в USD для выплат из США недоступен жителям РФ.'},
+      summary: 'Для подписок и оплаты телефоном на Android.',
+      description: 'Установите лимит для интернет-покупок и добавьте карту в Google Pay. Отдельный счёт в USD недоступен жителям России.',
+      highlights: ['Покупки в USD без комиссии', 'Лимит расходов в приложении', 'Счёт в USD недоступен жителям РФ'],
+      task: 'Покупки в USD и оплата через Google Pay',
       jurisdiction: 'Гонконг', bin: 'Уточним для нового выпуска', format: 'Виртуальная Visa',
-      transfers: 'Личные реквизиты в USD для ACH, FedWire и SWIFT. Счёт недоступен жителям РФ и не принимает переводы от отправителей с адресом в РФ.',
+      transfers: 'Личные реквизиты в USD для ACH, Fedwire и SWIFT. Счёт недоступен жителям РФ и не принимает переводы от отправителей с адресом в РФ.',
       alternatives: 'USDT или USDC, отдельно от счёта в USD',
       funding: 'Баланс карты можно пополнить в USDT или USDC. Для пополнения из рублей долларовые реквизиты не используются.',
       feeShort: 'Покупки в USD без комиссии, в других валютах 1%',
@@ -116,7 +122,7 @@
       fees: [['Покупки в USD', '0%'], ['В другой валюте', '1%'], ['Активация первой карты', '5 USD']],
       feeNote: 'После активации вы сразу получаете 5 USD бонусом на покупки.',
       extra: [['Как получать доллары', 'Для USDT и USDC выдаются отдельные номера счёта. Поступления зачисляются в выбранной валюте один к одному. За приём сервис комиссию не берёт, при SWIFT возможны удержания банков-посредников.']],
-      check: 'Если магазин требует карту конкретной страны, проверим BIN до оплаты. При замене старой карты обновите её номер, срок действия и код в сохранённых подписках.'
+      check: 'Если магазину нужна карта определённой страны, проверим страну выпуска (BIN) до оплаты.'
     }
   ];
 
@@ -125,36 +131,46 @@
     `<img src="assets/brands/${id}.svg" alt="${names[id]}" width="46" height="22">`
   ).join('');
 
+  window.euroPriceTag = (card, plastic = false) =>
+    `<mini-base-price class="offer-price" data-product="${card.miniId || card.id}"${plastic ? ' data-plastic' : ''}></mini-base-price>`;
+
   window.EuroCardCatalog = cards.map(card => ({
     wallets: ['applepay', 'googlepay'],
     ...card,
+    formatShort: card.criteria.includes('physical') ? 'Можно добавить пластик' : 'Только виртуальная',
+    region: card.region || card.country,
     face: card.face || 'assets/catalog-' + card.id + '-face.webp',
     criteria: [...card.criteria, 'rubTopup'],
+    filters: card.criteria.includes('physical') ? [...card.filters, 'physical'] : card.filters,
     fundingShort: 'Из банков РФ через партнёров · ' + card.alternatives,
-    funding: 'Пополнение из банков РФ доступно в рублях через партнёрские сервисы. В пакете EuroCards Plus подберём способ для вашего банка и заранее проверим курс и комиссию. ' + card.funding,
-    price: `<mini-base-price class="offer-price" data-product="${card.miniId || card.id}"></mini-base-price>`,
+    funding: 'Из банков РФ — рублями через партнёров. В пакете Plus поможем выбрать способ и проверим курс и комиссию до перевода. ' + card.funding,
+    price: window.euroPriceTag(card),
     basePrice: card.price
   }));
 
+  window.euroCardsFor = (items, filter) => filter === 'all' ? items : items
+    .filter(card => card.filters.includes(filter))
+    .sort((a, b) => Number(b.primaryFilter === filter) - Number(a.primaryFilter === filter));
+
   window.EuroMiniProducts = window.EuroCardCatalog.map(card => ({
     ...card,
+    catalogId: card.id,
     id: card.miniId || card.id,
     price: card.basePrice,
     asset: card.face,
     formats: card.criteria.includes('physical') ? ['Виртуальная', 'Пластиковая'] : ['Виртуальная'],
-    filters: [...new Set(card.filters.map(filter => ['us', 'europe'].includes(filter) ? 'transfers' : filter))],
     facts: [['Пополнение', card.funding], ...card.extra, ['Перед оформлением', card.check]]
   }));
 })();
 
 window.EuroMiniPackages = {
   Base: {
-    title: 'Для самостоятельного оформления',
-    description: 'После оплаты вы узнаете название сервиса и получите инструкцию по регистрации, проверке личности и первому пополнению через P2P. Объясним, какие ограничения есть у карты.'
+    title: 'Самостоятельно по инструкции',
+    description: 'После оплаты сообщим название сервиса, объясним ограничения и дадим инструкцию по регистрации, проверке личности и пополнению через P2P.'
   },
   Plus: {
-    title: 'Если нужна помощь с номером и пополнением',
-    description: 'Всё из Base, а также европейская eSIM для регистрации и SMS-кодов, личная поддержка и помощь с пополнением из банков РФ через партнёрские сервисы. До перевода сверим курс и комиссию.'
+    title: 'С eSIM и поддержкой',
+    description: 'Всё из Base, европейская eSIM для SMS, личная поддержка и помощь с пополнением из банков РФ через партнёров.'
   }
 };
 
@@ -201,14 +217,15 @@ window.EuroMiniPackages = {
         const time = now();
         const amount = basePrice(product, time);
         const discounted = sale && amount === sale.price;
+        const extra = this.hasAttribute('data-plastic') ? window.EuroMiniPricing.plasticFee : 0;
         if (previous !== amount) {
           if (discounted) {
             this.innerHTML = '<span class="sale-prices"><span class="sr-only">Обычная цена </span><del></del> <b></b></span><small class="sale-countdown" role="timer" aria-live="off"></small>';
-            this.querySelector('del').textContent = rubles.format(product.price);
-            this.querySelector('b').textContent = (this.classList.contains('offer-price') ? 'от ' : '') + rubles.format(amount);
+            this.querySelector('del').textContent = rubles.format(product.price + extra);
+            this.querySelector('b').textContent = (this.classList.contains('offer-price') ? 'от ' : '') + rubles.format(amount + extra);
             this.querySelector('small').title = 'До ' + deadlineFormat.format(sale.end) + ' МСК';
           } else {
-            this.textContent = amount == null ? 'По запросу' : 'от ' + rubles.format(amount);
+            this.textContent = amount == null ? 'По запросу' : (this.classList.contains('offer-price') ? 'от ' : '') + rubles.format(amount + extra);
           }
           previous = amount;
           this.dispatchEvent(new CustomEvent('basepricechange', {bubbles: true, detail: {product, amount}}));

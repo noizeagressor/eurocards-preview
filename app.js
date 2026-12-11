@@ -3,7 +3,8 @@
 
   const main = document.querySelector('#mini-main');
   const products = window.EuroMiniProducts || [];
-  const filters = [['all', 'Все'], ['travel', 'Поездки'], ['transfers', 'Переводы'], ['subscriptions', 'Подписки']];
+  const filters = [['all', 'Все'], ['travel', 'Поездки'], ['subscriptions', 'Подписки'],
+    ['europe', 'Переводы в €'], ['us', 'Выплаты из США'], ['physical', 'С пластиком']];
   const accents = {
     onyx: 'onyx-stone.webp',
     travel: 'benefit-suitcase-cutout.webp',
@@ -94,13 +95,16 @@
 
   function tile(product) {
     const featured = product.id === 'onyx' && filter === 'all';
-    return `<a class="offer tone-${product.id}${featured ? ' offer-featured' : ''}" id="offer-${product.id}" href="#card/${product.id}" aria-labelledby="name-${product.id} price-${product.id}" aria-describedby="funding-${product.id}">
+    return `<a class="offer tone-${product.id}${featured ? ' offer-featured' : ''}" id="offer-${product.id}" href="#card/${product.id}" aria-labelledby="name-${product.id} price-${product.id}" aria-describedby="offer-info-${product.id}">
       ${art(product, featured)}
       <div class="offer-copy">
-        ${product.country ? `<p class="country">${html(product.country)}</p>` : ''}
+        ${product.country ? `<p class="country">${html(product.region)}</p>` : ''}
         <h2 id="name-${product.id}">${html(product.name)}</h2>
-        <p class="summary">${html(product.summary)}</p>
-        <p class="offer-funding" id="funding-${product.id}">Пополнение из банков РФ через партнёров</p>
+        <p class="summary">${html(product.purpose?.[filter] || product.summary)}</p>
+        <div class="offer-info" id="offer-info-${product.id}">
+          <span>${product.criteria.includes('physical') ? 'Пластик +12&nbsp;000&nbsp;₽' : product.formatShort}</span>
+          <div class="offer-wallets">${window.euroWalletLogos(product.wallets)}</div>
+        </div>
         <div class="offer-bottom"><mini-base-price data-product="${product.id}" id="price-${product.id}" class="offer-price"></mini-base-price>
           <span class="offer-forward" aria-hidden="true">${featured ? '<span>Условия карты</span>' : ''}${arrow()}</span></div>
       </div>
@@ -108,7 +112,7 @@
   }
 
   function updateList() {
-    const visible = products.filter(product => filter === 'all' || product.filters.includes(filter));
+    const visible = window.euroCardsFor(products, filter);
     const grid = main.querySelector('.offer-grid');
     grid.dataset.count = visible.length;
     grid.innerHTML = visible.map(tile).join('');
@@ -119,7 +123,11 @@
   function catalog() {
     main.innerHTML = `<div class="catalog-head">
       <h1 tabindex="-1">Зарубежные карты</h1>
-      <p>Подберите карту для поездок, подписок и&nbsp;переводов.</p>
+      <p>Пополнение из банков РФ через партнёров. Цены указаны за сопровождение.</p>
+      <button type="button" id="finder-launch" aria-haspopup="dialog" aria-controls="finder-dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7h9m5 0h4M3 17h4m5 0h9"/><circle cx="14.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></svg>
+        Подобрать карту ${arrow()}
+      </button>
     </div>
     <div class="filters" role="group" aria-label="Для чего нужна карта">
       ${filters.map(([id, label]) => `<button type="button" data-filter="${id}" aria-pressed="${id === filter}">${label}</button>`).join('')}
@@ -303,8 +311,9 @@
           ${product.feeNote ? `<p>${html(product.feeNote)}</p>` : ''}
         </section>` : ''}
       </div>
+      <p class="detail-notice">Выпуск карты зависит от решения финансовой организации.</p>
       <footer class="detail-purchase">
-        <div>Сопровождение Base<mini-base-price class="offer-price" data-product="${product.id}"></mini-base-price></div>
+        <div>Пакет Base<mini-base-price class="offer-price" data-product="${product.id}"></mini-base-price></div>
         <a class="primary-button choose-package" href="#packages/${product.id}">Выбрать пакет ${arrow()}</a>
       </footer>
     </article>`;
@@ -312,7 +321,7 @@
 
   function route() {
     const match = /^#(card|packages|format|order)\/([a-z]+)$/.exec(location.hash);
-    const product = match && products.find(item => item.id === match[2]);
+    const product = match && products.find(item => item.id === match[2] || item.catalogId === match[2]);
     return product ? { screen: match[1], product } : { screen: 'catalog' };
   }
 
@@ -321,7 +330,7 @@
     if (!product || screen === 'card') return '#catalog';
     if (history.state?.euroEdit) return '#order/' + product.id;
     if (screen === 'order' && window.EuroMiniCheckout?.requiresSummary(product, telegram)) return '#card/' + product.id;
-    const parent = {packages: 'card', format: 'packages', order: 'format'}[screen];
+    const parent = {packages: 'card', format: 'packages', order: product.formats.length > 1 ? 'format' : 'packages'}[screen];
     return '#' + parent + '/' + product.id;
   }
 
@@ -335,6 +344,8 @@
   }
 
   function back() {
+    const finder = document.getElementById('finder-dialog');
+    if (finder?.open) { finder.close(); return; }
     const target = parentHash();
     if (history.state?.euroParent === target) history.back();
     else go(target, true);
@@ -342,7 +353,7 @@
 
   function paintTelegramBack() {
     if (!telegram?.isVersionAtLeast?.('6.1') || !telegram.BackButton) return;
-    if (active?.screen === 'catalog') telegram.BackButton.hide();
+    if (active?.screen === 'catalog' && !document.getElementById('finder-dialog')?.open) telegram.BackButton.hide();
     else telegram.BackButton.show();
   }
 
@@ -350,6 +361,11 @@
     const last = active;
     active = route();
     const { screen, product } = active;
+    if (screen !== 'catalog') document.getElementById('finder-dialog')?.close();
+    if (screen === 'format' && product.formats.length === 1) {
+      go('#order/' + product.id, true);
+      return;
+    }
     if (last?.screen === screen && last?.product === product) return;
     if (last?.screen === 'catalog' && screen !== 'catalog') catalogScroll = window.scrollY;
     window.EuroMiniCheckout?.dispose?.();
@@ -398,6 +414,12 @@
     }
   }
 
+  document.addEventListener('finderstate', paintTelegramBack);
+  document.addEventListener('findercard', event => {
+    filter = 'all';
+    go('#card/' + event.detail);
+  });
+
   function attachTelegram() {
     const app = window.Telegram?.WebApp;
     if (!app || telegram || (!app.initData && (!app.platform || app.platform === 'unknown'))) return;
@@ -411,11 +433,11 @@
     const url = new URL(location.href);
     if (!url.searchParams.has('open') && !url.searchParams.has('promo')) return;
     const match = /^(card|packages|format|order)\/([a-z]+)$/.exec(url.searchParams.get('open') || url.hash.slice(1));
-    const product = match && products.find(item => item.id === match[2]);
+    const product = match && products.find(item => item.id === match[2] || item.catalogId === match[2]);
     if (product) {
       const promo = (url.searchParams.get('promo') || '').trim().slice(0, 64);
       if (promo) window.EuroMiniCheckout.prefill(product, promo, telegram);
-      url.hash = match[0];
+      url.hash = match[1] + '/' + product.id;
     }
     url.searchParams.delete('open');
     url.searchParams.delete('promo');
