@@ -5,8 +5,7 @@ ec-art {
   --lift: 0;
   --tilt: -10deg;
   --glow: #fff;
-  --metal: #c3ccdd;
-  --pace: 6s;
+  --pace: 12s;
   position: absolute;
   inset: 0;
   display: grid;
@@ -59,19 +58,11 @@ ec-art::before {
   position: relative;
   overflow: hidden;
   border-radius: 4.35% / 6.9%;
-  box-shadow: inset 0 0 0 1px #fff4, 0 1px 0 var(--metal), 0 2px 1px #1f192c52,
-    0 8px 17px -5px #17132832;
+  box-shadow: 0 2px 3px #10162a29, 0 10px 19px -5px #11142a3d;
 }
 .ec-surface img { height: 100%; }
-.ec-surface::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(113deg,transparent 23%,#ffffff0d 34%,#ffffff38 41%,#ffffff08 47%,transparent 60%);
-  transform: translateX(-82%);
-}
 .ec-rear { z-index: 0; transform: rotate(var(--angle, 0deg)); }
-.ec-near, .ec-extra { z-index: 3; transform: rotate(var(--angle,0deg)); }
+.ec-near { z-index: 3; transform: rotate(var(--angle,0deg)); }
 .ec-caption {
   z-index: 2;
   left: var(--lx, 0%);
@@ -94,48 +85,47 @@ ec-art::before {
 }
 
 /* Onyx */
-.ec-onyx { --tilt: -12deg; --metal: #cfb383; --glow: #c5b3998c; --caption-ink: #3a2405; --caption: #ffd584; --edge-foil: #b68035; --lx: -3%; --ly: 78%; --indent: 2.4em; }
-.ec-mineral { --size: 64%; --x: 65%; --y: -25%; --angle: 9deg; }
-.ec-return { --size: 32%; --x: -24%; --y: 61%; --angle: -9deg; }
+.ec-onyx { --tilt: -12deg; --glow: #c5d2ec6e; --caption-ink: #1a2535; --caption: #cbd6e7; --edge-foil: #7d8caa; --lx: -3%; --ly: 78%; --indent: 2em; }
+.ec-wallet { --size: 46%; --x: 81%; --y: -24%; --angle: 13deg; }
+.ec-refund { --size: 30%; --x: -23%; --y: 61%; --angle: -9deg; }
 
 /* Orange */
-.ec-orange { --tilt: 8deg; --metal: #ffb264; --glow: #fff3d4; --pace: 5.2s; }
+.ec-orange { --tilt: 8deg; --glow: #fff3d4; --pace: 10.8s; --caption: #ffe3c9; --caption-ink: #682a0b; --edge-foil: #d18450; --lx: -10%; --ly: 76%; --indent: .84em; --slant: -4deg; }
 .ec-luggage { --size: 43%; --x: -24%; --y: -12%; --angle: -23deg; }
 .ec-jet { --size: 63%; --x: 68%; --y: 19%; --angle: -4deg; }
 .ec-jet img { filter: drop-shadow(0 6px 5px #682d0b40); }
 
 /* Gold */
-.ec-gold { --tilt: -8deg; --metal: #f0d496; --glow: #fffef0; --caption: #ffe6ad; --caption-ink: #55370b; --edge-foil: #b28a37; --pace: 6.7s; --ly: 81%; --lx: -6%; --indent: 2.05em; }
-.ec-parcel { --size: 57%; --x: 72%; --y: -19%; --angle: 12deg; }
-.ec-euro { --size: 29%; --x: -26%; --y: 61%; --angle: -9deg; }
+.ec-gold { --tilt: -8deg; --glow: #fffef0; --caption: #d6e5ff; --caption-ink: #10366a; --edge-foil: #7195d2; --pace: 13.4s; --ly: 81%; --lx: -6%; --indent: 1.97em; }
+.ec-eu { --size: 59%; --x: 76%; --y: -19%; --angle: 10deg; }
+.ec-euroblue { --size: 28%; --x: -26%; --y: 61%; --angle: -9deg; }
 
 /* Ocean */
-.ec-ocean { --tilt: 8deg; --metal: #72dcff; --glow: #cffbff; --caption: #ade9ff; --caption-ink: #003656; --edge-foil: #50add4; --pace: 5.8s; --lx: -13%; --ly: 69%; --indent: .84em; --slant: -5deg; }
+.ec-ocean { --tilt: 8deg; --glow: #cffbff; --caption: #ade9ff; --caption-ink: #003656; --edge-foil: #50add4; --pace: 11.6s; --lx: -13%; --ly: 69%; --indent: .84em; --slant: -5deg; }
 .ec-flag { --size: 63%; --x: -25%; --y: -12%; --angle: -13deg; }
 .ec-dollar { --size: 31%; --x: 88%; --y: 4%; --angle: 12deg; }
 
 /* Green */
-.ec-green { --tilt: -8deg; --metal: #93efa8; --glow: #deffd1; --caption: #b8ffcf; --caption-ink: #034129; --edge-foil: #48ad87; --pace: 6.3s; --ly: 83%; --lx: -4%; --indent: 2.45em; }
+.ec-green { --tilt: -8deg; --glow: #deffd1; --caption: #b8ffcf; --caption-ink: #034129; --edge-foil: #48ad87; --pace: 12.6s; --ly: 83%; --lx: -4%; --indent: 2.45em; }
 .ec-calendar { --size: 48%; --x: 80%; --y: -23%; --angle: 15deg; }
 .ec-usdt { --size: 34%; --x: -27%; --y: 58%; --angle: -9deg; }
 
 /* Ruby */
-.ec-ruby { --tilt: -11deg; --metal: #ff9aaf; --glow: #fff0ef; --pace: 5.4s; }
-.ec-gem { --size: 55%; --x: 77%; --y: -20%; --angle: 12deg; }
-.ec-tether { --size: 34%; --x: -25%; --y: 53%; --angle: -15deg; }
-.ec-circle { --size: 27%; --x: 3%; --y: 76%; --angle: 10deg; }
+.ec-ruby { --tilt: -11deg; --glow: #fff0ef; --pace: 11.2s; --caption: #ffe2ec; --caption-ink: #641732; --edge-foil: #be7086; --lx: -9%; --ly: 82%; --indent: 2.35em; }
+.ec-bank { --size: 55%; --x: 78%; --y: -24%; --angle: 10deg; }
+.ec-circle { --size: 31%; --x: -28%; --y: 61%; --angle: -9deg; }
 
 /* Let the same light fall on the product inside its details dialog. */
-.catalog-scene.catalog-onyx { background: radial-gradient(ellipse at 68% 23%,#75685b, #3b383a 45%, #1e1e24); }
+.catalog-scene.catalog-onyx, .detail-hero .art-onyx { background: radial-gradient(ellipse at 68% 23%,#63728b, #333c4c 45%, #171c27); }
 
 /* Studio backgrounds */
 .catalog-scene, .art, .card-display { position: relative; }
 .catalog-scene { aspect-ratio: 1.93; width: 100%; }
 #cards .catalog-featured .catalog-scene { aspect-ratio: auto; height: 100%; }
 #cards .catalog-featured, .offer-featured.tone-onyx {
-  background: radial-gradient(ellipse at 80% 34%, #726555 0%, #3c393b 32%, transparent 65%), #1e1e24;
+  background: radial-gradient(ellipse at 80% 34%, #64728a 0%, #343c4e 32%, transparent 65%), #171c27;
 }
-#cards .catalog-featured { --edge: #575154; }
+#cards .catalog-featured { --edge: #434e60; }
 #cards .catalog-featured ec-art .ec-rig { width: min(56cqw, 91cqh); }
 #cards .catalog-featured .ec-caption { font-size: clamp(12px,min(3.8cqw,6.6cqh),24px); }
 .catalog-scene.catalog-orange, #cards .catalog-orange .catalog-scene, .art-travel { background: linear-gradient(138deg, #ffdbaf, #ffb06a); }
@@ -155,7 +145,7 @@ ec-art::before {
 }
 @media (max-width: 659px) {
   #cards .catalog-featured .catalog-scene { aspect-ratio: 1.87; height: auto; }
-  #cards .catalog-featured, .offer-featured.tone-onyx { background: radial-gradient(ellipse at 64% 14%, #75685b 0%, #3b383a 35%, transparent 64%), #1e1e24; }
+  #cards .catalog-featured, .offer-featured.tone-onyx { background: radial-gradient(ellipse at 64% 14%, #63728b 0%, #333c4c 35%, transparent 64%), #171c27; }
 }
 @media (max-width: 539px) {
   .offer-featured .art { min-height: clamp(155px, 47vw, 244px); }
@@ -179,48 +169,96 @@ ec-art::before {
   .ec-caption { font-size: 9px; }
 }
 
-/* The outer layer follows the pointer. Inner layers float independently. */
+/* Shared country and payment marks, including Telegram and the comparison table. */
+img.match-art, .finder-product img, .checkout-product img[src*="ec-satin-"], .checkout-form img[src*="ec-satin-"] { border-radius: 4.35% / 6.9%; }
+#cards .catalog-meta { justify-content: space-between; gap: 6px 10px; }
+.offer-meta {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px 8px;
+  margin-bottom: 4px;
+}
+.product-country, .country {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  vertical-align: middle;
+}
+#cards .product-country, .offer .country, .comparison-table .product-country {
+  font-size: 13px;
+  line-height: 1.32;
+  letter-spacing: -.015em;
+  font-weight: 570;
+}
+.detail-specs .country { color: inherit; font: inherit; }
+:is(.product-country, .country) .flag {
+  display: inline-block;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px #17254210;
+}
+.flag.flag-gb { background: url('assets/ec-flag-gb.svg') center/cover no-repeat; }
+.flag.flag-bg { background: url('assets/ec-flag-bg.svg') center/cover no-repeat; }
+.flag.flag-us { background: url('assets/ec-flag-us.svg') center/cover no-repeat; }
+.flag.flag-hk { background: url('assets/ec-flag-hk.svg') center/cover no-repeat; }
+.flag.flag-us::before, .flag.flag-hk::before { content: none; }
+.country .flag-ch {
+  background: linear-gradient(white,white) center / 56% 17% no-repeat,
+    linear-gradient(white,white) center / 17% 56% no-repeat, #d33242;
+}
+:is(.catalog-meta,.detail-specs,.comparison-table,.offer-meta,#match-results) :is(.catalog-wallets,.offer-wallets,.detail-wallets) img,
+.finder-checks label img {
+  box-sizing: border-box;
+  width: 44px;
+  height: 24px;
+  padding: 4px 5px;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 6px;
+  border: none;
+  box-shadow: inset 0 0 0 1px #1020491c;
+}
+
+/* Pointer motion lives on the wrapper, continuous drift on the artwork. */
 @media (prefers-reduced-motion: no-preference) {
   ec-art.is-hover { --lift: 1; }
-  .ec-rig::before { transition: transform .42s ease; }
-  .ec-plastic, .ec-object, .ec-caption {
-    transition: transform .44s cubic-bezier(.19,.8,.25,1);
+  .ec-rig::before, .ec-plastic, .ec-object, .ec-caption {
+    transition: transform 1.05s cubic-bezier(.22,.61,.36,1);
   }
   .ec-plastic {
-    transform: translate3d(calc(var(--mx)*2.5%),calc(var(--my)*2.8% - var(--lift)*3%),0)
-      perspective(1050px) rotateX(calc(var(--my)*-7deg)) rotateY(calc(-9deg + var(--mx)*10deg))
-      rotateZ(calc(var(--tilt) + var(--lift)*2deg));
+    transform: translate3d(calc(var(--mx)*1.25%),calc(var(--my)*1.4% - var(--lift)*1.5%),0)
+      perspective(1050px) rotateX(calc(var(--my)*-3.5deg)) rotateY(calc(-9deg + var(--mx)*5deg))
+      rotateZ(calc(var(--tilt) + var(--lift)*1deg));
   }
   .ec-object, .ec-caption {
     transform: translate3d(calc(var(--mx)*var(--depth) + var(--lift)*var(--dx)),calc(var(--my)*var(--depth) + var(--lift)*var(--dy)),0)
       rotate(calc(var(--angle, var(--slant,-6deg)) + var(--lift)*var(--twist)));
   }
-  .ec-rear { --depth: -5%; --dx: 4%; --dy: -4%; --twist: 4deg; }
-  .ec-luggage, .ec-flag { --dx: -4%; --twist: -5deg; }
-  .ec-near { --depth: 10%; --dx: -6%; --dy: -7%; --twist: -6deg; }
-  .ec-jet { --depth: 7%; --dx: 8%; --dy: -15%; --twist: -4deg; }
-  .ec-dollar { --dx: 8%; --twist: 6deg; }
-  .ec-extra { --depth: 9%; --dx: 8%; --dy: -2%; --twist: 7deg; }
-  .ec-caption { --depth: 4%; --dx: -3%; --dy: -10%; --twist: 3deg; }
-  ec-art.is-hover .ec-surface::after { animation: ec-shine .96s ease-out; }
+  .ec-rear { --depth: -2.5%; --dx: 2%; --dy: -2%; --twist: 2deg; }
+  .ec-luggage, .ec-flag { --dx: -2%; --twist: -2deg; }
+  .ec-near { --depth: 4%; --dx: -3%; --dy: -3%; --twist: -2deg; }
+  .ec-jet { --depth: 3%; --dx: 4%; --dy: -7%; --twist: -2deg; }
+  .ec-dollar { --dx: 4%; --twist: 2.5deg; }
+  .ec-caption { --depth: 2%; --dx: -1%; --dy: -4%; --twist: 1.5deg; }
   .ec-surface, .ec-object img, .ec-caption > span {
-    animation: ec-float var(--pace) ease-in-out infinite alternate;
-    animation-play-state: paused;
+    animation: ec-float var(--pace) ease-in-out -4s infinite alternate paused;
   }
-  .ec-rear img { animation-duration: 4.7s; animation-delay: -2s; }
-  .ec-near img { animation-duration: 3.2s; animation-delay: -1s; }
-  .ec-extra img { animation-duration: 3.9s; animation-delay: -4s; }
-  .ec-caption > span { animation-duration: 3.6s; animation-delay: -1s; }
+  .ec-rear img { animation-duration: 10.8s; animation-delay: -5.3s; }
+  .ec-near img { animation-duration: 8.3s; animation-delay: -2.5s; }
+  .ec-caption > span { animation-duration: 9.6s; animation-delay: -3s; }
   ec-art.is-playing :is(.ec-surface,.ec-object img,.ec-caption > span) { animation-play-state: running; }
-  .ec-surface { --float: -3%; --roll: .9deg; }
-  .ec-rear { --float: 5%; --roll: -3deg; }
-  .ec-near { --float: -8%; --roll: 4deg; }
-  .ec-jet { --float: -11%; --roll: -4deg; }
-  .ec-extra { --float: -9%; --roll: -5deg; }
-  .ec-caption { --float: -9%; --roll: 1deg; }
+  .ec-surface { --float: -1.7%; --roll: .45deg; }
+  .ec-rear { --float: 2.5%; --roll: -1.25deg; }
+  .ec-near { --float: -3.7%; --roll: 1.5deg; }
+  .ec-jet { --float: -4.5%; --roll: -1.6deg; }
+  .ec-caption { --float: -4%; --roll: .5deg; }
   @keyframes ec-float {
     from { transform: translateY(0) rotate(0); }
     to { transform: translateY(var(--float)) rotate(var(--roll)); }
   }
-  @keyframes ec-shine { to { transform: translateX(89%); } }
 }

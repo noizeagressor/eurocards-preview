@@ -20,7 +20,7 @@
     },
     us: {
       label: 'Выплаты из США',
-      question: { title: 'Как отправитель переведёт доллары?', options: [['ach', 'По ACH'], ['wire', 'По Wire внутри США'], ['', 'Ещё не согласовали']] }
+      question: { title: 'Как отправитель переведёт доллары?', options: [['ach', 'По ACH'], ['wire', 'По Wire внутри США'], ['swift', 'По SWIFT в долларах'], ['', 'Ещё не согласовали']] }
     }
   };
   const extras = [['physical', 'Пластиковая карта'], ['applepay', 'Apple Pay'], ['googlepay', 'Google Pay']];
@@ -61,7 +61,7 @@
       const [best, alternate] = matches;
       const reason = product => {
         if (goal === 'us' || goal === 'europe') return product.transfers;
-        if (required.has('physical')) return 'К виртуальной карте можно заказать пластик за 12 000 ₽.';
+        if (required.has('physical')) return 'К виртуальной карте можно заказать пластик.';
         if (feature === 'iban') return 'Можно пополнять переводом на личный IBAN.';
         if (feature === 'stablecoins') return 'Доступно пополнение в USDT и USDC.';
         return product.summary;

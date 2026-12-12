@@ -69,7 +69,7 @@
           </div>
           <h3 class="product-title" id="tile-${product.id}">${product.name}</h3>
           <p class="product-copy">${product.purpose?.[filter] || product.summary}</p>
-          <div class="tile-format">${product.formatShort}${product.criteria.includes('physical') ? ' · +12&nbsp;000&nbsp;₽' : ''}</div>
+          <div class="tile-format">${product.formatShort}</div>
           ${benefits(facts)}
           <div class="catalog-order">
             <div class="product-price"><strong>${product.price}</strong>${product.paused ? '' : '<small>Сопровождение Base</small>'}</div>
@@ -115,7 +115,7 @@
           </div>
         </div>
         <dl class="detail-specs">
-          <div><dt>Страна выпуска (BIN)</dt><dd>${product.bin}</dd></div>
+          <div><dt>Страна выпуска (BIN)</dt><dd>${product.bin === product.country ? countryLabel(product, product.bin) : product.bin}</dd></div>
           ${product.jurisdiction ? `<div><dt>Юрисдикция сервиса</dt><dd>${product.jurisdiction === product.country ? countryLabel(product, product.country) : product.jurisdiction}</dd></div>` : ''}
           <div><dt>Формат карты</dt><dd>${product.format}</dd></div>
           <div><dt>Оплата телефоном</dt><dd>${wallets(product)}</dd></div>

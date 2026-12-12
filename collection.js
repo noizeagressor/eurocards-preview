@@ -3,17 +3,17 @@
 
   // Artwork is keyed by public catalogue ID. Telegram uses different route IDs.
   const editions = {
-    onyx:   {back: 'mineral', front: 'return', label: 'Кешбэк'},
-    orange: {back: 'luggage', front: 'jet'},
-    gold:   {back: 'parcel', front: 'euro', label: 'IBAN · SWIFT'},
+    onyx:   {back: 'wallet', front: 'refund', label: 'Кэшбэк'},
+    orange: {back: 'luggage', front: 'jet', label: 'IBAN · SEPA'},
+    gold:   {back: 'eu', front: 'euroblue', label: 'IBAN · SWIFT'},
     ocean:  {back: 'flag', front: 'dollar', label: 'ACH · Wire'},
-    green:  {back: 'calendar', front: 'usdt', label: 'Кешбэк до 3%'},
-    ruby:   {back: 'gem', front: 'tether', extra: 'circle'}
+    green:  {back: 'calendar', front: 'usdt', label: 'Кэшбэк 3%'},
+    ruby:   {back: 'bank', front: 'circle', label: 'Реквизиты США'}
   };
 
   window.euroArtwork = (product, eager = false, checkout = false) => {
     const id = product.catalogId || product.id;
-    const {back, front, extra, label} = editions[id];
+    const {back, front, label} = editions[id];
     const img = (src, attrs = '') => `<img alt="" src="${src}" ${attrs} draggable="false" decoding="async" loading="${eager ? 'eager' : 'lazy'}">`;
     const object = (asset, layer) => `<span class="ec-object ec-${asset} ec-${layer}">${img('assets/' + (asset === 'usdt' ? 'catalog-accent-usdt' : 'ec-' + asset) + '.webp')}</span>`;
     return `<ec-art class="ec-${id}" aria-hidden="true">
@@ -21,7 +21,6 @@
         ${object(back, 'rear')}
         <span class="ec-plastic"><span class="ec-surface">${img(product.face, 'width="1104" height="696"' + (checkout ? ' id="card-image"' : ''))}</span></span>
         ${object(front, 'near')}
-        ${extra ? object(extra, 'extra') : ''}
         ${label && !checkout ? `<span class="ec-caption"><span>${label}</span></span>` : ''}
       </span>
     </ec-art>`;

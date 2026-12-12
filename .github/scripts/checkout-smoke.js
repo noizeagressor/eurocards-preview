@@ -114,10 +114,18 @@
     get('#offer-gold');
     if (document.querySelector('#offer-onyx')) throw new Error('Euro transfer filter includes Onyx');
     click('[data-filter="all"]');
+    for (const id of ['onyx', 'travel', 'gold']) {
+      const copy = get('#offer-' + id + ' .offer-info').textContent;
+      requireText(copy, 'Можно выпустить пластик');
+      if (compact(copy).includes('12000')) throw new Error('Unexpected plastic fee in catalogue: ' + id);
+    }
+    requireText(get('#offer-uk .ec-caption').textContent, 'Кэшбэк 3%');
+    requireText(get('#offer-travel .summary').textContent, 'IBAN');
+    requireText(get('#offer-ruby .summary').textContent, 'ACH, Wire и SWIFT');
     click('#offer-onyx');
     screen('card');
     requireText(get('h1').textContent, 'Onyx Card');
-    for (const fact of ['Швейцария', 'Пуэрто-Рико', 'ACH', 'Wire', 'кешбэк']) requireText(get('main').textContent, fact);
+    for (const fact of ['Швейцария', 'Пуэрто-Рико', 'ACH', 'Wire', 'Кэшбэк']) requireText(get('main').textContent, fact);
     if (document.querySelector('.checkout-form, .package-summary')) throw new Error('Checkout on card profile');
     click('.choose-package');
     screen('packages');

@@ -83,12 +83,14 @@
     return `<a class="offer tone-${product.id}${featured ? ' offer-featured' : ''}" id="offer-${product.id}" href="#card/${product.id}" aria-labelledby="name-${product.id} price-${product.id}" aria-describedby="offer-info-${product.id}">
       ${art(product, featured)}
       <div class="offer-copy">
-        ${product.country ? `<p class="country">${html(product.region)}</p>` : ''}
-        <h2 id="name-${product.id}">${html(product.name)}</h2>
-        <p class="summary">${html(product.purpose?.[filter] || product.summary)}</p>
-        <div class="offer-info" id="offer-info-${product.id}">
-          <span>${product.criteria.includes('physical') ? 'Пластик +12&nbsp;000&nbsp;₽' : product.formatShort}</span>
+        <div class="offer-meta">
+          <p class="country"><span aria-hidden="true" class="flag flag-${html(product.flag)}"></span>${html(product.region)}</p>
           <div class="offer-wallets">${window.euroWalletLogos(product.wallets)}</div>
+        </div>
+        <h2 id="name-${product.id}">${html(product.name)}</h2>
+        <p class="summary">${html(product.purpose?.[filter] || product.miniSummary || product.summary)}</p>
+        <div class="offer-info" id="offer-info-${product.id}">
+          <span>${product.formatShort}</span>
         </div>
         <div class="offer-bottom"><mini-base-price data-product="${product.id}" id="price-${product.id}" class="offer-price"></mini-base-price>
           <span class="offer-forward" aria-hidden="true">${featured ? '<span>Условия карты</span>' : ''}${arrow()}</span></div>
@@ -273,7 +275,7 @@
       ['Формат карты', product.format],
       ['Юрисдикция сервиса', product.jurisdiction]
     ];
-    const row = ([label, value]) => `<div><dt>${html(label)}</dt><dd>${html(value)}</dd></div>`;
+    const row = ([label, value]) => `<div><dt>${html(label)}</dt><dd>${value === product.country ? `<span class="country"><span aria-hidden="true" class="flag flag-${html(product.flag)}"></span>${html(value)}</span>` : html(value)}</dd></div>`;
     main.innerHTML = `${backLink()}<article class="detail tone-${product.id}">
       <header class="detail-hero">${art(product, true)}
         <div class="detail-title">

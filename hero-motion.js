@@ -123,8 +123,8 @@
     frame = requestAnimationFrame(() => {
       frame = 0;
       const rect = stage.getBoundingClientRect();
-      stage.style.setProperty('--lean-x', (0.5 - (event.clientY - rect.top) / rect.height) * 13 + 'deg');
-      stage.style.setProperty('--lean-y', ((event.clientX - rect.left) / rect.width - 0.5) * 20 + 'deg');
+      stage.style.setProperty('--lean-x', (0.5 - (event.clientY - rect.top) / rect.height) * 7 + 'deg');
+      stage.style.setProperty('--lean-y', ((event.clientX - rect.left) / rect.width - 0.5) * 11 + 'deg');
     });
   });
 })();
