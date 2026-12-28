@@ -31,6 +31,11 @@ class Links(HTMLParser):
         attrs = dict(attributes)
         if tag == "link" and "canonical" in (attrs.get("rel") or "").lower().split():
             self.canonicals.append(attrs.get("href"))
+        if tag == "meta" and attrs.get("property") == "og:image":
+            image = attrs.get("content") or ""
+            if not image.startswith(BASE_URL + "assets/"):
+                raise ValueError(f"Expected a public EuroCards preview image: {image}")
+            self.urls.append(urlsplit(image).path)
         if tag == "meta" and re.search(r"\b(noindex|none)\b", attrs.get("content") or "", re.I):
             name = (attrs.get("name") or "").lower()
             if name in {"robots", "googlebot", "yandex"}:

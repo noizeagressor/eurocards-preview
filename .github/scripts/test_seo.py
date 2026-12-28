@@ -47,6 +47,15 @@ class SEOChecks(unittest.TestCase):
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, "untracked"):
                 self.package(omit=[name])
 
+    def test_unpublished_link_preview(self):
+        page = Path("journal/demo.html")
+        page.write_text(page.read_text() +
+                        '<meta property="og:image" content="https://evrocards.ru/assets/preview.webp">')
+        Path("assets/preview.webp").write_bytes(b"preview")
+        with self.assertRaisesRegex(ValueError, "outside the release"):
+            self.package(omit=["assets/preview.webp"])
+        self.assertIn("assets/preview.webp", self.package())
+
     def test_incorrect_page_directives(self):
         for name, tag in (("app.html", ""), ("checkout.html", ""),
                           ("index.html", '<link rel="canonical" href="https://evrocards.ru/index.html">'),
