@@ -84,7 +84,7 @@
       ${art(product, featured)}
       <div class="offer-copy">
         <div class="offer-meta">
-          <p class="country"><span aria-hidden="true" class="flag flag-${html(product.flag)}"></span><span class="country-label">${window.euroRegionLabel(product)}</span></p>
+          <p class="country"><span aria-hidden="true" class="flag flag-${html(product.flag)}"></span><span class="country-label">${html(window.euroRegionLabel(product))}</span></p>
           <div class="offer-wallets">${window.euroWalletLogos(product.wallets)}</div>
         </div>
         <h2 id="name-${product.id}">${html(product.name)}</h2>
@@ -272,7 +272,7 @@
 
   function detail(product) {
     const specs = [
-      [product.creditBin ? 'Кредитный BIN' : 'Страна выпуска (BIN)', product.bin, product.binFlag],
+      [product.creditBin ? 'Кредитный BIN' : 'Страна выпуска', product.bin, product.binFlag],
       ['Формат карты', product.format],
       ['Юрисдикция сервиса', product.jurisdiction, product.flag]
     ];

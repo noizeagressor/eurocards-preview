@@ -26,12 +26,12 @@
   const comparisonRows = [
     ['Для чего', 'task'], ['Формат выпуска', 'format'], ['Реквизиты и переводы', 'transfers'],
     ['Пополнение', 'fundingShort'], ['Оплата телефоном', 'wallets'],
-    ['Страна выпуска (BIN)', 'bin'], ['Комиссии', 'feeShort']
+    ['Страна выпуска', 'bin'], ['Комиссии', 'feeShort']
   ];
 
   const artwork = window.euroArtwork;
 
-  function countryLabel(product, label = product.region, flag = product.flag) {
+  function countryLabel(product, label = window.euroRegionLabel(product), flag = product.flag) {
     return `<span class="product-country"><span aria-hidden="true" class="flag flag-${flag}"></span><span class="country-label">${label}</span></span>`;
   }
 
@@ -85,15 +85,15 @@
   function showProducts(filter) {
     const visible = window.euroCardsFor(products, filter);
     grid.dataset.count = visible.length;
-    grid.innerHTML = visible.map(product => `
-      <article class="product-tile catalog-${product.id}${filter === 'all' && product.id === 'onyx' ? ' catalog-featured' : ''}" aria-labelledby="tile-${product.id}">
-        <div class="catalog-scene">
-          ${artwork(product)}
-        </div>
+    grid.innerHTML = visible.map(product => {
+      const onyx = product.id === 'onyx';
+      const featured = filter === 'all' && onyx;
+      const scene = `<div class="catalog-scene">${artwork(product)}</div>`;
+      const region = `<div class="catalog-meta">${countryLabel(product)}${wallets(product)}</div>`;
+      return `<article class="product-tile catalog-${product.id}${featured ? ' catalog-featured' : ''}" aria-labelledby="tile-${product.id}">
+        ${onyx ? scene : `<div class="catalog-cover">${scene}${region}</div>`}
         <div class="product-body">
-          <div class="catalog-meta">${countryLabel(product, window.euroRegionLabel(product))}
-            ${wallets(product)}
-          </div>
+          ${onyx ? region : ''}
           <h3 class="product-title" id="tile-${product.id}">${product.name}</h3>
           <p class="product-copy">${product.purpose?.[filter] || product.summary}</p>
           ${benefits(product, true)}
@@ -105,7 +105,8 @@
             </div>
           </div>
         </div>
-      </article>`).join('');
+      </article>`;
+    }).join('');
     const count = document.getElementById('catalog-count');
     if (count) count.textContent = `Показано карт: ${visible.length} из ${products.length}.`;
     filters.querySelectorAll('[data-filter]').forEach(button => {
@@ -140,7 +141,7 @@
           </div>
         </div>
         <dl class="detail-specs">
-          <div><dt>${product.creditBin ? 'Кредитный BIN' : 'Страна выпуска (BIN)'}</dt><dd>${binLabel(product)}</dd></div>
+          <div><dt>${product.creditBin ? 'Кредитный BIN' : 'Страна выпуска'}</dt><dd>${binLabel(product)}</dd></div>
           ${product.jurisdiction ? `<div><dt>Юрисдикция сервиса</dt><dd>${product.jurisdiction === product.country ? countryLabel(product, product.country) : product.jurisdiction}</dd></div>` : ''}
           <div><dt>Формат карты</dt><dd>${product.format}</dd></div>
           <div><dt>Оплата телефоном</dt><dd>${wallets(product)}</dd></div>

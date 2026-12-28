@@ -127,13 +127,11 @@
       fees: [['Покупки в USD', '0%'], ['В другой валюте', '1%'], ['Активация первой карты', '5 USD']],
       feeNote: 'После активации вы сразу получаете 5 USD бонусом на покупки.',
       extra: [['Как получать доллары', 'Для USDT и USDC выдаются отдельные номера счёта. Поступления зачисляются в выбранной валюте один к одному. За приём сервис комиссию не берёт, при SWIFT возможны удержания банков-посредников.']],
-      check: 'Проверим доступность счёта в USD по стране проживания и уточним страну выпуска карты (BIN) до оплаты.'
+      check: 'Проверим доступность счёта в USD по стране проживания и уточним страну выпуска карты до оплаты.'
     }
   ];
 
-  window.euroRegionLabel = product => product.bin === product.country
-    ? `<span class="bin-tag">BIN</span> ${product.country}`
-    : product.region;
+  window.euroRegionLabel = product => product.id === 'onyx' ? product.region : product.country;
 
   const names = {applepay: 'Apple Pay', googlepay: 'Google Pay'};
   window.euroWalletLogos = ids => ids.map(id =>

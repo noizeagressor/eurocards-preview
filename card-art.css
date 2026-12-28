@@ -228,6 +228,43 @@ mini-base-price .sale-countdown { display: block; font-size: 11px; line-height: 
 }
 #cards .product-country { color: var(--subtle); }
 #cards .catalog-onyx .catalog-meta { justify-content: flex-start; column-gap: 14px; }
+/* Extend only the landscape under the country row. The card and its
+   feature badge retain the same space and motion as the original scene. */
+#cards .catalog-cover {
+  --country-row: 40px;
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+  overflow: hidden;
+  background: #0c192d;
+}
+#cards .catalog-cover .catalog-scene,
+#cards .catalog-cover .ec-edition { overflow: visible; }
+#cards .catalog-cover .ec-landscape { height: calc(100% + var(--country-row)); }
+#cards .catalog-cover .ec-edition::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 calc(-1 * var(--country-row));
+  height: calc(60px + var(--country-row));
+  background: linear-gradient(180deg, transparent, #09192c22 18%, #09192cbb 60%, #0b192cf2);
+  pointer-events: none;
+}
+#cards .catalog-cover .ec-rig { z-index: 1; }
+#cards .catalog-cover .catalog-meta {
+  position: relative;
+  min-height: var(--country-row);
+  padding: 1px var(--pad) 13px;
+}
+#cards .catalog-cover .product-country {
+  color: #fff;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 555;
+  letter-spacing: -.02em;
+}
+#cards .catalog-cover + .product-body .product-title { margin-top: 0; }
 #cards .product-title {
   margin: 14px 0 6px;
   font-size: clamp(30px, 8.6cqw, 38px);
@@ -431,6 +468,7 @@ mini-base-price .sale-countdown { display: block; font-size: 11px; line-height: 
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
   }
   #cards .product-grid .product-tile:last-child:nth-child(odd) .catalog-scene { aspect-ratio: auto; }
+  #cards .product-grid .product-tile:last-child:nth-child(odd) .catalog-cover .catalog-scene { flex: 1; }
   #cards .product-grid .product-tile:last-child:nth-child(odd) .ec-rig { width: 76cqw; }
   #cards .product-grid .product-tile:last-child:nth-child(odd) .ec-landscape { object-position: 76% center; }
   #cards .product-grid .product-tile:last-child:nth-child(odd) .ec-caption { inset: auto auto 14% 8%; font-size: 15px; }
@@ -460,8 +498,15 @@ mini-base-price .sale-countdown { display: block; font-size: 11px; line-height: 
 }
 @container (max-width: 350px) {
   #cards .catalog-meta .product-country { font-size: 12px; }
+  #cards .catalog-cover .catalog-meta { padding-inline: 17px; }
+  #cards .catalog-cover .product-country { font-size: 13px; gap: 6px; }
   #cards .catalog-actions > * { font-size: 13px; padding-inline: 12px; }
   #cards .product-body { padding: 17px; }
+}
+@container (max-width: 311px) {
+  #cards .catalog-cover { --country-row: 41px; }
+  #cards .catalog-cover .catalog-meta { gap: 6px; }
+  #cards .catalog-cover .product-country { font-size: 12px; gap: 5px; }
 }
 @container (max-width: 295px) {
   #cards .catalog-actions > * { padding-inline: 8px; }
@@ -474,4 +519,9 @@ mini-base-price .sale-countdown { display: block; font-size: 11px; line-height: 
 @container (max-width: 270px) {
   #cards .product-body { padding-inline: 14px; }
   #cards .catalog-meta .catalog-wallets { gap: 3px; }
+}
+@container (max-width: 280px) {
+  #cards .catalog-cover .catalog-meta { padding-inline: 12px; }
+  #cards .catalog-cover .product-country { font-size: 11px; gap: 4px; }
+  #cards .catalog-cover .flag:not(.flag-ch) { height: 20px; }
 }
