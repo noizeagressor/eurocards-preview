@@ -1,6 +1,16 @@
 (() => {
   'use strict';
 
+  const header = document.querySelector('.cover-nav');
+  function updateHeader() {
+    header.classList.toggle('is-scrolled', window.scrollY > 12);
+  }
+  updateHeader();
+  window.addEventListener('scroll', updateHeader, { passive: true });
+
+  const packages = document.getElementById('packages');
+  if (location.hash === '#packages') packages.open = true;
+
   const menu = document.querySelector('.menu-toggle');
   const navigation = document.getElementById('primary-nav');
   function setMenu(open) {

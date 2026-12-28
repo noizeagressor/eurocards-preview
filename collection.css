@@ -115,37 +115,23 @@ ec-art::before {
 .ec-bank { --size: 55%; --x: 78%; --y: -24%; --angle: 10deg; }
 .ec-circle { --size: 31%; --x: -28%; --y: 61%; --angle: -9deg; }
 
-/* Let the same light fall on the product inside its details dialog. */
-.catalog-scene.catalog-onyx, .detail-hero .art-onyx { background: radial-gradient(ellipse at 68% 23%,#63728b, #333c4c 45%, #171c27); }
-
-/* Studio backgrounds */
-.catalog-scene, .art, .card-display { position: relative; }
-.catalog-scene { aspect-ratio: 1.93; width: 100%; }
-#cards .catalog-featured .catalog-scene { aspect-ratio: auto; height: 100%; }
-#cards .catalog-featured, .offer-featured.tone-onyx {
+/* Telegram studio backgrounds. The web catalogue uses photographic scenes. */
+.detail-hero .art-onyx { background: radial-gradient(ellipse at 68% 23%,#63728b, #333c4c 45%, #171c27); }
+.art, .card-display { position: relative; }
+.offer-featured.tone-onyx {
   background: radial-gradient(ellipse at 80% 34%, #64728a 0%, #343c4e 32%, transparent 65%), #171c27;
 }
-#cards .catalog-featured { --edge: #434e60; }
-#cards .catalog-featured ec-art .ec-rig { width: min(56cqw, 91cqh); }
-#cards .catalog-featured .ec-caption { font-size: clamp(12px,min(3.8cqw,6.6cqh),24px); }
-.catalog-scene.catalog-orange, #cards .catalog-orange .catalog-scene, .art-travel { background: linear-gradient(138deg, #ffdbaf, #ffb06a); }
-.catalog-scene.catalog-gold, #cards .catalog-gold .catalog-scene, .art-gold { background: linear-gradient(146deg,#f8eed3,#e7c894); }
-.catalog-scene.catalog-ocean, #cards .catalog-ocean .catalog-scene, .art-ocean { background: linear-gradient(130deg,#d9f9ff,#89c5df); }
-.catalog-scene.catalog-green, #cards .catalog-green .catalog-scene, .art-uk { background: linear-gradient(118deg,#c9f1d9,#99dac0); }
-.catalog-scene.catalog-ruby, #cards .catalog-ruby .catalog-scene, .art-ruby { background: linear-gradient(140deg,#ffe5ea,#e89bb3); }
+.art-travel { background: linear-gradient(138deg, #ffdbaf, #ffb06a); }
+.art-gold { background: linear-gradient(146deg,#f8eed3,#e7c894); }
+.art-ocean { background: linear-gradient(130deg,#d9f9ff,#89c5df); }
+.art-uk { background: linear-gradient(118deg,#c9f1d9,#99dac0); }
+.art-ruby { background: linear-gradient(140deg,#ffe5ea,#e89bb3); }
 [data-theme="dark"] .offer:not(.offer-featured) .art, [data-theme="dark"] .detail-hero .art:not(.art-onyx) {
   background: linear-gradient(134deg,var(--light),var(--tint));
 }
 [data-theme="dark"] .art:not(.art-onyx) ec-art::before { opacity: .19; }
-@media (min-width: 881px) {
-  #cards .product-grid:not(.catalog-filtered) .product-tile:nth-last-child(-n+2) .catalog-scene { aspect-ratio: 2.45; }
-}
-@media (min-width: 660px) and (max-width: 880px) {
-  #cards .product-grid:not(.catalog-filtered) .product-tile:not(.catalog-featured) .catalog-scene { aspect-ratio: auto; }
-}
 @media (max-width: 659px) {
-  #cards .catalog-featured .catalog-scene { aspect-ratio: 1.87; height: auto; }
-  #cards .catalog-featured, .offer-featured.tone-onyx { background: radial-gradient(ellipse at 64% 14%, #63728b 0%, #333c4c 35%, transparent 64%), #171c27; }
+  .offer-featured.tone-onyx { background: radial-gradient(ellipse at 64% 14%, #63728b 0%, #333c4c 35%, transparent 64%), #171c27; }
 }
 @media (max-width: 539px) {
   .offer-featured .art { min-height: clamp(155px, 47vw, 244px); }
@@ -171,7 +157,11 @@ ec-art::before {
 
 /* Shared country and payment marks, including Telegram and the comparison table. */
 img.match-art, .finder-product img, .checkout-product img[src*="ec-satin-"], .checkout-form img[src*="ec-satin-"] { border-radius: 4.35% / 6.9%; }
-#cards .catalog-meta { justify-content: space-between; gap: 6px 10px; }
+#cards .catalog-meta { flex-wrap: nowrap; justify-content: space-between; gap: 6px 10px; }
+.offer-copy { container-type: inline-size; }
+.tone-onyx .offer-meta { justify-content: flex-start; column-gap: 14px; }
+.bin-tag::after { content: " ·"; }
+.country-label { text-wrap: balance; }
 .offer-meta {
   display: flex;
   width: 100%;
@@ -194,34 +184,75 @@ img.match-art, .finder-product img, .checkout-product img[src*="ec-satin-"], .ch
   font-weight: 570;
 }
 .detail-specs .country { color: inherit; font: inherit; }
-:is(.product-country, .country) .flag {
+/* Full public-domain flags from https://github.com/hampusborgos/country-flags */
+.flag, #cards .catalog-meta .flag {
   display: inline-block;
-  flex: 0 0 18px;
-  width: 18px;
-  height: 18px;
-  border-radius: 4px;
-  box-shadow: inset 0 0 0 1px #17254210;
+  flex: none;
+  width: auto;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--flag-image) center / contain no-repeat;
+  box-shadow: inset 0 0 0 1px #17254218;
 }
-.flag.flag-gb { background: url('assets/ec-flag-gb.svg') center/cover no-repeat; }
-.flag.flag-bg { background: url('assets/ec-flag-bg.svg') center/cover no-repeat; }
-.flag.flag-us { background: url('assets/ec-flag-us.svg') center/cover no-repeat; }
-.flag.flag-hk { background: url('assets/ec-flag-hk.svg') center/cover no-repeat; }
+.flag-gb { aspect-ratio: 2; --flag-image: url('assets/flags/gb.svg'); }
+.flag-bg { aspect-ratio: 5 / 3; --flag-image: url('assets/flags/bg.svg'); }
+.flag-us { aspect-ratio: 19 / 10; --flag-image: url('assets/flags/us.svg'); }
+.flag-hk { aspect-ratio: 3 / 2; --flag-image: url('assets/flags/hk.svg'); }
+.flag-pr { aspect-ratio: 3 / 2; --flag-image: url('assets/flags/pr.svg'); }
+.flag-ch { aspect-ratio: 1; --flag-image: url('assets/flags/ch.svg'); }
 .flag.flag-us::before, .flag.flag-hk::before { content: none; }
-.country .flag-ch {
-  background: linear-gradient(white,white) center / 56% 17% no-repeat,
-    linear-gradient(white,white) center / 17% 56% no-repeat, #d33242;
-}
-:is(.catalog-meta,.detail-specs,.comparison-table,.offer-meta,#match-results) :is(.catalog-wallets,.offer-wallets,.detail-wallets) img,
-.finder-checks label img {
+
+.detail-specs .catalog-wallets { flex-wrap: wrap; }
+#cards .catalog-meta .catalog-wallets img,
+:is(.detail-specs,.comparison-table,.match-card,.offer-meta) :is(.catalog-wallets,.offer-wallets,.detail-wallets) img,
+#finder-dialog .finder-checks label img,
+.everyday-wallet-marks img {
+  display: block;
+  flex: none;
   box-sizing: border-box;
-  width: 44px;
-  height: 24px;
-  padding: 4px 5px;
+  width: 62px;
+  height: 34px;
+  padding: 4px 6px;
   object-fit: contain;
   background: #fff;
-  border-radius: 6px;
+  border-radius: 7px;
   border: none;
-  box-shadow: inset 0 0 0 1px #1020491c;
+  box-shadow: inset 0 0 0 1px #10204921;
+}
+@container (max-width: 368px) {
+  #cards .catalog-meta .catalog-wallets img, .offer-meta .offer-wallets img { width: 56px; height: 31px; padding-inline: 5px; }
+}
+@container (max-width: 342px) {
+  .bin-tag { display: block; font-size: 10px; font-weight: 640; letter-spacing: .04em; }
+  .bin-tag::after { content: none; }
+  .country-label { line-height: 1.2; }
+  #cards .catalog-meta, .offer-meta { min-height: 31px; }
+  .offer-meta { flex-wrap: nowrap; }
+  .offer-meta .offer-wallets { flex-wrap: nowrap; }
+  .offer .offer-meta .country { font-size: 12px; }
+}
+@container (max-width: 299px) {
+  #cards .catalog-meta .flag, .offer-meta .flag { height: 13px; }
+  #cards .catalog-meta .catalog-wallets img, .offer-meta .offer-wallets img { width: 49px; height: 28px; padding: 3px 4px; }
+  #cards .catalog-meta .product-country, .offer .offer-meta .country { gap: 5px; }
+}
+@container (max-width: 276px) {
+  .offer-meta { flex-wrap: wrap; }
+  #cards .catalog-meta .product-country { gap: 4px; font-size: 11px; }
+  #cards .catalog-meta .flag { height: 12px; }
+  #cards .catalog-meta .catalog-wallets img { width: 47px; padding-inline: 3px; }
+}
+.wallet-coin:is(.pay-apple, .pay-google) { width: auto; flex: none; }
+.wallet-coin.pay-apple { margin-right: 6px; }
+.wallet-coin:is(.pay-apple, .pay-google) img {
+  width: calc(1.75 * var(--mark, 36px));
+  height: var(--mark, 36px);
+  padding: 3px 6px;
+  border-radius: 7px;
+  object-fit: contain;
+}
+@media (min-width: 480px) and (max-width: 700px) {
+  .wallet-coin.pay-apple { margin-right: 0; }
 }
 
 /* Pointer motion lives on the wrapper, continuous drift on the artwork. */
@@ -261,4 +292,26 @@ img.match-art, .finder-product img, .checkout-product img[src*="ec-satin-"], .ch
     from { transform: translateY(0) rotate(0); }
     to { transform: translateY(var(--float)) rotate(var(--roll)); }
   }
+}
+
+.detail-fees dl:has(.fee-tier) { container-type: inline-size; text-wrap: balance; }
+.detail-fees dl div:has(.fee-tier) { align-items: center; gap: 8px; }
+.detail-fees dt:has(.fee-tier) { flex: none; }
+.detail-fees dt:has(.fee-tier) + dd { flex-shrink: 1; max-width: none; }
+.fee-tier {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 4cqi, 14px);
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.fee-tier img {
+  width: clamp(72px, 31cqi, 104px);
+  height: auto;
+  border-radius: 9% / 14%;
+  box-shadow: 0 2px 4px #0e162312;
+}
+@container (max-width: 205px) {
+  .fee-tier { flex-direction: column; gap: 4px; }
 }

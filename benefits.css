@@ -8,10 +8,10 @@
 .everyday > h2, .everyday-grid { width: var(--shell); margin-inline: auto; }
 #cards + .everyday { margin-top: clamp(6px, 1.6vw, 24px); }
 .everyday h2, .start-intro h2, .pocket-copy h2 {
-  font-size: clamp(37px, 4.25vw, 64px);
+  font-size: clamp(34px, 4.4vw, 64px);
   line-height: 1.035;
-  letter-spacing: -.065em;
-  font-weight: 585;
+  letter-spacing: -.055em;
+  font-weight: 680;
   text-wrap: balance;
 }
 .everyday-grid {
@@ -35,13 +35,13 @@
   min-width: 0;
   padding: var(--tile-pad);
   border-radius: 25px;
-  color: #191c25;
+  color: var(--ink);
 }
 .everyday-card h3 {
   font-size: clamp(23px, 2vw, 29px);
   line-height: 1.08;
-  letter-spacing: -.05em;
-  font-weight: 600;
+  letter-spacing: -.045em;
+  font-weight: 650;
 }
 .everyday-card p {
   max-width: 39ch;
@@ -268,7 +268,7 @@ html:has(.benefit-dialog[open]) { overflow: hidden; }
   border: none;
   border-radius: 27px;
   background: var(--benefit-paper, #f6baa0);
-  color: #191c25;
+  color: var(--ink);
   box-shadow: 0 20px 70px #17243e40;
 }
 .benefit-dialog::backdrop { background: rgb(19 25 41 / 45%); }
@@ -381,18 +381,18 @@ html:has(.benefit-dialog[open]) { overflow: hidden; }
 }
 .start-flow li { position: relative; counter-increment: start-step; }
 .start-flow li::before {
-  content: counter(start-step, decimal-leading-zero);
+  content: counter(start-step);
   position: relative;
   z-index: 1;
   display: inline-grid;
   place-items: center;
-  min-width: 52px;
+  min-width: 38px;
   height: 38px;
   margin-bottom: 21px;
-  border: 1px solid #bfc3f4;
+  border: 0;
   border-radius: 999px;
-  background: #f0f0ff;
-  color: #353cb1;
+  background: var(--ink);
+  color: #fff;
   font-size: 16px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -402,12 +402,12 @@ html:has(.benefit-dialog[open]) { overflow: hidden; }
   content: "";
   position: absolute;
   top: 19px;
-  left: 64px;
+  left: 52px;
   right: calc(-1 * clamp(22px, 4vw, 64px) + 12px);
   border-top: 1px solid #d4d5e3;
 }
-.start-flow h3 { font-size: clamp(23px, 2.35vw, 34px); line-height: 1.1; font-weight: 590; letter-spacing: -.055em; }
-.start-flow p { max-width: 41ch; margin-top: 10px; font-size: 15px; line-height: 1.56; letter-spacing: -.017em; color: #535965; }
+.start-flow h3 { font-size: clamp(23px, 2.35vw, 34px); line-height: 1.1; font-weight: 650; letter-spacing: -.045em; }
+.start-flow p { max-width: 41ch; margin-top: 10px; font-size: 16px; line-height: 1.5; letter-spacing: -.017em; color: #535965; }
 .support-plans {
   border-block: 1px solid #d9dbe3;
 }
@@ -436,11 +436,11 @@ html:has(.benefit-dialog[open]) { overflow: hidden; }
 }
 .support-plans[open] > summary::after { transform: rotate(225deg); margin-block: 4px 0; }
 .support-plan-list { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 4px 0 22px; }
-.support-plan-list article { background: #f2f2f6; padding: 23px; border-radius: 15px; }
+.support-plan-list article { background:  #f4f6f8; padding: 23px; border-radius: 15px; }
 .support-plan-list h3 { margin-bottom: 8px; font-size: 21px; font-weight: 630; letter-spacing: -.04em; }
 .support-plan-list h3 span { margin-left: 5px; color: #55596e; font-size: 15px; font-weight: 470; letter-spacing: -.02em; }
 .support-plan-list p { color: #4f5461; font-size: 15px; line-height: 1.5; }
-.support-plan-list a, .pocket-steps > a { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; color: #363fba; font-size: 14px; font-weight: 585; }
+.support-plan-list a, .pocket-steps > a { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; color: var(--blue); font-size: 14px; font-weight: 585; }
 .support-plan-list a { margin-top: 7px; }
 .support-plan-list a:hover, .pocket-steps a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
@@ -464,14 +464,14 @@ html:has(.benefit-dialog[open]) { overflow: hidden; }
   gap: 3px;
   margin: 22px 0;
   padding: 3px;
-  border: 1px solid #cfd1e0;
+  border: 1px solid #10131818;
   border-radius: 999px;
-  background: #e3e3f0;
+  background: #ffffff9e;
 }
 .pocket-switch label { position: relative; cursor: pointer; }
 .pocket-switch input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
-.pocket-switch span { display: grid; place-items: center; min-height: 39px; padding: 0 16px; border-radius: 100px; color: #444754; font-size: 14px; font-weight: 560; }
-.pocket-switch input:checked + span { background: #fff; color: #18192a; box-shadow: 0 1px 4px #20213b1f; }
+.pocket-switch span { display: grid; place-items: center; min-height: 44px; padding: 0 16px; border-radius: 100px; color: #444754; font-size: 14px; font-weight: 560; }
+.pocket-switch input:checked + span { background: var(--ink); color: #fff; box-shadow: 0 1px 4px #20213b1f; }
 .pocket-switch input:focus-visible + span { outline: 3px solid #394bf2; outline-offset: 3px; }
 .pocket-steps ol { list-style: none; margin: 0; padding: 0; counter-reset: wallet-step; }
 .pocket-steps li { position: relative; padding-left: 33px; margin-bottom: 12px; font-size: 15px; line-height: 1.45; letter-spacing: -.018em; counter-increment: wallet-step; }
@@ -485,8 +485,7 @@ html:has(.benefit-dialog[open]) { overflow: hidden; }
   bottom: 5%;
   width: 44%;
   height: 6%;
-  background: radial-gradient(ellipse, #57437f50, #57437f00 69%);
-  filter: blur(5px);
+  background: radial-gradient(ellipse, #57437f46, #57437f18 41%, #57437f00 75%);
 }
 .pocket-visual img {
   position: absolute;
@@ -513,8 +512,8 @@ html:has(.benefit-dialog[open]) { overflow: hidden; }
   .start-flow { display: block; margin: 25px 0; }
   .start-flow li { padding-left: 53px; padding-bottom: 25px; }
   .start-flow li:last-child { padding-bottom: 4px; }
-  .start-flow li::before { position: absolute; top: -1px; left: 0; min-width: 40px; height: 31px; font-size: 13px; }
-  .start-flow li:not(:last-child)::after { inset: 36px auto 8px 20px; border-top: 0; border-left: 1px solid #d4d5e3; }
+  .start-flow li::before { position: absolute; top: -1px; left: 0; min-width: 36px; height: 36px; font-size: 13px; }
+  .start-flow li:not(:last-child)::after { inset: 42px auto 8px 18px; border-top: 0; border-left: 1px solid #d4d5e3; }
   .start-flow p { margin-top: 6px; }
   .support-plan-list { grid-template-columns: 1fr; gap: 10px; }
   .pocket-guide { grid-template-columns: 1fr; min-height: 0; scroll-margin-top: 88px; border-radius: 24px; background-position: 46% center; }

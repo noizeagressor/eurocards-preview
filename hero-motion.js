@@ -7,49 +7,61 @@
   const stage = deck.querySelector('.deck-stage');
   const controls = deck.querySelector('.deck-controls');
   const detail = controls.querySelector('.deck-detail');
+  const picker = controls.querySelector('.deck-picker');
+  if (!picker) return;
   const status = deck.querySelector('[role="status"]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const order = ['onyx', 'orange', 'ocean'];
+  const order = ['orange', 'ocean', 'gold', 'green', 'ruby', 'onyx'];
   const rank = card => order.includes(card.id) ? order.indexOf(card.id) : order.length;
   const cards = [...catalog].sort((a, b) => rank(a) - rank(b));
   const wrap = i => (i + cards.length) % cards.length;
-  let active = Math.max(0, cards.findIndex(c => c.id === 'orange'));
-  let inView = false;
+  let active = -1;
 
-  // Keep the focusable controls fixed while the same faces move between slots.
-  const pieces = cards.map(() => {
+  const swatches = cards.map((card, i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'deck-swatch';
+    button.dataset.card = card.id;
+    button.title = card.name;
+    button.setAttribute('aria-label', 'Показать ' + card.name);
+    button.addEventListener('click', () => select(i));
+    return button;
+  });
+  const pieces = cards.map(card => {
     const button = document.createElement('button');
     button.type = 'button';
     button.tabIndex = -1;
     button.className = 'deck-piece';
     button.append(stage.querySelector('.deck-face').cloneNode(true));
-    button.querySelector('img').removeAttribute('src');
+    button.querySelector('img').src = card.face;
     return button;
   });
 
-  function select(index, announce = true) {
+  function select(index) {
+    const previous = active;
     active = wrap(index);
+    if (active === previous) return;
     pieces.forEach((piece, i) => {
-      const card = cards[i];
       const place = i === active ? 'front' : i === wrap(active - 1) ? 'left' :
         i === wrap(active + 1) ? 'right' : 'away';
-      const img = piece.querySelector('img');
-      if (place !== 'away' && !img.hasAttribute('src')) img.src = card.face;
       piece.dataset.place = place;
       piece.disabled = place === 'away';
       piece.setAttribute('aria-hidden', String(piece.disabled));
-      piece.setAttribute('aria-label', (place === 'front' ? 'Условия ' : 'Показать ') + card.name);
+      piece.setAttribute('aria-label', (place === 'front' ? 'Условия ' : 'Показать ') + cards[i].name);
       if (place === 'front') piece.setAttribute('aria-haspopup', 'dialog');
       else piece.removeAttribute('aria-haspopup');
+      swatches[i].tabIndex = i === active ? 0 : -1;
+      swatches[i].setAttribute('aria-pressed', String(i === active));
     });
     const card = cards[active];
     detail.dataset.product = card.id;
     detail.querySelector('span').textContent = card.name;
     detail.setAttribute('aria-label', 'Условия ' + card.name);
-    if (announce) status.textContent = card.name + ', карта ' + (active + 1) + ' из ' + cards.length;
+    if (previous >= 0) status.textContent = card.name + ', карта ' + (active + 1) + ' из ' + cards.length;
   }
-  select(active, false);
+  select(0);
   stage.replaceChildren(...pieces);
+  picker.replaceChildren(...swatches);
   controls.hidden = false;
 
   controls.addEventListener('click', event => {
@@ -58,31 +70,65 @@
   });
   deck.addEventListener('keydown', event => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    const target = {ArrowLeft: active - 1, ArrowRight: active + 1, Home: 0, End: cards.length - 1}[event.key];
+    if (target === undefined) return;
     event.preventDefault();
-    if (stage.contains(event.target)) detail.focus({preventScroll: true});
-    select(active + (event.key === 'ArrowLeft' ? -1 : 1));
+    select(target);
+    if (picker.contains(event.target)) swatches[active].focus({preventScroll: true});
+    else if (stage.contains(event.target)) detail.focus({preventScroll: true});
   });
 
   let start;
+  let frame;
   let skipClick = false;
+  function reset() {
+    start = null;
+    cancelAnimationFrame(frame);
+    frame = 0;
+    stage.classList.remove('is-dragging');
+    for (const key of ['--drag-x', '--lean-x', '--lean-y', '--glint']) stage.style.removeProperty(key);
+  }
+  reduced.addEventListener('change', reset);
+  stage.addEventListener('pointerleave', () => {
+    if (!start) reset();
+  });
   stage.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0) {
-      start = null;
-      return;
-    }
-    start = {x: event.clientX, y: event.clientY, id: event.pointerId};
+    if (!event.isPrimary || event.button !== 0) return;
+    start = {x: event.clientX, y: event.clientY, time: event.timeStamp, id: event.pointerId};
     skipClick = false;
     event.target.setPointerCapture(event.pointerId);
   });
-  stage.addEventListener('pointercancel', () => { start = null; });
+  stage.addEventListener('lostpointercapture', event => {
+    if (start?.id === event.pointerId) reset();
+  });
+  stage.addEventListener('pointercancel', reset);
+  stage.addEventListener('pointermove', event => {
+    if (!event.isPrimary || (!start && event.pointerType !== 'mouse')) return;
+    const dx = start ? event.clientX - start.x : 0;
+    if (start && Math.hypot(dx, event.clientY - start.y) > 10) skipClick = true;
+    if (frame || reduced.matches) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      const rect = stage.getBoundingClientRect();
+      const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+      const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+      stage.style.setProperty('--lean-x', (0.5 - y) * 7 + 'deg');
+      stage.style.setProperty('--lean-y', (x - 0.5) * 11 + 'deg');
+      stage.style.setProperty('--glint', (15 + x * 70) + '%');
+      if (start && skipClick) {
+        stage.classList.add('is-dragging');
+        stage.style.setProperty('--drag-x', Math.max(-65, Math.min(65, dx * 0.45)) + 'px');
+      }
+    });
+  });
   stage.addEventListener('pointerup', event => {
     if (start?.id !== event.pointerId) return;
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
-    start = null;
-    skipClick = Math.hypot(dx, dy) > 12;
-    if (Math.abs(dx) > 38 && Math.abs(dx) > 1.4 * Math.abs(dy)) {
+    const flick = Math.abs(dx) > 18 && Math.abs(dx) > (event.timeStamp - start.time) * 0.5;
+    skipClick ||= Math.hypot(dx, dy) > 10;
+    reset();
+    if ((Math.abs(dx) > 38 || flick) && Math.abs(dx) > 1.4 * Math.abs(dy)) {
       select(active + (dx < 0 ? 1 : -1));
     }
   });
@@ -90,41 +136,7 @@
     if (skipClick && event.detail) return;
     const index = pieces.indexOf(event.target.closest('button'));
     if (index < 0) return;
-    if (index !== active) select(index);
-    else detail.click();
-  });
-
-  // Give motion only to the cards, keep the landscape and the text still.
-  let frame;
-  function reset() {
-    cancelAnimationFrame(frame);
-    frame = 0;
-    stage.style.removeProperty('--lean-x');
-    stage.style.removeProperty('--lean-y');
-  }
-  function playback() {
-    const running = inView && !document.hidden && !reduced.matches && !document.querySelector('dialog[open]');
-    deck.classList.toggle('is-live', running);
-    if (!running) reset();
-  }
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      inView = entry.isIntersecting;
-      playback();
-    }).observe(deck);
-  }
-  const dialogs = new MutationObserver(playback);
-  document.querySelectorAll('dialog').forEach(d => dialogs.observe(d, {attributes:true, attributeFilter:['open']}));
-  document.addEventListener('visibilitychange', playback);
-  reduced.addEventListener('change', playback);
-  stage.addEventListener('pointerleave', reset);
-  stage.addEventListener('pointermove', event => {
-    if (frame || event.pointerType !== 'mouse' || !deck.classList.contains('is-live')) return;
-    frame = requestAnimationFrame(() => {
-      frame = 0;
-      const rect = stage.getBoundingClientRect();
-      stage.style.setProperty('--lean-x', (0.5 - (event.clientY - rect.top) / rect.height) * 7 + 'deg');
-      stage.style.setProperty('--lean-y', ((event.clientX - rect.left) / rect.width - 0.5) * 11 + 'deg');
-    });
+    if (index === active) detail.click();
+    else select(index);
   });
 })();

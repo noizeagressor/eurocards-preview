@@ -31,16 +31,47 @@
 
   const artwork = window.euroArtwork;
 
-  function countryLabel(product, label = product.region) {
-    return `<span class="product-country"><span aria-hidden="true" class="flag flag-${product.flag}"></span>${label}</span>`;
+  function countryLabel(product, label = product.region, flag = product.flag) {
+    return `<span class="product-country"><span aria-hidden="true" class="flag flag-${flag}"></span><span class="country-label">${label}</span></span>`;
+  }
+
+  function binLabel(product) {
+    return product.binFlag ? countryLabel(product, product.bin, product.binFlag) : product.bin;
   }
 
   function wallets(product) {
     return `<span class="catalog-wallets">${window.euroWalletLogos(product.wallets)}</span>`;
   }
 
-  function benefits(facts) {
-    return `<ul class="catalog-highlights">${facts.map(fact => `<li>${fact}</li>`).join('')}</ul>`;
+  // A transfer, fee and eligibility restriction should not all have the same checkmark.
+  const symbols = {
+    plastic: 'M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM2 10h20M6 15h3',
+    phone: 'M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2Zm4 16h2',
+    stack: 'M3 9h15v11H3zM6 5h15v11M3 13h15',
+    percent: 'M5 19 19 5M10 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0Zm10 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
+    bank: 'M2 9h20L12 3 2 9ZM5 12v5m7-5v5m7-5v5M2 21h20',
+    cash: 'M2 5h20v14H2zM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM5 12h.2M19 12h-.2',
+    transfer: 'M3 8h17l-4-4M21 16H4l4 4',
+    calendar: 'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM3 10h18M8 3v4m8-4v4M9 15h6',
+    usd: 'M12 2v20M17 7c-1-3-10-3-10 1.5S17 11 17 15.5 8 20 7 17',
+    info: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5m0-9v.1'
+  };
+  const factIcons = {
+    onyx: ['stack', 'percent', 'bank'], orange: ['bank', 'percent', 'cash'],
+    gold: ['bank', 'transfer', 'cash'], ocean: ['bank', 'calendar', 'usd'],
+    green: ['cash', 'percent', 'usd'], ruby: ['bank', 'transfer', 'info']
+  };
+
+  function benefits(product, showFormat = false) {
+    const row = (icon, text) => `<li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="${symbols[icon]}"/></svg><span>${text}</span></li>`;
+    const format = product.criteria.includes('physical') ? 'plastic' : 'phone';
+    const facts = product.highlights.map((fact, i) => row(factIcons[product.id]?.[i] || 'info', fact));
+    if (showFormat && product.creditBin) {
+      facts.unshift(`<li class="credit-bin"><strong>Кредитный BIN</strong>${binLabel(product)}</li>`);
+    } else if (showFormat) {
+      facts.unshift(row(format, product.formatShort));
+    }
+    return `<ul class="catalog-highlights">${facts.join('')}</ul>`;
   }
 
   function checkoutUrl(product) {
@@ -52,35 +83,29 @@
   }
 
   function showProducts(filter) {
-    const overview = filter === 'all';
     const visible = window.euroCardsFor(products, filter);
-    grid.classList.toggle('catalog-filtered', !overview);
-    grid.innerHTML = visible.map(product => {
-      const featured = overview && product.id === 'onyx';
-      const facts = product.highlights.slice(0, overview ? 3 : 2);
-      return `
-      <article class="product-tile catalog-${product.id}${featured ? ' catalog-featured' : ''}" aria-labelledby="tile-${product.id}">
+    grid.dataset.count = visible.length;
+    grid.innerHTML = visible.map(product => `
+      <article class="product-tile catalog-${product.id}${filter === 'all' && product.id === 'onyx' ? ' catalog-featured' : ''}" aria-labelledby="tile-${product.id}">
         <div class="catalog-scene">
           ${artwork(product)}
         </div>
         <div class="product-body">
-          <div class="catalog-meta">${countryLabel(product)}
+          <div class="catalog-meta">${countryLabel(product, window.euroRegionLabel(product))}
             ${wallets(product)}
           </div>
           <h3 class="product-title" id="tile-${product.id}">${product.name}</h3>
           <p class="product-copy">${product.purpose?.[filter] || product.summary}</p>
-          <div class="tile-format">${product.formatShort}</div>
-          ${benefits(facts)}
+          ${benefits(product, true)}
           <div class="catalog-order">
-            <div class="product-price"><strong>${product.price}</strong>${product.paused ? '' : '<small>Сопровождение Base</small>'}</div>
+            <div class="product-price"><strong>${product.price}</strong></div>
             <div class="catalog-actions">
               ${product.paused ? '' : `<a class="catalog-apply" href="${checkoutUrl(product)}" aria-label="Оставить заявку на ${product.name}">Оставить заявку</a>`}
               <button class="catalog-conditions" type="button" data-product="${product.id}" aria-haspopup="dialog" aria-controls="product-dialog" aria-label="Условия ${product.name}">Условия ${arrow}</button>
             </div>
           </div>
         </div>
-      </article>`;
-    }).join('');
+      </article>`).join('');
     const count = document.getElementById('catalog-count');
     if (count) count.textContent = `Показано карт: ${visible.length} из ${products.length}.`;
     filters.querySelectorAll('[data-filter]').forEach(button => {
@@ -109,13 +134,13 @@
       <div class="detail-content">
         <div class="detail-header">
           <div class="catalog-scene product-art catalog-${product.id}">${artwork(product, true)}</div>
-          <div class="detail-overview">
+          <div class="detail-overview catalog-${product.id}">
             <p class="dialog-intro">${product.description}</p>
-            ${benefits(product.highlights)}
+            ${benefits(product)}
           </div>
         </div>
         <dl class="detail-specs">
-          <div><dt>Страна выпуска (BIN)</dt><dd>${product.bin === product.country ? countryLabel(product, product.bin) : product.bin}</dd></div>
+          <div><dt>${product.creditBin ? 'Кредитный BIN' : 'Страна выпуска (BIN)'}</dt><dd>${binLabel(product)}</dd></div>
           ${product.jurisdiction ? `<div><dt>Юрисдикция сервиса</dt><dd>${product.jurisdiction === product.country ? countryLabel(product, product.country) : product.jurisdiction}</dd></div>` : ''}
           <div><dt>Формат карты</dt><dd>${product.format}</dd></div>
           <div><dt>Оплата телефоном</dt><dd>${wallets(product)}</dd></div>
@@ -130,13 +155,13 @@
           ${product.fees.length ? `<section class="detail-fees">
             <h3>${product.feeTitle || 'Комиссии сервиса'}</h3>
             ${product.feeScope ? `<p class="fee-scope">${product.feeScope}</p>` : ''}
-            <dl>${product.fees.map(([operation, cost]) => `<div><dt>${operation}</dt><dd>${cost}</dd></div>`).join('')}</dl>
+            <dl>${product.fees.map(([operation, cost]) => `<div><dt>${(product.id === 'onyx' && window.euroVisaTier(operation)) || operation}</dt><dd>${cost}</dd></div>`).join('')}</dl>
             ${product.feeNote ? `<p class="fee-footnote">${product.feeNote}</p>` : ''}
           </section>` : ''}
         </div>
-        <p class="dialog-note">Base включает подбор сервиса и инструкцию. Решение о выпуске принимает финансовая организация. Дизайн карты показан для примера.</p>
+        <p class="dialog-note">Решение о выпуске принимает финансовая организация. Дизайн карты показан для примера.</p>
         <div class="dialog-purchase">
-          <div>${product.paused ? '' : '<small>Сопровождение Base</small>'}<strong>${product.price}</strong></div>
+          <div><strong>${product.price}</strong></div>
           ${product.paused ? '<button class="catalog-conditions" type="button" data-compare>Сравнить доступные карты</button>' : `<a class="dialog-contact" href="${checkoutUrl(product)}">Выбрать пакет ${arrow}</a>`}
         </div>
       </div>`, 'detail', trigger, fromComparison ? product.id : '');
@@ -152,6 +177,7 @@
 
   function comparisonValue(product, field) {
     if (field === 'wallets') return wallets(product);
+    if (field === 'bin') return binLabel(product) + (product.creditBin ? '<br>Кредитный BIN' : '');
     const value = product[field];
     const highlight = text => `<mark>${text}</mark>`;
     if (field === 'transfers') {
@@ -172,7 +198,7 @@
       <div class="match-header">
         <img class="match-art" alt="" src="${product.face || 'assets/card-' + product.id + '.webp'}" width="112" height="70">
         <div><h4>${product.name}</h4>${countryLabel(product)}</div>
-        <div class="match-price"><span>${issueFormat === 'physical' ? 'Base с пластиком' : 'Пакет Base'}</span><strong>${window.euroPriceTag(product, issueFormat === 'physical')}</strong></div>
+        <div class="match-price">${issueFormat === 'physical' ? '<span>С пластиком</span>' : ''}<strong>${window.euroPriceTag(product, issueFormat === 'physical')}</strong></div>
       </div>
       <p class="match-task">${product.task}</p>
       <dl class="match-facts">${comparisonRows.slice(1, 5).map(fact).join('')}</dl>
@@ -190,7 +216,7 @@
         <img class="match-art" alt="" src="${product.face || 'assets/card-' + product.id + '.webp'}" width="84" height="52">
         ${comparisonLink(product, product.name)}${countryLabel(product)}
       </th>`).join('')}</tr></thead>
-      <tbody><tr class="price-row"><th scope="row">${issueFormat === 'physical' ? 'Base с пластиком' : 'Сопровождение Base'}</th>${matches.map(product => `<td>${window.euroPriceTag(product, issueFormat === 'physical')}</td>`).join('')}</tr>
+      <tbody><tr class="price-row"><th scope="row">${issueFormat === 'physical' ? 'Открытие с пластиком' : 'Открытие'}</th>${matches.map(product => `<td>${window.euroPriceTag(product, issueFormat === 'physical')}</td>`).join('')}</tr>
       ${comparisonRows.map(([label, key]) => `<tr><th scope="row">${label}</th>${matches.map(product => `<td>${comparisonValue(product, key)}</td>`).join('')}</tr>`).join('')}</tbody>
     </table>`;
   }

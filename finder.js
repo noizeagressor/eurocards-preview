@@ -79,7 +79,7 @@
           </div>
           <p class="finder-reason">${reason(best)}</p>
           ${selected}
-          <p class="finder-cost">Пакет Base${required.has('physical') ? ' с пластиком' : ''} <strong>${window.euroPriceTag(best, required.has('physical'))}</strong></p>
+          <p class="finder-cost">Открытие${required.has('physical') ? ' с пластиком' : ''} <strong>${window.euroPriceTag(best, required.has('physical'))}</strong></p>
           <button type="button" class="finder-primary" data-product="${best.id}" ${mini ? '' : 'aria-haspopup="dialog" aria-controls="product-dialog"'}>Посмотреть условия ${icon('diagonal')}</button>
           ${alternate ? `<button type="button" class="finder-alternate" data-product="${alternate.id}" ${mini ? '' : 'aria-haspopup="dialog" aria-controls="product-dialog"'}>Ещё вариант · ${alternate.name} ${chevron}</button>` : ''}`
         : `<p class="finder-hint">В каталоге нет карты, которая сочетает все выбранные условия. Вернитесь к ответам или обсудите их с нами.</p>${selected}`;

@@ -11,18 +11,18 @@
       primaryFilter: 'travel', filters: ['travel', 'subscriptions', 'us'],
       criteria: ['physical', 'ach', 'wire', 'stablecoins'],
       purpose: {us: 'Доллары по ACH и Fedwire зачисляются в USDC.'},
-      summary: 'Для поездок, подписок и выплат из США.',
-      description: 'Одну карту можно оставить для подписок, вторую взять в поездку. Для оформления нужен адрес в поддерживаемой стране.',
-      highlights: ['До 3 карт на бесплатном тарифе Basic', 'Кэшбэк 1% или 2% за подходящие покупки', 'Личные реквизиты в США для ACH и Fedwire'],
+      summary: 'Для поездок, подписок и выплат из США.', miniSummary: 'До 5 карт на Plus для поездок, подписок и выплат из США.',
+      description: 'У Onyx кредитный BIN Пуэрто-Рико. Вы тратите только свои деньги, кредитной линии нет. Для оформления нужен адрес в поддерживаемой стране.',
+      highlights: ['До 5 карт на Plus, включая пластик', 'Кэшбэк до 2% за покупки', 'Личные реквизиты в США для ACH и Fedwire'],
       task: 'Поездки, подписки и выплаты в долларах',
-      jurisdiction: 'Швейцария', bin: 'Пуэрто-Рико', format: 'Visa, виртуальная и пластиковая',
+      jurisdiction: 'Швейцария', bin: 'Пуэрто-Рико', binFlag: 'pr', creditBin: true, format: 'Visa, виртуальная и пластиковая',
       transfers: 'Реквизиты США на ваше имя для ACH и Fedwire. Доллары поступают на баланс в USDC.',
       alternatives: 'ACH, Fedwire, USDT или USDC',
       funding: 'Также доступны ACH, Fedwire, USDT и USDC. Реквизиты США не принимают SWIFT.',
       feeTitle: 'Тарифы карты', feeShort: 'Basic бесплатно, Plus 29,99 USD в месяц',
-      feeScope: 'Basic и Plus у карты — тарифы сервиса. Сопровождение EuroCards оплачивается отдельно.',
+      feeScope: 'Тариф карты оплачивается отдельно от услуг EuroCards.',
       fees: [['Basic · Visa Platinum', '0 USD в месяц'], ['Plus · Visa Signature', '29,99 USD в месяц'], ['Пополнение по ACH', 'Basic 1 USD · Plus 0 USD']],
-      feeNote: 'На Basic можно выпустить до 3 карт, на Plus — до 5. Пластик тоже входит в лимит.',
+      feeNote: 'До 5 карт на Plus и до 3 на Basic. Виртуальные карты и пластик считаются вместе.',
       extra: [['Как работает кэшбэк', 'За покупки от 30 USD на Basic возвращается 1% (до 100 USD в месяц), на Plus — 2% (до 300 USD в месяц). В торговых точках ЕС кэшбэка нет.']],
       check: 'Нужны документ и адрес проживания в поддерживаемой стране. Срок и стоимость доставки зависят от адреса.'
     },
@@ -34,14 +34,14 @@
       purpose: {us: 'Для ACH и Fedwire нужна версия с реквизитами США.', europe: 'Личный IBAN для переводов в евро по SEPA.'},
       summary: 'Для поездок и переводов в евро.', miniSummary: 'Личный IBAN, переводы по SEPA и кэшбэк за покупки в поездках.',
       description: 'Получайте евро на личный IBAN и переводите деньги по SEPA. В поездках можно платить телефоном или пластиком. Для выплат в долларах есть отдельная версия с реквизитами США.',
-      highlights: ['Личный IBAN и переводы по SEPA', 'Кэшбэк за покупки по условиям тарифа', 'Снятие наличных с пластиковой карты'],
+      highlights: ['Личный IBAN и переводы по SEPA', 'Кэшбэк за покупки', 'Снятие наличных с пластиковой карты'],
       task: 'Поездки, снятие наличных и платежи в евро',
       bin: 'Великобритания', format: 'Виртуальная и пластиковая',
       transfers: 'Личный IBAN для переводов в EUR по SEPA. В версии с реквизитами США доступны routing number и account number для ACH и Fedwire.',
       alternatives: 'USDT, USDC, SEPA или перевод в USD по условиям версии',
       funding: 'Также доступны USDT и USDC. Если хотите пополнять карту в евро по SEPA или в долларах по американским реквизитам, сообщите об этом при выборе версии.',
       feeTitle: 'Опции EuroCards', feeShort: 'Комиссии за обмен и снятие зависят от версии карты',
-      feeScope: 'Доплаты к пакету Base. Можно выбрать одну или обе опции.',
+      feeScope: 'Можно выбрать одну или обе опции.',
       fees: [['Сопровождение Plus', '+6 000 ₽'], ['Пластик к виртуальной карте', '+12 000 ₽']],
       feeNote: 'Тариф за снятие наличных и конвертацию проверим для выбранной версии. Банкомат может взять свою комиссию.',
       extra: [['В поездке', 'Для оплаты на месте можно взять пластик. Если планируете арендовать автомобиль или оставить депозит в отеле, заранее уточните, какой тип карты там принимают.']],
@@ -54,18 +54,18 @@
       criteria: ['physical', 'iban', 'sepa', 'swift', 'sepaInstant'], wallets: ['applepay'],
       purpose: {europe: 'Личный IBAN, SEPA Instant и SWIFT в евро.'},
       summary: 'Для зарплаты в евро и международных переводов.',
-      description: 'Передайте работодателю личный IBAN для выплат в евро. Учитывайте комиссию за входящий перевод и разовую плату за проверку документов.',
-      highlights: ['Личный IBAN в Болгарии', 'SEPA, SEPA Instant и SWIFT', 'Входящие переводы на Standard — 2%'],
+      description: 'Получайте зарплату на личный IBAN в Болгарии и отправляйте переводы в евро и долларах.',
+      highlights: ['Личный IBAN в Болгарии', 'Переводы SEPA и SEPA Instant', 'SWIFT в евро и долларах США'],
       task: 'Зарплата в евро и международные переводы',
       jurisdiction: 'Болгария', bin: 'Болгария', format: 'Виртуальная и пластиковая',
       transfers: 'SEPA и SEPA Instant в евро, SWIFT в евро и долларах США.',
       alternatives: 'перевод на IBAN',
       funding: 'Евро можно получить по личному IBAN. Для ВТБ и Т-Банка отдельно уточним способ пополнения.',
-      feeShort: 'Standard для граждан стран вне ЕЭЗ — 2% за входящий перевод, 0,60 € за отправку SEPA',
+      feeShort: 'Исходящий SEPA на Standard для граждан стран вне ЕЭЗ — 0,60 €',
       feeScope: 'Тариф Standard для граждан стран вне Европейской экономической зоны.',
       fees: [['Исходящий SEPA или SEPA Instant', '0,60 €'], ['Входящий перевод', '2%'], ['Исходящий SWIFT', '0,5%, от 20 USD']],
       feeNote: 'Для граждан или постоянных жителей стран вне ЕС, ЕЭЗ и Швейцарии проверка при открытии счёта стоит 50 €.',
-      extra: [['Получение зарплаты', 'Перед первой выплатой уточните лимит зачисления и требования к документам. Например, при ставке 2% комиссия с перевода в 1 000 € составит 20 €.']],
+      extra: [['Получение зарплаты', 'Передайте работодателю личный IBAN. Перед первой выплатой уточните лимит зачисления и требования к документам.']],
       check: 'Нужен загранпаспорт. Доставка в Россию обычно занимает от 10 до 20 дней после отправки.'
     },
     {
@@ -131,9 +131,14 @@
     }
   ];
 
+  window.euroRegionLabel = product => product.bin === product.country
+    ? `<span class="bin-tag">BIN</span> ${product.country}`
+    : product.region;
+
   const names = {applepay: 'Apple Pay', googlepay: 'Google Pay'};
+  const walletVersions = {applepay: 'cd6a9499e5', googlepay: 'c4600c3677'};
   window.euroWalletLogos = ids => ids.map(id =>
-    `<img src="assets/brands/${id}.svg" alt="${names[id]}" width="46" height="22">`
+    `<img src="assets/brands/${id}.svg?v=${walletVersions[id]}" alt="${names[id]}" width="62" height="34">`
   ).join('');
 
   window.euroPriceTag = (card, plastic = false) =>
@@ -144,6 +149,7 @@
     ...card,
     formatShort: card.criteria.includes('physical') ? 'Можно выпустить пластик' : 'Только виртуальная',
     region: card.region || card.country,
+    binFlag: card.binFlag || (card.bin === card.country ? card.flag : null),
     criteria: [...card.criteria, 'rubTopup'],
     filters: card.criteria.includes('physical') ? [...card.filters, 'physical'] : card.filters,
     fundingShort: 'Из банков РФ через партнёров · ' + card.alternatives,

@@ -84,13 +84,14 @@
       ${art(product, featured)}
       <div class="offer-copy">
         <div class="offer-meta">
-          <p class="country"><span aria-hidden="true" class="flag flag-${html(product.flag)}"></span>${html(product.region)}</p>
+          <p class="country"><span aria-hidden="true" class="flag flag-${html(product.flag)}"></span><span class="country-label">${window.euroRegionLabel(product)}</span></p>
           <div class="offer-wallets">${window.euroWalletLogos(product.wallets)}</div>
         </div>
         <h2 id="name-${product.id}">${html(product.name)}</h2>
         <p class="summary">${html(product.purpose?.[filter] || product.miniSummary || product.summary)}</p>
         <div class="offer-info" id="offer-info-${product.id}">
-          <span>${product.formatShort}</span>
+          ${product.creditBin ? `<span class="country"><span aria-hidden="true" class="flag flag-${html(product.binFlag)}"></span><strong>Кредитный BIN</strong> ${html(product.bin)}</span>` : ''}
+          <span>${html(product.formatShort)}</span>
         </div>
         <div class="offer-bottom"><mini-base-price data-product="${product.id}" id="price-${product.id}" class="offer-price"></mini-base-price>
           <span class="offer-forward" aria-hidden="true">${featured ? '<span>Условия карты</span>' : ''}${arrow()}</span></div>
@@ -271,11 +272,15 @@
 
   function detail(product) {
     const specs = [
-      ['Страна выпуска (BIN)', product.bin],
+      [product.creditBin ? 'Кредитный BIN' : 'Страна выпуска (BIN)', product.bin, product.binFlag],
       ['Формат карты', product.format],
-      ['Юрисдикция сервиса', product.jurisdiction]
+      ['Юрисдикция сервиса', product.jurisdiction, product.flag]
     ];
-    const row = ([label, value]) => `<div><dt>${html(label)}</dt><dd>${value === product.country ? `<span class="country"><span aria-hidden="true" class="flag flag-${html(product.flag)}"></span>${html(value)}</span>` : html(value)}</dd></div>`;
+    const row = ([label, value, flag]) => {
+      const title = product.id === 'onyx' && window.euroVisaTier(label);
+      const content = flag ? `<span class="country"><span aria-hidden="true" class="flag flag-${html(flag)}"></span>${html(value)}</span>` : html(value);
+      return `<div><dt>${title || html(label)}</dt><dd>${content}</dd></div>`;
+    };
     main.innerHTML = `${backLink()}<article class="detail tone-${product.id}">
       <header class="detail-hero">${art(product, true)}
         <div class="detail-title">
@@ -300,7 +305,7 @@
       </div>
       <p class="detail-notice">Выпуск карты зависит от решения финансовой организации. Дизайн карты показан для примера.</p>
       <footer class="detail-purchase">
-        <div>Пакет Base<mini-base-price class="offer-price" data-product="${product.id}"></mini-base-price></div>
+        <div><mini-base-price class="offer-price" data-product="${product.id}"></mini-base-price></div>
         <a class="primary-button choose-package" href="#packages/${product.id}">Выбрать пакет ${arrow()}</a>
       </footer>
     </article>`;
@@ -436,8 +441,8 @@
     if (!featured) return;
     const {product, amount} = event.detail;
     const saving = product.price - amount;
-    featured.querySelector('.summary').textContent = product.summary + (saving > 0
-      ? ' Скидка ' + saving.toLocaleString('ru-RU') + ' ₽ на Base и Plus.' : '');
+    featured.querySelector('.summary').textContent = (product.miniSummary || product.summary) + (saving > 0
+      ? ' Скидка ' + saving.toLocaleString('ru-RU') + ' ₽.' : '');
   });
 
   document.addEventListener('click', event => {

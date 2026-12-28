@@ -10,16 +10,42 @@
     green:  {back: 'calendar', front: 'usdt', label: 'Кэшбэк 3%'},
     ruby:   {back: 'bank', front: 'circle', label: 'Реквизиты США'}
   };
+  const web = document.getElementById('product-grid') || document.querySelector('.checkout-page');
+  const badges = {
+    onyx:   ['ec-refund', 429, 461, 'Кэшбэк до 2%'],
+    orange: ['scene-flight', 160, 160, 'IBAN · SEPA'],
+    gold:   ['scene-euro', 160, 160, 'IBAN · SWIFT'],
+    ocean:  ['scene-usd', 160, 160, 'ACH · Wire'],
+    green:  ['scene-cashback', 160, 160, 'Кэшбэк до 3%'],
+    ruby:   ['ec-gem', 420, 411, '0 USD в месяц']
+  };
+
+  window.euroVisaTier = label => {
+    if (label === 'Basic · Visa Platinum') return '<span class="fee-tier"><img src="assets/brands/visa-platinum.svg" alt="Visa Platinum" width="128" height="80">Basic</span>';
+    if (label === 'Plus · Visa Signature') return '<span class="fee-tier"><img src="assets/brands/visa-signature.svg" alt="Visa Signature" width="128" height="80">Plus</span>';
+    return '';
+  };
 
   window.euroArtwork = (product, eager = false, checkout = false) => {
     const id = product.catalogId || product.id;
-    const {back, front, label} = editions[id];
     const img = (src, attrs = '') => `<img alt="" src="${src}" ${attrs} draggable="false" decoding="async" loading="${eager ? 'eager' : 'lazy'}">`;
+    const plastic = `<span class="ec-plastic"><span class="ec-surface">${img(product.face, 'width="1104" height="696"' + (checkout ? ' id="card-image"' : ''))}</span></span>`;
+    if (web) {
+      const [asset, width, height, caption] = badges[id];
+      const size = id === 'onyx' ? 1660 : 1200;
+      return `<ec-art class="ec-${id} ec-edition" aria-hidden="true">
+        ${checkout ? '' : img(`assets/scene-${id}.webp`, `class="ec-landscape" width="${size}" height="${size / 2}"`)}
+        <span class="ec-rig">${plastic}</span>
+        ${checkout ? '' : `<span class="ec-caption"><span>${img(`assets/${asset}.webp`, `width="${width}" height="${height}"`)}<b>${caption}</b></span></span>`}
+      </ec-art>`;
+    }
+
+    const {back, front, label} = editions[id];
     const object = (asset, layer) => `<span class="ec-object ec-${asset} ec-${layer}">${img('assets/' + (asset === 'usdt' ? 'catalog-accent-usdt' : 'ec-' + asset) + '.webp')}</span>`;
     return `<ec-art class="ec-${id}" aria-hidden="true">
       <span class="ec-rig">
         ${object(back, 'rear')}
-        <span class="ec-plastic"><span class="ec-surface">${img(product.face, 'width="1104" height="696"' + (checkout ? ' id="card-image"' : ''))}</span></span>
+        ${plastic}
         ${object(front, 'near')}
         ${label && !checkout ? `<span class="ec-caption"><span>${label}</span></span>` : ''}
       </span>
