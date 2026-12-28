@@ -5,11 +5,16 @@ import re
 import subprocess
 import sys
 import tarfile
+import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
+from urllib.robotparser import RobotFileParser
 
 ROOT_PAGES = {"index.html", "info.html", "app.html", "checkout.html"}
+NOINDEX = {"app.html", "checkout.html"}
+SEO_FILES = {"robots.txt", "sitemap.xml"}
+BASE_URL = "https://evrocards.ru/"
 ASSET = re.compile(r"assets/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\.(?:webp|png|jpg|svg|woff2)")
 LICENSE = re.compile(r"assets/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+-LICENSE\.txt")
 ARTICLE = re.compile(r"journal/[a-z0-9-]+\.html")
@@ -19,9 +24,17 @@ class Links(HTMLParser):
     def __init__(self):
         super().__init__()
         self.urls = []
+        self.canonicals = []
+        self.noindex = set()
 
     def handle_starttag(self, tag, attributes):
         attrs = dict(attributes)
+        if tag == "link" and "canonical" in (attrs.get("rel") or "").lower().split():
+            self.canonicals.append(attrs.get("href"))
+        if tag == "meta" and re.search(r"\b(noindex|none)\b", attrs.get("content") or "", re.I):
+            name = (attrs.get("name") or "").lower()
+            if name in {"robots", "googlebot", "yandex"}:
+                self.noindex.add(name)
         for key in ("href", "src", "action"):
             if attrs.get(key):
                 self.urls.append(attrs[key])
@@ -32,18 +45,56 @@ def resolve(source, reference):
     url = urlsplit(reference)
     if url.scheme or url.netloc or not url.path:
         return None
+    if url.path == "/":
+        return "index.html"
     path = unquote(url.path)
     return posixpath.normpath(posixpath.join(posixpath.dirname(source), path)).lstrip("/")
+
+
+def check_seo(pages):
+    expected = set()
+    for name, page in pages.items():
+        if name in NOINDEX:
+            if "robots" not in page.noindex:
+                raise ValueError(f"{name} requires robots noindex")
+            continue
+        url = BASE_URL if name == "index.html" else BASE_URL + name
+        if page.noindex or page.canonicals != [url]:
+            raise ValueError(f"{name} must be indexable with a single canonical pointing to {url}")
+        expected.add(url)
+
+    ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+    root = ET.parse("sitemap.xml").getroot()
+    if root.tag != ns + "urlset" or any(
+        entry.tag != ns + "url" or len(entry.findall(ns + "loc")) != 1 for entry in root
+    ):
+        raise ValueError("Invalid sitemap.xml structure or namespace")
+    locations = [entry.findtext(ns + "loc") for entry in root]
+    if len(locations) != len(expected) or set(locations) != expected:
+        raise ValueError("sitemap.xml must list every public canonical URL exactly once")
+    lines = Path("robots.txt").read_text(encoding="utf-8").splitlines()
+    if f"Sitemap: {BASE_URL}sitemap.xml" not in lines:
+        raise ValueError("robots.txt must reference the public sitemap.xml")
+    rules = RobotFileParser()
+    rules.parse(lines)
+    # Crawlers also need to read the noindex tags on the two service pages.
+    for bot in ("Googlebot", "YandexBot"):
+        for url in expected | {BASE_URL + name for name in NOINDEX | {"sitemap.xml"}}:
+            if not rules.can_fetch(bot, url):
+                raise ValueError(f"robots.txt blocks {bot} from {url}")
 
 
 def build(destination):
     tracked = set(subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0"))
     pages = ROOT_PAGES | {name for name in tracked if ARTICLE.fullmatch(name)}
     files = pages | {name for name in tracked if ASSET.fullmatch(name) or LICENSE.fullmatch(name)}
+    files.update(SEO_FILES)
+    parsed = {}
     references = []
     for name in sorted(pages):
         parser = Links()
         parser.feed(Path(name).read_text(encoding="utf-8"))
+        parsed[name] = parser
         for url in parser.urls:
             target = resolve(name, url)
             if target is None:
@@ -62,6 +113,8 @@ def build(destination):
             for url in re.findall(r"""url\(\s*['"]?([^'")\s]+)""", path.read_text(encoding="utf-8")):
                 if target := resolve(name, url):
                     references.append((name, url, target))
+
+    check_seo(parsed)
 
     for name, url, target in references:
         if target not in files:

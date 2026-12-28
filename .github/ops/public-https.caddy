@@ -10,6 +10,14 @@ http://evrocards.ru, http://www.evrocards.ru, http://xn--80adhb0axndk.xn--p1ai, 
 
 https://evrocards.ru, https://www.evrocards.ru, https://xn--80adhb0axndk.xn--p1ai, https://www.xn--80adhb0axndk.xn--p1ai {
 	tls /etc/letsencrypt/eurocards-edge/public/active/fullchain.pem /etc/letsencrypt/eurocards-edge/public/active/privkey.pem
+	header /api/* X-Robots-Tag noindex
+	header /release.json X-Robots-Tag noindex
+	handle /index.html {
+		route {
+			rewrite * /
+			redir https://evrocards.ru{uri} 301
+		}
+	}
 	@canonical host evrocards.ru
 	handle @canonical {
 		reverse_proxy eurocards-origin:8080

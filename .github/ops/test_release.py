@@ -74,6 +74,17 @@ class ReleaseTests(unittest.TestCase):
     def status(self):
         return release.dispatch("status", io.BytesIO())
 
+    def test_only_the_two_search_files_are_allowed_at_root(self):
+        extra = [("robots.txt", b"User-agent: *\nAllow: /\n", tarfile.REGTYPE),
+                 ("sitemap.xml", b"<urlset/>", tarfile.REGTYPE)]
+        deliver(self.a, bundle("A", extra))
+        for path, data, _ in extra:
+            self.assertEqual((release.ROOT / "current" / path).read_bytes(), data)
+        for path in ("other.txt", "robotsXtxt", "sitemap.xml.bak", "journal/sitemap.xml", "other.xml"):
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                deliver(self.b, bundle("B", [(path, b"unexpected", tarfile.REGTYPE)]))
+        self.assertEqual(self.status()["revision"], self.a)
+
     def test_retries_switch_and_conditional_rollback(self):
         self.assertIsNone(self.status()["revision"])
         deliver(self.a, bundle("A"))

@@ -9,7 +9,7 @@
   const backLink = document.querySelector('#checkout-back');
   let steps;
   const titles = {packages: 'Выберите пакет', format: 'Выберите формат', order: 'Проверьте заявку', receipt: 'Заявка принята'};
-  const catalog = 'index.html#cards';
+  const catalog = '/#cards';
   const products = window.EuroMiniProducts || [];
   const api = document.querySelector('meta[name="eurocards-api"]')?.content || location.origin;
   const url = new URL(location.href);

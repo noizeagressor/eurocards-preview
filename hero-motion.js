@@ -27,13 +27,16 @@
     button.addEventListener('click', () => select(i));
     return button;
   });
-  const pieces = cards.map(card => {
+  const pieces = cards.map((card, i) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.tabIndex = -1;
     button.className = 'deck-piece';
     button.append(stage.querySelector('.deck-face').cloneNode(true));
-    button.querySelector('img').src = card.face;
+    const image = button.querySelector('img');
+    // At startup only the first card and its two neighbours are visible.
+    if (i > 1 && i < cards.length - 1) image.fetchPriority = 'low';
+    image.src = card.face;
     return button;
   });
 

@@ -104,6 +104,10 @@ def verify(revision):
     journal = re.findall(rb'href="(journal/[a-z0-9-]+\.html)"', home)
     hero = re.findall(rb'(?:src|srcset)="(assets/hero-[a-z0-9-]+\.webp)"', home)
     files = {"/": home}
+    for entry in ("info.html", "robots.txt", "sitemap.xml"):
+        data = git_file(revision, entry, optional=True)
+        if data is not None:
+            files["/" + entry] = data
     for raw in dict.fromkeys(code_urls + journal + hero):
         rel = raw.decode("ascii")
         files["/" + rel] = git_file(revision, rel.split("?")[0])

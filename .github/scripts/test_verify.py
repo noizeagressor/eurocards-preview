@@ -57,6 +57,7 @@ class PublicChecks(unittest.TestCase):
         marker = json.dumps({"revision": revision}).encode()
         mini = b'<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="./app.js?v=abcd"></script>'
         contents = {"index.html": b"home", "app.html": mini, "app.js": b"catalog",
+                    "info.html": b"info", "robots.txt": b"robots", "sitemap.xml": b"sitemap",
                     "checkout.html": b'<script src="checkout.js?v=abcd"></script>', "checkout.js": b"web checkout"}
         def response(url, allowed, path):
             self.assertIn(url.split("?", 1)[0].removesuffix(path), allowed)
@@ -75,6 +76,8 @@ class PublicChecks(unittest.TestCase):
             allowed = {verify.ORIGIN} if base == verify.ORIGIN else set(verify.DEFAULT_PUBLIC)
             fetch.assert_any_call(base + "/release.json", allowed, "/release.json")
             fetch.assert_any_call(base + "/", allowed, "/")
+            for entry in ("info.html", "robots.txt", "sitemap.xml"):
+                fetch.assert_any_call(base + "/" + entry, allowed, "/" + entry)
             fetch.assert_any_call(base + "/app.html", allowed, "/app.html")
             fetch.assert_any_call(base + "/checkout.html", allowed, "/checkout.html")
             fetch.assert_any_call(base + "/checkout.js?v=abcd", allowed, "/checkout.js")

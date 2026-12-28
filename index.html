@@ -4,13 +4,51 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#041338">
-  <meta name="description" content="Подберите зарубежную карту для поездок, подписок и выплат. Сравните условия Onyx, Orange, Gold, Ocean, Green и Ruby и узнайте, что входит в сопровождение EuroCards.">
-  <title>EuroCards · зарубежные карты и счета</title>
+  <title>Зарубежные карты для россиян — подбор и сопровождение | EuroCards</title>
+  <meta name="description" content="Сравните зарубежные карты и счета для поездок, подписок и выплат из США и Европы. Узнайте стоимость сопровождения EuroCards и условия самостоятельного оформления.">
+  <link rel="canonical" href="https://evrocards.ru/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:site_name" content="EuroCards">
+  <meta property="og:title" content="Зарубежные карты для россиян — подбор и сопровождение | EuroCards">
+  <meta property="og:description" content="Сравните зарубежные карты и счета для поездок, подписок и выплат из США и Европы. Узнайте стоимость сопровождения EuroCards и условия самостоятельного оформления.">
+  <meta property="og:url" content="https://evrocards.ru/">
+  <meta property="og:image" content="https://evrocards.ru/assets/collection.webp">
+  <meta property="og:image:width" content="1536">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:image:alt" content="Синяя и оранжевая карты EuroCards на фоне гор">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://evrocards.ru/#website",
+        "url": "https://evrocards.ru/",
+        "name": "EuroCards",
+        "inLanguage": "ru",
+        "publisher": {
+          "@id": "https://evrocards.ru/#organization"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://evrocards.ru/#organization",
+        "name": "EuroCards",
+        "url": "https://evrocards.ru/",
+        "sameAs": [
+          "https://t.me/eurocards_ru"
+        ]
+      }
+    ]
+  }
+  </script>
   <link rel="icon" href="assets/favicon.svg?v=1b4331a230" type="image/svg+xml">
   <link rel="preload" href="assets/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css?v=a445495202">
   <link rel="stylesheet" href="editorial.css?v=e3cfc92916">
-  <link rel="stylesheet" href="card-art.css?v=f573150873">
+  <link rel="stylesheet" href="card-art.css?v=c7b8e034f9">
   <link rel="stylesheet" href="dialog.css?v=63bad61712">
   <link rel="stylesheet" href="cover.css?v=5686e034ce">
   <link rel="stylesheet" href="hero-motion.css?v=45a013b88a">
@@ -21,7 +59,7 @@
   <script defer src="app-products.js?v=de7b1bc8bf"></script>
   <script defer src="catalog.js?v=6c2dcefceb"></script>
   <script defer src="page.js?v=e83bf87c63"></script>
-  <script defer src="hero-motion.js?v=ae2023b411"></script>
+  <script defer src="hero-motion.js?v=518595abec"></script>
   <script defer src="finder.js?v=32eaa00d11"></script>
   <script defer src="benefits.js?v=cb09f34bbf"></script>
   <script defer src="site-stats.js?v=e55184168f"></script>
@@ -141,19 +179,20 @@
         </button>
       </div>
       <p id="catalog-count" class="visually-hidden" role="status"></p>
-      <div id="product-grid" class="product-grid"></div>
-      <noscript>
-        <p>Все карты можно пополнять из банков РФ через партнёрские сервисы. Помощь с пополнением входит в Plus.</p>
-        <ul>
-          <li><strong>Onyx Card · Сервис в Швейцарии</strong> · кредитный BIN Пуэрто-Рико, оплата собственными средствами. До 5 карт на тарифе Plus, кэшбэк, Apple Pay и Google Pay. От&nbsp;30&nbsp;000&nbsp;₽.</li>
-          <li><strong>Orange Card · Великобритания</strong> · личный IBAN, переводы по SEPA и кэшбэк за покупки. Есть версия с реквизитами США для ACH и Fedwire. От&nbsp;24&nbsp;000&nbsp;₽.</li>
-          <li><strong>Gold Card · Болгария</strong> · личный IBAN, SEPA, SEPA Instant и SWIFT. От&nbsp;24&nbsp;000&nbsp;₽.</li>
-          <li><strong>Ocean Card · США</strong> · выплаты в долларах по ACH и Wire. От&nbsp;24&nbsp;000&nbsp;₽.</li>
-          <li><strong>Green Card · Великобритания</strong> · виртуальная Visa для регулярных платежей. Кэшбэк 3% на первые 500 USD подходящих покупок в месяц, затем 1%. От&nbsp;12&nbsp;000&nbsp;₽.</li>
-          <li><strong>Ruby Card · Гонконг</strong> · виртуальная карта для подписок и покупок, поддерживает Google Pay. Личные реквизиты США для приёма USD по ACH, Wire и SWIFT недоступны жителям РФ. От&nbsp;12&nbsp;000&nbsp;₽. <a href="https://t.me/eurocardsapp_bot?start=card_ruby">Оформить Ruby Card</a></li>
-        </ul>
-        <p><a href="https://t.me/vladethlemon">Подобрать карту в Telegram</a></p>
-      </noscript>
+      <div id="product-grid" class="product-grid">
+        <div class="catalog-summary">
+          <p>Все карты можно пополнять из банков РФ через партнёрские сервисы. Помощь с пополнением входит в Plus.</p>
+          <ul>
+            <li><strong>Onyx Card · Сервис в Швейцарии</strong> · кредитный BIN Пуэрто-Рико, оплата собственными средствами. До 5 карт на тарифе Plus, кэшбэк, Apple Pay и Google Pay. От&nbsp;30&nbsp;000&nbsp;₽.</li>
+            <li><strong>Orange Card · Великобритания</strong> · личный IBAN, переводы по SEPA и кэшбэк за покупки. Есть версия с реквизитами США для ACH и Fedwire. От&nbsp;24&nbsp;000&nbsp;₽.</li>
+            <li><strong>Gold Card · Болгария</strong> · личный IBAN, SEPA, SEPA Instant и SWIFT. От&nbsp;24&nbsp;000&nbsp;₽.</li>
+            <li><strong>Ocean Card · США</strong> · выплаты в долларах по ACH и Wire. От&nbsp;24&nbsp;000&nbsp;₽.</li>
+            <li><strong>Green Card · Великобритания</strong> · виртуальная Visa для регулярных платежей. Кэшбэк 3% на первые 500 USD подходящих покупок в месяц, затем 1%. От&nbsp;12&nbsp;000&nbsp;₽.</li>
+            <li><strong>Ruby Card · Гонконг</strong> · виртуальная карта для подписок и покупок, поддерживает Google Pay. Личные реквизиты США для приёма USD по ACH, Wire и SWIFT недоступны жителям РФ. От&nbsp;12&nbsp;000&nbsp;₽. <a href="https://t.me/eurocardsapp_bot?start=card_ruby">Оформить Ruby Card</a></li>
+          </ul>
+          <p><a href="https://t.me/vladethlemon">Подобрать карту в Telegram</a></p>
+        </div>
+      </div>
     </section>
 
     <section class="shell everyday" id="benefits" aria-labelledby="benefits-title">
@@ -261,11 +300,11 @@
         </div>
       </div>
       <div class="pocket-visual" aria-hidden="true">
-        <img class="pocket-apple" src="assets/pocket-iphone.webp" alt="" loading="lazy" decoding="async">
-        <img class="pocket-google" src="assets/pocket-android.webp" alt="" loading="lazy" decoding="async">
+        <img class="pocket-apple" src="assets/pocket-iphone.webp" width="518" height="1120" alt="" loading="lazy" decoding="async">
+        <img class="pocket-google" src="assets/pocket-android.webp" width="517" height="1120" alt="" loading="lazy" decoding="async">
       </div>
-      <img class="pocket-currency pocket-euro" src="assets/pocket-euro.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
-      <img class="pocket-currency pocket-dollar" src="assets/pocket-dollar.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
+      <img class="pocket-currency pocket-euro" src="assets/pocket-euro.png" width="320" height="382" alt="" aria-hidden="true" loading="lazy" decoding="async">
+      <img class="pocket-currency pocket-dollar" src="assets/pocket-dollar.png" width="262" height="382" alt="" aria-hidden="true" loading="lazy" decoding="async">
     </section>
 
     <section class="shell customer-reviews" id="reviews" aria-labelledby="reviews-title">

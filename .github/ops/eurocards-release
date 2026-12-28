@@ -20,7 +20,7 @@ PORT = 18840
 SHA = r"[0-9a-f]{40}"
 ASSET = r"[A-Za-z0-9][A-Za-z0-9_-]{0,100}"
 PUBLIC_FILE = re.compile(
-    rf"(?:{ASSET}\.(?:html|css|js)|journal/{ASSET}\.html|"
+    rf"(?:robots\.txt|sitemap\.xml|{ASSET}\.(?:html|css|js)|journal/{ASSET}\.html|"
     rf"assets/(?:{ASSET}/)*{ASSET}\.(?:svg|webp|png|jpg|jpeg|ico|woff2)|"
     rf"assets/(?:{ASSET}/)*{ASSET}-LICENSE\.txt|\.nojekyll)"
 )
