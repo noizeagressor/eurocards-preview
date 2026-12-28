@@ -16,9 +16,9 @@
   <link rel="stylesheet" href="hero-motion.css?v=45a013b88a">
   <link rel="stylesheet" href="benefits.css?v=abf5e37dc7">
   <link rel="stylesheet" href="finder.css?v=5f0e4c92ec">
-  <link rel="stylesheet" href="collection.css?v=1d982fa99e">
+  <link rel="stylesheet" href="collection.css?v=a91e9080cd">
   <script defer src="collection.js?v=61c2f7540f"></script>
-  <script defer src="app-products.js?v=238e32dd53"></script>
+  <script defer src="app-products.js?v=e53f05138c"></script>
   <script defer src="catalog.js?v=92dff8ecf6"></script>
   <script defer src="page.js?v=e83bf87c63"></script>
   <script defer src="hero-motion.js?v=ae2023b411"></script>
@@ -96,8 +96,8 @@
         <div class="hero-wallets">
           <a class="hero-shortcut" href="#wallets">Кошельки<svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a>
           <div class="wallet-coins">
-            <a href="#wallets" data-wallet="apple" class="wallet-coin pay-apple" aria-label="Apple Pay, как подключить"><img src="assets/brands/applepay.svg?v=cd6a9499e5" alt="" width="34" height="25"></a>
-            <a href="#wallets" data-wallet="google" class="wallet-coin pay-google" aria-label="Google Pay, как подключить"><img src="assets/brands/googlepay.svg?v=c4600c3677" alt="" width="34" height="25"></a>
+            <a href="#wallets" data-wallet="apple" class="wallet-coin pay-apple" aria-label="Apple Pay, как подключить"><img class="pay-mark" src="assets/brands/applepay-compact.png" srcset="assets/brands/applepay-compact.png 4x, assets/brands/applepay-compact.svg 5x" alt="" width="46" height="26"></a>
+            <a href="#wallets" data-wallet="google" class="wallet-coin pay-google" aria-label="Google Pay, как подключить"><img class="pay-mark" src="assets/brands/googlepay-compact.png" srcset="assets/brands/googlepay-compact.png 4x, assets/brands/googlepay-compact.svg 5x" alt="" width="46" height="26"></a>
             <a href="#services" data-category="china" class="wallet-coin pay-ali" aria-label="Alipay, уточнить совместимость"><img src="assets/brands/alipay.svg" alt="" width="24" height="24"></a>
             <a href="#services" data-category="china" class="wallet-coin pay-wechat" aria-label="WeChat Pay, уточнить совместимость"><img src="assets/brands/wechat.svg" alt="" width="25" height="25"></a>
           </div>
@@ -184,7 +184,10 @@
         <article class="everyday-card everyday-tap">
           <img class="everyday-object" src="assets/benefit-terminal.webp" loading="lazy" width="320" height="320" alt="">
           <div><h3><a class="benefit-open" data-benefit="tap" href="#wallets">Платить телефоном</a></h3><p>Добавьте карту в мобильный кошелёк и поднесите телефон к терминалу за границей.</p>
-            <div class="everyday-wallet-marks"><img src="assets/brands/applepay.svg?v=cd6a9499e5" loading="lazy" alt="Apple Pay"><img src="assets/brands/googlepay.svg?v=c4600c3677" loading="lazy" alt="Google Pay"></div>
+            <div class="everyday-wallet-marks">
+              <img class="pay-mark" src="assets/brands/applepay-compact.png" srcset="assets/brands/applepay-compact.png 4x, assets/brands/applepay-compact.svg 5x" loading="lazy" alt="Apple Pay" width="46" height="26">
+              <img class="pay-mark" src="assets/brands/googlepay-compact.png" srcset="assets/brands/googlepay-compact.png 4x, assets/brands/googlepay-compact.svg 5x" loading="lazy" alt="Google Pay" width="46" height="26">
+            </div>
           </div>
           <template>
             <p>На iPhone в Apple Pay можно добавить Onyx, Orange, Gold, Ocean и Green. На Android с Google Pay работают Onyx, Orange, Ocean, Green и Ruby.</p>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="16" viewBox="0 0 24 16">
+  <title>United Kingdom</title>
+  <defs>
+    <clipPath id="frame"><rect width="24" height="16" rx="3.75"/></clipPath>
+    <linearGradient id="silk" x1=".2" y1="0" x2=".43" y2="1">
+      <stop stop-color="#fff" stop-opacity=".16"/>
+      <stop offset=".48" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#081d43" stop-opacity=".09"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="24" height="16" fill="#103879"/>
+    <path d="M0 0 24 16M0 16 24 0" fill="none" stroke="#fff" stroke-width="3.3"/>
+    <path fill="#d31039" d="M0 0 12 8v1.4L0 1.4ZM0 16 12 8v1.4l-12 8ZM24 16 12 8V6.6l12 8ZM24 0 12 8V6.6l12-8Z"/>
+    <path fill="#fff" d="M9 0h6v5h9v6h-9v5H9v-5H0V5h9Z"/>
+    <path fill="#d31039" d="M10.3 0h3.4v6.3H24v3.4H13.7V16h-3.4V9.7H0V6.3h10.3Z"/>
+    <rect width="24" height="16" fill="url(#silk)"/>
+  </g>
+  <rect x=".375" y=".375" width="23.25" height="15.25" rx="3.375" fill="none" stroke="#071d3b" stroke-opacity=".14" stroke-width=".75"/>
+</svg>

@@ -136,9 +136,8 @@
     : product.region;
 
   const names = {applepay: 'Apple Pay', googlepay: 'Google Pay'};
-  const walletVersions = {applepay: 'cd6a9499e5', googlepay: 'c4600c3677'};
   window.euroWalletLogos = ids => ids.map(id =>
-    `<img src="assets/brands/${id}.svg?v=${walletVersions[id]}" alt="${names[id]}" width="62" height="34">`
+    `<img class="pay-mark" src="assets/brands/${id}-compact.png" srcset="assets/brands/${id}-compact.png 4x, assets/brands/${id}-compact.svg 5x" alt="${names[id]}" width="46" height="26">`
   ).join('');
 
   window.euroPriceTag = (card, plastic = false) =>

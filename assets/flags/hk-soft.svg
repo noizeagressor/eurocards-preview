@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="16" viewBox="0 0 24 16">
+  <title>Hong Kong</title>
+  <defs>
+    <clipPath id="frame"><rect width="24" height="16" rx="3.75"/></clipPath>
+    <linearGradient id="silk" x1=".2" y1="0" x2=".43" y2="1">
+      <stop stop-color="#fff" stop-opacity=".16"/>
+      <stop offset=".48" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#081d43" stop-opacity=".09"/>
+    </linearGradient>
+    <g id="petal">
+      <path fill="#fff" d="M12 8C8.37 6.56 10.08 1.69 13.42 2.13c-.74.43-.78 1.12-.43 1.68.44.71.01 1.68-.71 2.01-.99.46-1.08 1.61-.28 2.18Z"/>
+      <path fill="#ed1633" d="m11.76 3.98.14.42h.45l-.36.27.14.43-.37-.26-.36.26.13-.43-.36-.27h.45ZM12 8c-1.24-.67-1.52-2.02-.79-3.03-.55.93-.21 2.23.79 3.03Z"/>
+    </g>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="24" height="16" fill="#ed1633"/>
+    <use href="#petal"/>
+    <use href="#petal" transform="rotate(72 12 8)"/>
+    <use href="#petal" transform="rotate(144 12 8)"/>
+    <use href="#petal" transform="rotate(216 12 8)"/>
+    <use href="#petal" transform="rotate(288 12 8)"/>
+    <rect width="24" height="16" fill="url(#silk)"/>
+  </g>
+  <rect x=".375" y=".375" width="23.25" height="15.25" rx="3.375" fill="none" stroke="#071d3b" stroke-opacity=".14" stroke-width=".75"/>
+</svg>

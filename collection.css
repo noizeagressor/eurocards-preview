@@ -184,73 +184,78 @@ img.match-art, .finder-product img, .checkout-product img[src*="ec-satin-"], .ch
   font-weight: 570;
 }
 .detail-specs .country { color: inherit; font: inherit; }
-/* Full public-domain flags from https://github.com/hampusborgos/country-flags */
+/* Miniature flags carry their own rounded edge. Keep the Swiss square. */
 .flag, #cards .catalog-meta .flag {
   display: inline-block;
   flex: none;
   width: auto;
   height: 16px;
-  border-radius: 2px;
+  aspect-ratio: 3 / 2;
+  border-radius: 0;
   background: var(--flag-image) center / contain no-repeat;
+  box-shadow: none;
+}
+.flag-gb { --flag-image: url('assets/flags/gb-soft.png'); }
+.flag-bg { --flag-image: url('assets/flags/bg-soft.png'); }
+.flag-us { --flag-image: url('assets/flags/us-soft.png'); }
+.flag-hk { --flag-image: url('assets/flags/hk-soft.png'); }
+.flag-pr { --flag-image: url('assets/flags/pr-soft.png'); }
+@media (min-resolution: 4.01dppx) {
+  .flag-gb { --flag-image: url('assets/flags/gb-soft.svg'); }
+  .flag-bg { --flag-image: url('assets/flags/bg-soft.svg'); }
+  .flag-us { --flag-image: url('assets/flags/us-soft.svg'); }
+  .flag-hk { --flag-image: url('assets/flags/hk-soft.svg'); }
+  .flag-pr { --flag-image: url('assets/flags/pr-soft.svg'); }
+}
+.flag.flag-ch, #cards .catalog-meta .flag-ch {
+  --flag-image: url('assets/flags/ch.svg');
+  aspect-ratio: 1;
+  border-radius: 2px;
   box-shadow: inset 0 0 0 1px #17254218;
 }
-.flag-gb { aspect-ratio: 2; --flag-image: url('assets/flags/gb.svg'); }
-.flag-bg { aspect-ratio: 5 / 3; --flag-image: url('assets/flags/bg.svg'); }
-.flag-us { aspect-ratio: 19 / 10; --flag-image: url('assets/flags/us.svg'); }
-.flag-hk { aspect-ratio: 3 / 2; --flag-image: url('assets/flags/hk.svg'); }
-.flag-pr { aspect-ratio: 3 / 2; --flag-image: url('assets/flags/pr.svg'); }
-.flag-ch { aspect-ratio: 1; --flag-image: url('assets/flags/ch.svg'); }
 .flag.flag-us::before, .flag.flag-hk::before { content: none; }
 
 .detail-specs .catalog-wallets { flex-wrap: wrap; }
-#cards .catalog-meta .catalog-wallets img,
-:is(.detail-specs,.comparison-table,.match-card,.offer-meta) :is(.catalog-wallets,.offer-wallets,.detail-wallets) img,
-#finder-dialog .finder-checks label img,
-.everyday-wallet-marks img {
+/* 36 × 16 artwork, with the same clear space on each side at every breakpoint. */
+:is(.catalog-wallets,.offer-wallets,.detail-wallets,.wallet-coin,.everyday-wallet-marks) img.pay-mark,
+.finder-checks label img.pay-mark {
   display: block;
   flex: none;
   box-sizing: border-box;
-  width: 62px;
-  height: 34px;
-  padding: 4px 6px;
+  width: 46px;
+  height: 26px;
+  padding: 5px;
   object-fit: contain;
   background: #fff;
-  border-radius: 7px;
+  border-radius: 6px;
   border: none;
-  box-shadow: inset 0 0 0 1px #10204921;
+  box-shadow: inset 0 0 0 1px #182d471c;
 }
-@container (max-width: 368px) {
-  #cards .catalog-meta .catalog-wallets img, .offer-meta .offer-wallets img { width: 56px; height: 31px; padding-inline: 5px; }
-}
-@container (max-width: 342px) {
+@container (max-width: 311px) {
   .bin-tag { display: block; font-size: 10px; font-weight: 640; letter-spacing: .04em; }
   .bin-tag::after { content: none; }
   .country-label { line-height: 1.2; }
-  #cards .catalog-meta, .offer-meta { min-height: 31px; }
+  #cards .catalog-meta, .offer-meta { min-height: 27px; }
   .offer-meta { flex-wrap: nowrap; }
   .offer-meta .offer-wallets { flex-wrap: nowrap; }
   .offer .offer-meta .country { font-size: 12px; }
 }
 @container (max-width: 299px) {
-  #cards .catalog-meta .flag, .offer-meta .flag { height: 13px; }
-  #cards .catalog-meta .catalog-wallets img, .offer-meta .offer-wallets img { width: 49px; height: 28px; padding: 3px 4px; }
+  #cards .catalog-meta .flag-ch, .offer-meta .flag-ch { height: 13px; }
   #cards .catalog-meta .product-country, .offer .offer-meta .country { gap: 5px; }
 }
 @container (max-width: 276px) {
-  .offer-meta { flex-wrap: wrap; }
+  .tone-onyx .offer-meta { column-gap: 6px; }
   #cards .catalog-meta .product-country { gap: 4px; font-size: 11px; }
-  #cards .catalog-meta .flag { height: 12px; }
-  #cards .catalog-meta .catalog-wallets img { width: 47px; padding-inline: 3px; }
+  #cards .catalog-meta .flag-ch { height: 12px; }
+}
+@container (max-width: 235px) {
+  .offer-meta { flex-direction: column; align-items: flex-start; }
+  .offer-meta .bin-tag { display: inline; font: inherit; letter-spacing: inherit; }
+  .offer-meta .bin-tag::after { content: " ·"; }
 }
 .wallet-coin:is(.pay-apple, .pay-google) { width: auto; flex: none; }
 .wallet-coin.pay-apple { margin-right: 6px; }
-.wallet-coin:is(.pay-apple, .pay-google) img {
-  width: calc(1.75 * var(--mark, 36px));
-  height: var(--mark, 36px);
-  padding: 3px 6px;
-  border-radius: 7px;
-  object-fit: contain;
-}
 @media (min-width: 480px) and (max-width: 700px) {
   .wallet-coin.pay-apple { margin-right: 0; }
 }

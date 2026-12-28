@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="16" viewBox="0 0 24 16">
+  <title>Bulgaria</title>
+  <defs>
+    <clipPath id="frame"><rect width="24" height="16" rx="3.75"/></clipPath>
+    <linearGradient id="silk" x1=".2" y1="0" x2=".43" y2="1">
+      <stop stop-color="#fff" stop-opacity=".16"/>
+      <stop offset=".48" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#081d43" stop-opacity=".09"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="24" height="16" fill="#fff"/>
+    <path fill="#009b72" d="M0 5.33h24V16H0Z"/>
+    <path fill="#e52b26" d="M0 10.67h24V16H0Z"/>
+    <rect width="24" height="16" fill="url(#silk)"/>
+  </g>
+  <rect x=".375" y=".375" width="23.25" height="15.25" rx="3.375" fill="none" stroke="#071d3b" stroke-opacity=".14" stroke-width=".75"/>
+</svg>
