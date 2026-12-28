@@ -119,9 +119,9 @@
       requireText(copy, 'Можно выпустить пластик');
       if (compact(copy).includes('12000')) throw new Error('Unexpected plastic fee in catalogue: ' + id);
     }
-    requireText(get('#offer-uk .ec-caption').textContent, 'Кэшбэк 3%');
+    requireText(get('#offer-uk .ec-caption').textContent, 'Кэшбэк до 3%');
     requireText(get('#offer-travel .summary').textContent, 'IBAN');
-    requireText(get('#offer-ruby .summary').textContent, 'ACH, Wire и SWIFT');
+    requireText(get('#offer-ruby .summary').textContent, 'Для покупок через Google Pay и переводов в долларах.');
     click('#offer-onyx');
     screen('card');
     requireText(get('h1').textContent, 'Onyx Card');
