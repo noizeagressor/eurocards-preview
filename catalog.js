@@ -59,7 +59,7 @@
   const factIcons = {
     onyx: ['stack', 'percent', 'bank'], orange: ['bank', 'percent', 'cash'],
     gold: ['bank', 'transfer', 'cash'], ocean: ['bank', 'calendar', 'usd'],
-    green: ['cash', 'percent', 'usd'], ruby: ['bank', 'transfer', 'info']
+    green: ['cash', 'calendar', 'usd'], ruby: ['bank', 'transfer', 'usd']
   };
 
   function benefits(product, showFormat = false) {

@@ -7,7 +7,7 @@
     orange: {back: 'luggage', front: 'jet', label: 'IBAN · SEPA'},
     gold:   {back: 'eu', front: 'euroblue', label: 'IBAN · SWIFT'},
     ocean:  {back: 'flag', front: 'dollar', label: 'ACH · Wire'},
-    green:  {back: 'calendar', front: 'usdt', label: 'Кэшбэк 3%'},
+    green:  {back: 'calendar', front: 'usdt', label: 'Кэшбэк до 3%'},
     ruby:   {back: 'bank', front: 'circle', label: 'Реквизиты США'}
   };
   const web = document.getElementById('product-grid') || document.querySelector('.checkout-page');
