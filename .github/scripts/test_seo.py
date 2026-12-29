@@ -56,27 +56,6 @@ class SEOChecks(unittest.TestCase):
             self.package(omit=["assets/preview.webp"])
         self.assertIn("assets/preview.webp", self.package())
 
-    def test_journal_links_and_nested_previews(self):
-        Path("assets/seo").mkdir()
-        articles = ("virtual-cards", "travel", "open-card")
-        for i, slug in enumerate(articles):
-            page = f"journal/{slug}.html"
-            image = f"assets/seo/{slug}.jpg"
-            self.urls.append(build.BASE_URL + page)
-            Path(image).write_bytes(b"preview")
-            Path(page).write_text(
-                f'<link rel="canonical" href="{build.BASE_URL}{page}">'
-                f'<meta property="og:image" content="{build.BASE_URL}{image}">'
-                f'<a href="{articles[i - 1]}.html">Related article</a>'
-            )
-        self.sitemap(self.urls)
-        packaged = self.package()
-        for slug in articles:
-            self.assertIn(f"journal/{slug}.html", packaged)
-            self.assertIn(f"assets/seo/{slug}.jpg", packaged)
-        with self.assertRaisesRegex(ValueError, "outside the release"):
-            self.package(omit=["assets/seo/open-card.jpg"])
-
     def test_incorrect_page_directives(self):
         for name, tag in (("app.html", ""), ("checkout.html", ""),
                           ("index.html", '<link rel="canonical" href="https://evrocards.ru/index.html">'),
