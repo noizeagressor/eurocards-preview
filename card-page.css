@@ -1,0 +1,102 @@
+/* EuroCards product pages use the catalogue artwork and the journal masthead. */
+.card-page { --space: clamp(36px, 5vw, 68px); --gutter: clamp(30px, 5vw, 78px); }
+.card-page .breadcrumbs { margin: 24px auto; }
+.card-page .breadcrumbs a:hover, .card-page .reading-footer a:hover { text-decoration: underline; }
+.card-intro { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); align-items: center; gap: var(--gutter); }
+.card-scene {
+  display: grid; place-items: center; margin: 0; overflow: hidden;
+  border-radius: 26px; background: #e8ecf1; isolation: isolate;
+  aspect-ratio: 1.28; position: relative; width: 100%;
+}
+.card-scene .landscape { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+.card-face {
+  display: block; width: 65%; height: auto;
+  border-radius: 4.35% / 6.9%; transform: rotate(-7deg);
+  box-shadow: 0 42px 45px -18px #09132166, 0 12px 19px -10px #09132144, 0 2px 0 #ffffff80;
+}
+.card-intro h1 { font-size: clamp(50px, 5.3vw, 78px); font-weight: 690; letter-spacing: -.065em; line-height: 1.05; }
+.card-identity, .pay-logos, .card-buttons, .card-facts, .card-related { display: flex; align-items: center; flex-wrap: wrap; }
+.card-identity { gap: 12px 16px; margin-bottom: 20px; font-size: 15px; font-weight: 530; }
+.card-identity > span, .pay-logos { display: inline-flex; gap: 8px; align-items: center; }
+.card-identity .country-icon { width: 24px; height: 17px; object-fit: contain; }
+.pay-logos img { width: 50px; height: 28px; object-fit: contain; padding: 5px 6px; border: 1px solid var(--line); border-radius: 6px; }
+.card-purpose { font-size: clamp(18px, 1.62vw, 23px); color: #424a5a; margin: 15px 0 21px; line-height: 1.36; letter-spacing: -.024em; text-wrap: pretty; }
+.card-highlights { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 9px; font-size: clamp(15px,1.15vw,17px); line-height: 1.45; }
+.card-highlights li { display: flex; align-items: baseline; gap: 11px; }
+.card-highlights li::before { content: ''; width: 11px; height: 6px; border: solid var(--blue); border-width: 0 0 2px 2px; transform: translateY(-4px) rotate(-45deg); flex: none; }
+.card-price { display: flex; align-items: center; gap: 5px 14px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 20px; }
+.card-price strong { font-weight: 660; font-size: clamp(25px,2.1vw,32px); line-height: 1.18; letter-spacing: -.04em; }
+.card-price a, .card-bodynote, .card-copy small { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.card-price a { text-decoration: underline; text-underline-offset: 3px; }
+.card-buttons { margin-top: 21px; gap: 12px 22px; }
+.card-buttons a, .card-action { display: inline-flex; align-items: center; min-height: 50px; font-size: 15px; gap: 14px; font-weight: 570; }
+.card-action { padding: 15px 23px; color: white; background: var(--blue); border-radius: 100px; }
+.card-action:hover { background: #1e37be; }
+.card-action .icon { width: 17px; height: 17px; }
+.card-buttons a:last-child { color: var(--blue); }
+.card-buttons a:last-child:hover, .card-related a:hover, .card-price a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.card-sections { margin-top: var(--space); }
+.card-row { display: grid; grid-template-columns: minmax(0, 37fr) minmax(0, 63fr); gap: var(--gutter); align-items: start; padding: var(--space) 0; border-top: 1px solid var(--line); }
+.card-page .card-row { scroll-margin-top: 0; }
+.card-row h2 { font-size: clamp(29px, 3.2vw, 48px); line-height: 1.08; letter-spacing: -.05em; text-wrap: balance; }
+.card-copy { font-size: clamp(16px,1.28vw,19px); line-height: 1.53; color: #3f4858; }
+.card-copy p + p { margin-top: 13px; }
+.card-copy h3 { margin: 26px 0 9px; font-size: clamp(20px,1.65vw,24px); color: var(--ink); letter-spacing: -.03em; line-height: 1.22; }
+.card-copy h3:first-child { margin-top: 0; }
+.card-copy strong { color: var(--ink); font-weight: 620; }
+.card-copy dl { margin: 0; }
+.card-copy dl + p, .card-copy p + dl { margin-top: 18px; }
+.card-copy dl div { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.card-copy dl div:first-child { padding-top: 0; }
+.card-copy dd { text-align: right; color: var(--ink); font-weight: 580; margin: 0; }
+.card-copy .fee-grid div { grid-template-columns: minmax(0, 1.5fr) minmax(0,1fr); }
+.card-note { background: #f1f4fa; padding: clamp(20px,2.2vw,32px); border-radius: 20px; margin: 26px 0 0; }
+.card-copy a:not(.card-action) { color: #2646cf; text-decoration: underline; text-underline-offset: 4px; }
+.card-copy .card-action { margin-top: 22px; }
+.card-copy details { border-bottom: 1px solid var(--line); padding: 18px 0; }
+.card-copy details:first-child { padding-top: 0; }
+.card-copy summary { color: var(--ink); cursor: pointer; font-weight: 600; }
+.card-copy details p { margin-top: 12px; }
+.card-related { gap: 16px; margin-top: 18px; }
+.card-related a { display: flex; gap: 12px; align-items: center; font-size: 17px; font-weight: 590; line-height:1.4; }
+.card-related img { width: 70px; height: auto; border-radius: 4.35% / 6.9%; }
+.card-page .reading-footer { justify-content: space-between; padding-block: 26px 42px; }
+@media (max-width: 1000px) {
+  .card-intro { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; }
+  .card-scene { aspect-ratio: .95; }
+  .card-face { width: 75%; }
+  .card-buttons { gap: 4px 14px; }
+  .card-row { grid-template-columns: minmax(0, 33fr) minmax(0, 67fr); }
+}
+@media (max-width: 760px) {
+  .card-intro, .card-row { grid-template-columns: minmax(0,1fr); }
+  .card-page .breadcrumbs { margin: 18px 0; }
+  .card-scene { aspect-ratio: 1.7; border-radius: 18px; }
+  .card-face { width: 58%; }
+  .card-identity { margin-bottom: 13px; font-size: 14px; }
+  .card-identity .pay-logos { margin-left: auto; }
+  .card-intro { gap: 22px; }
+  .card-intro h1 { font-size: clamp(38px, 11vw, 55px); }
+  .card-row { gap: 22px; }
+  .card-purpose { margin: 10px 0 17px; }
+  .card-highlights { margin-bottom: 18px; }
+  .card-buttons, .card-copy .card-action { margin-top: 16px; }
+  .card-copy .card-action, .card-buttons a { justify-content: center; }
+  .card-buttons a:last-child { min-height: 44px; }
+  .card-copy dl div { padding: 13px 0; font-size: 15px; overflow-wrap: anywhere; }
+  .card-price { padding-top: 16px; }
+  .card-page .reading-footer { justify-content: start; gap: 16px 22px; }
+}
+@media (max-width: 510px) {
+  .card-copy .card-action, .card-buttons a { width: 100%; }
+  .card-identity { gap: 8px; }
+  .card-identity .country-icon { width: 20px; }
+  .pay-logos img { width: 44px; height: 26px; }
+  .card-copy .fee-grid div { grid-template-columns: minmax(0,1.23fr) minmax(0,1fr); }
+}
+@media (max-width: 375px) {
+  .card-identity { font-size: 12px; }
+  .card-identity .pay-logos { gap: 3px; }
+  .card-price a { font-size: 13px; }
+  .card-buttons a { min-height: 45px; }
+}

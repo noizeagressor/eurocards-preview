@@ -74,12 +74,15 @@
     return `<ul class="catalog-highlights">${facts.join('')}</ul>`;
   }
 
-  function checkoutUrl(product) {
-    const id = product.miniId || product.id;
+  function withPromo(path, params = {}) {
     const promo = new URLSearchParams(location.search).get('promo')?.trim().slice(0, 64);
-    const query = new URLSearchParams({card: id});
+    const query = new URLSearchParams(params);
     if (promo) query.set('promo', promo);
-    return 'checkout.html?' + query;
+    return query.toString() ? path + '?' + query : path;
+  }
+
+  function checkoutUrl(product) {
+    return withPromo('checkout.html', {card: product.miniId || product.id});
   }
 
   function showProducts(filter) {
@@ -138,6 +141,7 @@
           <div class="detail-overview catalog-${product.id}">
             <p class="dialog-intro">${product.description}</p>
             ${benefits(product)}
+            <a class="section-link" href="${withPromo('/cards/' + product.id)}">Полные условия ${product.name} ${arrow}</a>
           </div>
         </div>
         <dl class="detail-specs">

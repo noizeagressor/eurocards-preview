@@ -3,8 +3,14 @@
   // No form data, full URLs, referrer strings or Telegram identifiers leave the page.
   const key = 'ec:site:v1';
   const skip = 'ec:site:off';
-  const pages = {'/': 'home', '/index.html': 'home', '/info.html': 'info', '/checkout.html': 'checkout',
-    '/journal/subscriptions.html': 'subscriptions', '/journal/topup.html': 'topup', '/journal/transfers.html': 'transfers'};
+  const pages = {'/': 'home', '/index.html': 'home', '/info.html': 'info', '/checkout.html': 'checkout'};
+  const articles = ['subscriptions', 'topup', 'transfers', 'virtual-cards', 'travel', 'open-card',
+    'hotel', 'online-shopping'];
+  for (const slug of articles) pages['/journal/' + slug + '.html'] = slug;
+  const cards = {green: 'uk', ruby: 'ruby', orange: 'travel', gold: 'gold', ocean: 'ocean', onyx: 'onyx'};
+  for (const slug of Object.keys(cards)) {
+    pages['/cards/' + slug] = pages['/' + slug + '.html'] = 'card-' + slug;
+  }
   const page = pages[location.pathname];
   if (!page || location.origin !== 'https://evrocards.ru') return;
 
@@ -39,18 +45,29 @@
     telegram: ['t.me', 'telegram.org', 'telegram.me'], instagram: ['instagram.com'],
     threads: ['threads.net', 'threads.com'], vk: ['vk.com', 'vk.ru'], avito: ['avito.ru'],
     premsales: ['premsales.ru'], tiktok: ['tiktok.com'], youtube: ['youtube.com', 'youtu.be'],
-    google: ['google.com', 'google.ru'], yandex: ['ya.ru', 'yandex.ru', 'yandex.com', 'dzen.ru'],
-    ai: ['chatgpt.com', 'claude.ai', 'perplexity.ai'], qr: [], partner: []
+    // Match AI subdomains before their parent search domains.
+    ai: ['chatgpt.com', 'chat.openai.com', 'claude.ai', 'perplexity.ai', 'gemini.google.com',
+      'copilot.microsoft.com', 'grok.com', 'deepseek.com', 'chat.mistral.ai', 'qwen.ai',
+      'alice.yandex.ru', 'alice.yandex.com', 'gigachat.ru', 'giga.chat'],
+    google: ['google.com', 'google.ru', 'google.co.uk', 'google.de', 'google.fr', 'google.es',
+      'google.it', 'google.kz', 'google.by', 'google.uz', 'google.am', 'google.com.tr', 'google.com.ua'],
+    yandex: ['ya.ru', 'yandex.ru', 'yandex.com', 'yandex.kz', 'yandex.by', 'yandex.uz', 'yandex.com.tr',
+      'yandex.net', 'dzen.ru'], qr: [], partner: []
   };
   function source() {
     const tag = new URLSearchParams(location.search).get('utm_source')?.trim().toLowerCase();
-    const aliases = {ig: 'instagram', tg: 'telegram', yt: 'youtube', tt: 'tiktok', insta: 'instagram'};
+    const aliases = {
+      ig: 'instagram', tg: 'telegram', yt: 'youtube', tt: 'tiktok', insta: 'instagram',
+      chatgpt: 'ai', openai: 'ai', claude: 'ai', perplexity: 'ai', gemini: 'ai', deepseek: 'ai',
+      copilot: 'ai', grok: 'ai', mistral: 'ai', qwen: 'ai', gigachat: 'ai',
+      ya: 'yandex', 'яндекс': 'yandex', 'yandex.direct': 'yandex', yandex_direct: 'yandex',
+      yandex_search: 'yandex', 'гугл': 'google', google_search: 'google', googleads: 'google'
+    };
     if (Object.hasOwn(channels, tag)) return tag;
     if (Object.hasOwn(aliases, tag)) return aliases[tag];
-    if (tag) return 'other';
-    if (!document.referrer) return 'direct';
-    const host = new URL(document.referrer).hostname;
-    if (host === location.hostname) return 'direct';
+    if (!tag && !document.referrer) return 'direct';
+    const host = tag ? tag.replace(/^https?:\/\//, '').split(/[/?#]/, 1)[0] : new URL(document.referrer).hostname;
+    if (!tag && host === location.hostname) return 'direct';
     return Object.entries(channels).find(([, domains]) =>
       domains.some(d => host === d || host.endsWith('.' + d)))?.[0] || 'other';
   }
@@ -81,7 +98,7 @@
     saved.last = now;
     localStorage.setItem(key, JSON.stringify(saved));
     const {browser, visit, source: channel, device} = saved;
-    return {browser, visit, source: channel, device};
+    return {browser, visit, source: channel === 'direct' || Object.hasOwn(channels, channel) ? channel : 'other', device};
   }
 
   const opts = {credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', cache: 'no-store'};
@@ -97,12 +114,15 @@
 
   function pageView() {
     const main = document.querySelector('#main');
-    const card = page === 'checkout' && main?.dataset.step !== 'receipt' ? main?.dataset.product : '';
+    const card = page.startsWith('card-') ? cards[page.slice(5)] :
+      page === 'checkout' && main?.dataset.step !== 'receipt' ? main?.dataset.product : '';
     track('page', card);
   }
 
+  let started = false;
   async function start() {
-    if (document.visibilityState !== 'visible') return;
+    if (started || document.visibilityState !== 'visible') return;
+    started = true;
     document.removeEventListener('visibilitychange', start);
     try {
       // The website and API can be deployed or rolled back independently.

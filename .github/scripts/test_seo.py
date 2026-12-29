@@ -1,5 +1,6 @@
 """Exercise the release allowlist and crawler-facing metadata offline."""
 import contextlib
+import hashlib
 from pathlib import Path
 import tarfile
 import tempfile
@@ -36,6 +37,55 @@ class SEOChecks(unittest.TestCase):
             build.build("release.tar.gz")
         with tarfile.open("release.tar.gz") as archive:
             return set(archive.getnames())
+
+    def add_cards(self):
+        home = Path("index.html")
+        for slug in ("green", "ruby", "orange", "onyx", "ocean", "gold"):
+            route = f"/cards/{slug}"
+            url = "https://evrocards.ru" + route
+            self.urls.append(url)
+            home.write_text(home.read_text() + f'<a href="{route}">Details</a>')
+            Path(slug + ".html").write_text(
+                f'<link rel="canonical" href="{url}">'
+                '<img src="/assets/card.webp"><a href="/#cards">Catalog</a>'
+            )
+        self.sitemap(self.urls)
+
+    def test_card_routes_and_versioned_assets(self):
+        self.add_cards()
+        self.assertEqual(build.resolve("journal/demo.html", "/cards/green?promo=1#about"), "green.html")
+        self.assertEqual(build.resolve("ruby.html", "/cards/orange"), "orange.html")
+        self.assertIsNone(build.resolve("ruby.html", "https://example.com/cards/green"))
+        css = Path("cards.css")
+        css.write_bytes(b"body{}")
+        version = hashlib.sha256(css.read_bytes()).hexdigest()[:10]
+        page = Path("green.html")
+        page.write_text(page.read_text() + f'<link rel="stylesheet" href="/cards.css?v={version}">')
+        files = self.package()
+        self.assertTrue(set(build.CARD_PATHS) <= files)
+        self.assertFalse(any(name.startswith("cards/") for name in files))
+        self.assertIn("cards.css", files)
+        css.write_bytes(b"body{color:red}")
+        with self.assertRaisesRegex(ValueError, "Stale asset version"):
+            self.package()
+
+    def test_incomplete_or_incorrect_card_routes(self):
+        self.add_cards()
+        with self.assertRaisesRegex(ValueError, "Missing card pages"):
+            self.package(omit=["gold.html"])
+        page = Path("green.html")
+        original = page.read_text()
+        for href in ("/green.html", "/cards/blue", "/cards/green.html", "/cards/green/", "assets/card.webp"):
+            page.write_text(original + f'<a href="{href}">Incorrect</a>')
+            with self.subTest(href=href), self.assertRaises(ValueError):
+                self.package()
+        page.write_text(original.replace("cards/green", "cards/ruby"))
+        with self.assertRaisesRegex(ValueError, "single canonical"):
+            self.package()
+        page.write_text(original)
+        self.sitemap([url.replace("cards/green", "green.html") for url in self.urls])
+        with self.assertRaisesRegex(ValueError, "sitemap.xml"):
+            self.package()
 
     def test_scoped_files_are_required(self):
         self.assertEqual(build.resolve("journal/demo.html", "/"), "index.html")

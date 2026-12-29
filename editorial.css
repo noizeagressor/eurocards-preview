@@ -85,6 +85,8 @@
 .footer-directory h3 { margin: 0 0 10px; color: var(--muted); font-size: 13px; font-weight: 500; }
 .footer-directory nav a { display: inline-flex; align-items: center; gap: 3px; padding-block: 4px; font-size: 14px; font-weight: 520; line-height: 1.4; }
 .footer-directory nav a:hover, .footer-legal a:hover { color: var(--blue); }
+.footer-directory .footer-cards { grid-column: 1 / -1; flex-flow: row wrap; align-items: center; gap: 6px clamp(12px, 5vw - 22px, 40px); }
+.footer-cards h3 { margin: 0; }
 .footer-legal { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding-block: 20px; margin-top: 12px; border-top: 1px solid #dcdedc; color: var(--muted); font-size: 12px; }
 .footer-legal a:last-child { margin-left: auto; }
 .reading-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 18px; border-bottom: 1px solid var(--line); background: #fff; }
@@ -102,7 +104,7 @@
 .article-body p, .info-contacts { margin: 10px 0; font-size: clamp(16px,1.3vw,18px); line-height: 1.62; color: #434c60; }
 .article-sources { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 35px 0 22px; padding: 15px 0; border-top: 1px solid #dcdde3; font-size: 13px; }
 .article-sources strong { width: 100%; }
-.article-sources a, .info-nav a, .info-wrap .article-body a, .article-next a:last-child { color: #3043bd; text-decoration: underline; text-underline-offset: 3px; }
+.article-sources a, .info-nav a, .info-wrap .article-body a, .article-next a:last-child, .article-body a[href^="/cards/"] { color: #3043bd; text-decoration: underline; text-underline-offset: 3px; }
 .article-next { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; font-size: 14px; }
 .info-nav { margin: 18px 0 28px; }
 .info-contacts { list-style: none; padding: 0; }
@@ -137,6 +139,8 @@
   .journal-story h3 { align-self: start; font-size: clamp(17px, 4.4vw, 24px); }
   .footer-directory { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px 14px; padding-top: 33px; }
   .footer-brand p, .footer-directory nav a { font-size: 13px; }
+  .footer-directory .footer-cards { grid-column: auto; flex-direction: column; align-items: start; gap: 4px; }
+  .footer-cards h3 { margin-bottom: 10px; }
   .footer-legal { flex-direction: column; align-items: start; gap: 13px; }
   .footer-legal a:last-child { margin: 0; }
 }

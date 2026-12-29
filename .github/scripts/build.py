@@ -12,6 +12,8 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from urllib.robotparser import RobotFileParser
 
 ROOT_PAGES = {"index.html", "info.html", "app.html", "checkout.html"}
+CARD_PATHS = {f"{slug}.html": f"cards/{slug}" for slug in ("green", "ruby", "orange", "onyx", "ocean", "gold")}
+CARD_ROUTES = {"/" + path: name for name, path in CARD_PATHS.items()}
 NOINDEX = {"app.html", "checkout.html"}
 SEO_FILES = {"robots.txt", "sitemap.xml"}
 BASE_URL = "https://evrocards.ru/"
@@ -48,12 +50,19 @@ class Links(HTMLParser):
 
 def resolve(source, reference):
     url = urlsplit(reference)
-    if url.scheme or url.netloc or not url.path:
+    if not url.path or ((url.scheme or url.netloc) and not reference.startswith(BASE_URL)):
         return None
     if url.path == "/":
         return "index.html"
+    if url.path in CARD_ROUTES:
+        return CARD_ROUTES[url.path]
+    if source in CARD_PATHS and not url.path.startswith("/"):
+        raise ValueError(f"{source} requires root-relative links and resources: {reference}")
     path = unquote(url.path)
-    return posixpath.normpath(posixpath.join(posixpath.dirname(source), path)).lstrip("/")
+    target = posixpath.normpath(posixpath.join(posixpath.dirname(source), path)).lstrip("/")
+    if target in CARD_PATHS:
+        raise ValueError(f"{source} must link to /{CARD_PATHS[target]} instead of {reference}")
+    return target
 
 
 def check_seo(pages):
@@ -63,7 +72,7 @@ def check_seo(pages):
             if "robots" not in page.noindex:
                 raise ValueError(f"{name} requires robots noindex")
             continue
-        url = BASE_URL if name == "index.html" else BASE_URL + name
+        url = BASE_URL if name == "index.html" else BASE_URL + CARD_PATHS.get(name, name)
         if page.noindex or page.canonicals != [url]:
             raise ValueError(f"{name} must be indexable with a single canonical pointing to {url}")
         expected.add(url)
@@ -92,6 +101,12 @@ def check_seo(pages):
 def build(destination):
     tracked = set(subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0"))
     pages = ROOT_PAGES | {name for name in tracked if ARTICLE.fullmatch(name)}
+    # Older revisions predate card pages. New ones must include the complete set.
+    if tracked.intersection(CARD_PATHS):
+        missing = CARD_PATHS.keys() - tracked
+        if missing:
+            raise ValueError(f"Missing card pages: {sorted(missing)}")
+        pages.update(CARD_PATHS)
     files = pages | {name for name in tracked if ASSET.fullmatch(name) or LICENSE.fullmatch(name)}
     files.update(SEO_FILES)
     parsed = {}
