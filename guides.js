@@ -53,6 +53,56 @@
     quote.hidden = false;
   }
 
+  function calculator(selector, fields, message, calculate) {
+    const form = document.querySelector(selector);
+    if (!form) return;
+    const inputs = fields.map(id => form.querySelector('#' + id));
+    const output = form.querySelector('output');
+    const update = () => {
+      if (!inputs.every(field => field.validity.valid && field.value !== '')) {
+        output.textContent = message;
+        return;
+      }
+      // Calculate in integer cents or kopecks, including the comparison of displayed rates.
+      const amounts = inputs.map(field => Math.round(field.valueAsNumber * 100));
+      const [description, result] = calculate(amounts, form);
+      const total = document.createElement('span');
+      total.className = 'math';
+      total.textContent = result;
+      output.replaceChildren(description, total);
+    };
+    form.addEventListener('input', update);
+    update();
+    form.hidden = false;
+  }
+
+  calculator('[data-topup]', ['rub-a', 'eur-a', 'rub-b', 'eur-b'],
+    'Проверьте суммы. Укажите числа от 0,01 до 100 000 000 с точностью до сотых.',
+    ([rubA, eurA, rubB, eurB]) => {
+      const first = Math.round(rubA * 100 / eurA);
+      const second = Math.round(rubB * 100 / eurB);
+      const price = rate => (rate ? RUB(rate / 100) : 'меньше 0,01 ₽') + ' за евро';
+      const rates = 'Первый вариант — ' + price(first) + '. Второй — ' + price(second) + '.';
+      const cheaper = first < second ? 'Первый' : 'Второй';
+      const result = first === second
+        ? 'С точностью до копейки цены одинаковы'
+        : cheaper + ' дешевле на ' + price(Math.abs(first - second));
+      return [rates, result];
+    });
+
+  calculator('[data-stay]', ['hold-one', 'hold-two', 'unpaid', 'spending'],
+    'Проверьте суммы. Укажите числа от 0 до 100 000 000 с точностью до сотых.',
+    ([first, second, unpaid, spending], form) => {
+      const overlap = form.querySelector('#overlap').checked;
+      const reserve = overlap ? first + second : Math.max(first, second);
+      const usd = cents => format.format(cents / 100) + ' USD';
+      const deposits = overlap
+        ? 'На оба депозита одновременно нужно ' + usd(reserve) + '.'
+        : 'Достаточно суммы большего депозита — ' + usd(reserve) + '.';
+      return [deposits + ' Всего с учётом доплаты за проживание и расходов в поездке',
+        usd(reserve + unpaid + spending)];
+    });
+
   const copy = document.querySelector('[data-copy-letter]');
   if (copy && navigator.clipboard?.writeText) {
     copy.hidden = false;

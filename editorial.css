@@ -48,13 +48,14 @@
 .section-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--blue); font-size: 14px; font-weight: 580; }
 .section-link .icon, .footer-directory .icon { width: 15px; height: 15px; }
 .section-link:hover, .reading-page a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.journal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 26px); }
+.journal-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 34px clamp(14px, 2vw, 26px); }
+@media (max-width: 1079px) { .journal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .journal-story { display: block; min-width: 0; border-radius: 17px; }
 .journal-story img, .article-cover { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 19px; background: #e6e6f6; }
 .journal-story:nth-child(2) img { background-color: #f5d8b7; }
 .journal-story:nth-child(3) img { background-color: #d2e6da; }
 .journal-story span { display: block; color: #626978; font-size: 13px; margin: 17px 0 8px; }
-.journal-story h3 { max-width: 26ch; font-size: clamp(20px, 1.9vw, 28px); line-height: 1.18; letter-spacing: -.04em; font-weight: 640; }
+.journal-story h3 { max-width: 26ch; font-size: clamp(20px, 1.8vw, 24px); line-height: 1.18; letter-spacing: -.04em; font-weight: 640; text-wrap: balance; }
 .journal-story:hover h3, .journal-story:focus-visible h3 { color: var(--blue); }
 .faq-section { padding-block: clamp(58px, 7vw, 102px); }
 .faq-section .review-link { border-radius: 999px; }

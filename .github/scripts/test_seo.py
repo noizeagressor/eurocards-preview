@@ -58,7 +58,7 @@ class SEOChecks(unittest.TestCase):
 
     def test_journal_links_and_nested_previews(self):
         Path("assets/seo").mkdir()
-        articles = ("virtual-cards", "travel", "open-card")
+        articles = ("virtual-cards", "travel", "open-card", "topup", "online-shopping", "hotel")
         for i, slug in enumerate(articles):
             page = f"journal/{slug}.html"
             image = f"assets/seo/{slug}.jpg"

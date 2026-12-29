@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://evrocards.ru/</loc></url>
+  <url><loc>https://evrocards.ru/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://evrocards.ru/info.html</loc></url>
+  <url><loc>https://evrocards.ru/journal/topup.html</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://evrocards.ru/journal/online-shopping.html</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://evrocards.ru/journal/hotel.html</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://evrocards.ru/journal/virtual-cards.html</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://evrocards.ru/journal/travel.html</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://evrocards.ru/journal/open-card.html</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://evrocards.ru/journal/subscriptions.html</loc></url>
-  <url><loc>https://evrocards.ru/journal/topup.html</loc></url>
   <url><loc>https://evrocards.ru/journal/transfers.html</loc></url>
 </urlset>
