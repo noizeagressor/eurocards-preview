@@ -57,6 +57,7 @@
   <link rel="stylesheet" href="benefits.css?v=abf5e37dc7">
   <link rel="stylesheet" href="finder.css?v=5f0e4c92ec">
   <link rel="stylesheet" href="collection.css?v=88f20b9962">
+  <link rel="stylesheet" href="comparison.css?v=9684712d39">
   <script defer src="collection.js?v=e94d92b3cb"></script>
   <script defer src="app-products.js?v=07ad6de302"></script>
   <script defer src="catalog.js?v=57c8d7a560"></script>
@@ -158,7 +159,7 @@
 
     <section class="shell catalog-section" id="cards" aria-labelledby="catalog-title">
       <div class="section-heading">
-        <div><h2 id="catalog-title">Каталог карт</h2><p>Цены указаны за услуги EuroCards. Решение о выпуске принимает финансовая организация.</p></div>
+        <div><h2 id="catalog-title">Каталог карт</h2><p>Цены указаны за услуги EuroCards. Решение о выпуске принимает финансовая организация. <a class="terms-jump" href="#comparison">Документы и цены <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></a></p></div>
         <button class="compare-button" type="button" aria-label="Сравнить карты" data-compare aria-haspopup="dialog" aria-controls="product-dialog"><svg class="icon" aria-hidden="true"><use href="#i-compare"/></svg>Сравнить</button>
       </div>
       <div class="filters" id="filters" role="group" aria-label="Фильтр по задаче">
@@ -195,6 +196,104 @@
           </ul>
           <p><a href="https://t.me/vladethlemon">Подобрать карту в Telegram</a></p>
         </div>
+      </div>
+    </section>
+
+    <section class="shell terms-compare" id="comparison" aria-labelledby="comparison-title">
+      <div class="terms-head">
+        <h2 id="comparison-title">Сравнение карт</h2>
+        <fieldset class="terms-switch">
+          <legend class="visually-hidden">Пакет сопровождения для сравнения цен</legend>
+          <label><input type="radio" name="compare-plan" value="Base" checked><span>Base</span></label>
+          <label><input type="radio" name="compare-plan" value="Plus"><span>Plus</span></label>
+        </fieldset>
+      </div>
+      <p class="terms-explain" id="plan-info" aria-live="polite">
+        <span class="plan-base"><strong>Base</strong> — инструкции по регистрации, проверке личности и пополнению карты.</span>
+        <span class="plan-plus"><strong>Plus</strong> — всё из Base, а также eSIM, личная поддержка и помощь с пополнением из банков РФ.</span>
+      </p>
+      <table class="terms-table" aria-labelledby="comparison-title" aria-describedby="plan-info terms-fees">
+        <thead>
+          <tr><th scope="col">Карта и страна сервиса</th><th scope="col">Для чего</th><th scope="col">Документы и адрес</th><th scope="col">Пластик и доставка</th><th scope="col">Цена услуг</th></tr>
+        </thead>
+        <tbody>
+          <tr data-card="green">
+            <th scope="row">
+              <a href="/cards/green">
+                <img src="assets/ec-satin-green.webp" width="1104" height="696" alt="" loading="lazy">
+                <span><strong>Green <svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></strong><small>Великобритания</small></span>
+              </a>
+            </th>
+            <td class="terms-use">Подписки и покупки онлайн</td>
+            <td class="terms-docs">Нужен загранпаспорт.</td>
+            <td class="terms-mail">Только виртуальная</td>
+            <td class="terms-price"><span class="plan-base">12&nbsp;000&nbsp;₽</span><span class="plan-plus">18&nbsp;000&nbsp;₽</span></td>
+          </tr>
+          <tr data-card="ruby">
+            <th scope="row">
+              <a href="/cards/ruby">
+                <img src="assets/ec-satin-ruby.webp" width="1104" height="696" alt="" loading="lazy">
+                <span><strong>Ruby <svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></strong><small>Гонконг</small></span>
+              </a>
+            </th>
+            <td class="terms-use">Покупки в долларах и Google Pay</td>
+            <td class="terms-docs">Список документов уточним до оплаты. Счёт в USD недоступен с адресом проживания в РФ.</td>
+            <td class="terms-mail">Только виртуальная</td>
+            <td class="terms-price"><span class="plan-base">12&nbsp;000&nbsp;₽</span><span class="plan-plus">18&nbsp;000&nbsp;₽</span></td>
+          </tr>
+          <tr data-card="orange">
+            <th scope="row">
+              <a href="/cards/orange">
+                <img src="assets/ec-satin-orange.webp" width="1104" height="696" alt="" loading="lazy">
+                <span><strong>Orange <svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></strong><small>Великобритания</small></span>
+              </a>
+            </th>
+            <td class="terms-use">Поездки и переводы в евро по SEPA</td>
+            <td class="terms-docs">Список документов зависит от версии карты и нужных реквизитов.</td>
+            <td class="terms-mail">До оплаты уточним, куда можно доставить пластик.</td>
+            <td class="terms-price"><span class="plan-base">24&nbsp;000&nbsp;₽</span><span class="plan-plus">30&nbsp;000&nbsp;₽</span></td>
+          </tr>
+          <tr data-card="gold">
+            <th scope="row">
+              <a href="/cards/gold">
+                <img src="assets/ec-satin-gold.webp" width="1104" height="696" alt="" loading="lazy">
+                <span><strong>Gold <svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></strong><small>Болгария</small></span>
+              </a>
+            </th>
+            <td class="terms-use">Переводы по SEPA и SWIFT</td>
+            <td class="terms-docs">Нужен загранпаспорт. За проверку возможен отдельный сбор 50 €.</td>
+            <td class="terms-mail">Доставка в Россию обычно занимает 10–20 дней после отправки.</td>
+            <td class="terms-price"><span class="plan-base">24&nbsp;000&nbsp;₽</span><span class="plan-plus">30&nbsp;000&nbsp;₽</span></td>
+          </tr>
+          <tr data-card="ocean">
+            <th scope="row">
+              <a href="/cards/ocean">
+                <img src="assets/ec-satin-ocean.webp" width="1104" height="696" alt="" loading="lazy">
+                <span><strong>Ocean <svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></strong><small>США</small></span>
+              </a>
+            </th>
+            <td class="terms-use">Выплаты в долларах по ACH и Wire</td>
+            <td class="terms-docs">Нужен загранпаспорт. Доступность реквизитов зависит от страны проживания.</td>
+            <td class="terms-mail">Только виртуальная</td>
+            <td class="terms-price"><span class="plan-base">24&nbsp;000&nbsp;₽</span><span class="plan-plus">30&nbsp;000&nbsp;₽</span></td>
+          </tr>
+          <tr data-card="onyx">
+            <th scope="row">
+              <a href="/cards/onyx">
+                <img src="assets/ec-satin-onyx.webp" width="1104" height="696" alt="" loading="lazy">
+                <span><strong>Onyx <svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></strong><small>Швейцария</small></span>
+              </a>
+            </th>
+            <td class="terms-use">Поездки и бронирование отелей</td>
+            <td class="terms-docs">Нужны документ и адрес проживания в поддерживаемой стране.</td>
+            <td class="terms-mail">Срок и стоимость доставки пластика зависят от адреса.</td>
+            <td class="terms-price"><span class="plan-base">30&nbsp;000&nbsp;₽</span><span class="plan-plus">36&nbsp;000&nbsp;₽</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="terms-bottom">
+        <p id="terms-fees">Цены указаны за сопровождение EuroCards при оформлении виртуальной карты. Доплата за пластик — 12&nbsp;000&nbsp;₽. Доставка и комиссии сервиса оплачиваются отдельно.</p>
+        <a class="review-link" href="journal/open-card.html#price">Рассчитать стоимость <svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a>
       </div>
     </section>
 
@@ -625,11 +724,63 @@
     <section class="shell faq-section" id="questions" aria-labelledby="faq-title">
       <div class="faq-intro"><h2 id="faq-title">Частые вопросы</h2><a class="review-link" href="https://t.me/vladethlemon" target="_blank" rel="noopener noreferrer">Задать свой вопрос<svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a></div>
       <div class="faq-list">
-        <details name="faqs"><summary>За что именно я плачу?</summary><p>За подбор зарубежного платёжного решения и сопровождение по выбранному пакету. Работаем по полной предоплате. Заранее согласуем стоимость услуги и обсудим расходы на обслуживание карты, пополнение и доставку, если она нужна.</p></details>
-        <details name="faqs"><summary>Кто открывает счёт и у кого будет доступ?</summary><p>Вы самостоятельно регистрируетесь в сервисе и подтверждаете свою личность. Решение об открытии принимает финансовая организация. Пароли, коды подтверждения и доступ к деньгам остаются у вас.</p></details>
-        <details name="faqs"><summary>Можно ли пополнять карту из России?</summary><p>Да, все шесть карт можно пополнять рублями из банков РФ через партнёрские сервисы. В пакете Plus поможем подобрать способ для вашего банка. До перевода сверим курс, комиссию, лимит и сумму зачисления.</p></details>
-        <details name="faqs"><summary>Можно ли заказать физическую карту?</summary><p>Да, для Onyx, Orange и Gold. Опция «Виртуальная + пластиковая» добавляет 12 000 ₽ к выбранному пакету. Для Gold доставка в Россию обычно занимает от 10 до 20 дней после отправки. Условия доставки вашей карты согласуем до заказа.</p></details>
-        <details name="faqs"><summary>Что будет, если мне откажут в верификации?</summary><p>При отказе финансовой организации в верификации EuroCards возвращает полную стоимость услуги. Порядок возврата и возможные расходы сторонних сервисов уточним до оплаты.</p></details>
+        <div class="faq-group">
+          <h3><svg class="icon" aria-hidden="true"><use href="#i-id"/></svg>Оформление из России</h3>
+          <details name="faqs">
+            <summary>Можно ли оформить зарубежную карту из России без выезда?</summary>
+            <p>Для некоторых карт заявку можно подать онлайн. До оплаты мы проверим, принимает ли сервис ваш документ, можно ли пройти проверку из страны проживания и нужен ли личный визит. Для начала расскажите, где вы живёте и какой документ у вас есть. <a class="faq-more" href="journal/open-card.html#steps">Как проходит оформление <svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a></p>
+          </details>
+          <details name="faqs">
+            <summary>Можно ли обойтись без ВНЖ и иностранного адреса?</summary>
+            <p>Это зависит от карты и страны проживания. Требования к подтверждению адреса и ВНЖ уточним до оплаты. Для <a href="/cards/onyx">Onyx</a> нужен адрес проживания в поддерживаемой стране. Адрес знакомых для доставки сам по себе не подтверждает, что вы там живёте. Если у вас только российский адрес, скажите об этом при подборе карты.</p>
+          </details>
+          <details name="faqs">
+            <summary>Для каких карт нужен загранпаспорт?</summary>
+            <p>Для Green, Gold и Ocean нужен действующий загранпаспорт. Для остальных карт мы уточним список документов до оплаты. Сверить требования можно в <a href="#comparison">таблице сравнения</a>.</p>
+          </details>
+          <details name="faqs">
+            <summary>Кто открывает счёт и у кого будет доступ?</summary>
+            <p>Вы сами регистрируетесь на сайте или в приложении финансовой организации и подтверждаете личность. Она принимает решение об открытии счёта. Пароли, коды подтверждения и доступ к деньгам остаются у вас.</p>
+          </details>
+        </div>
+        <div class="faq-group">
+          <h3><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg>Выбор карты и платежи</h3>
+          <details name="faqs">
+            <summary>Какую карту выбрать для поездки за границу?</summary>
+            <p>Для снятия наличных подойдёт <a href="/cards/orange">Orange</a> с пластиком. Если на стойке отеля нужна физическая карта, её также можно заказать для <a href="/cards/gold">Gold</a> и <a href="/cards/onyx">Onyx</a>. До бронирования уточните, какие карты отель принимает для депозита. <a class="faq-more" href="journal/travel.html">Когда хватит виртуальной карты <svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a></p>
+          </details>
+          <details name="faqs">
+            <summary>Какая карта подойдёт для зарубежных подписок?</summary>
+            <p>Для регулярных списаний сравните <a href="/cards/green">Green</a> и <a href="/cards/ruby">Ruby</a>. Перед оформлением проверьте регион аккаунта, валюту и способ оплаты. Для подписки через магазин приложений условия могут отличаться от оплаты на сайте сервиса. <a class="faq-more" href="journal/subscriptions.html">Как проверить подписку <svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a></p>
+          </details>
+          <details name="faqs">
+            <summary>На какую карту можно получать переводы от заказчиков?</summary>
+            <p>Для евро по SEPA подходят Orange и Gold. Для долларов по ACH или Wire рассмотрите <a href="/cards/ocean">Ocean</a>. У Ruby счёт в USD подключается отдельно и недоступен с адресом проживания в России. <a class="faq-more" href="journal/transfers.html">Какие реквизиты дать заказчику <svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a></p>
+          </details>
+          <details name="faqs">
+            <summary>Можно ли пополнять карту из России?</summary>
+            <p>Да, все шесть карт можно пополнять рублями из банков РФ через партнёрские сервисы. В пакете Plus поможем подобрать способ для вашего банка. До перевода сверим курс, комиссию, лимит и сумму зачисления. <a class="faq-more" href="journal/topup.html">Рассчитать пополнение <svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a></p>
+          </details>
+        </div>
+        <div class="faq-group">
+          <h3><svg class="icon" aria-hidden="true"><use href="#i-support"/></svg>Стоимость и доставка</h3>
+          <details name="faqs">
+            <summary>За что я плачу и чем Base отличается от Plus?</summary>
+            <p>В Base входят подбор карты и инструкции по регистрации, проверке личности и пополнению. Plus стоит на 6&nbsp;000&nbsp;₽ дороже. В него также входят eSIM, личная поддержка и помощь с пополнением. Работаем по полной предоплате. <a class="faq-more" href="#comparison">Сравнить цены <svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a></p>
+          </details>
+          <details name="faqs">
+            <summary>Сколько стоит карта вместе с пластиком?</summary>
+            <p>Для Orange, Gold и Onyx пластик добавит 12&nbsp;000&nbsp;₽ к цене пакета. Например, сопровождение для Orange с пластиком стоит 36&nbsp;000&nbsp;₽ на Base и 42&nbsp;000&nbsp;₽ на Plus. Доставку и сборы финансового сервиса считаем отдельно. <a class="faq-more" href="journal/open-card.html#price">Рассчитать свой вариант <svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a></p>
+          </details>
+          <details name="faqs">
+            <summary>Когда доставят пластиковую карту в Россию?</summary>
+            <p>Для Gold доставка в Россию обычно занимает 10–20 дней после отправки. Проверка документов и выпуск карты занимают дополнительное время. Для Orange и Onyx возможность доставки, срок и стоимость уточняем по адресу до оплаты.</p>
+          </details>
+          <details name="faqs">
+            <summary>Что будет, если мне откажут в верификации?</summary>
+            <p>При отказе финансовой организации в верификации EuroCards возвращает полную стоимость услуги. Порядок возврата и возможные расходы сторонних сервисов уточним до оплаты. <a class="faq-more" href="info.html#terms">Условия оказания услуг <svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a></p>
+          </details>
+        </div>
       </div>
     </section>
 
@@ -641,8 +792,8 @@
   <footer class="site-footer">
     <div class="shell footer-directory">
       <div class="footer-brand"><a class="wordmark" href="#top" aria-label="EuroCards, в начало"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 2h8v3H3v2h5v2H3v2h5v3H0z M11 2h5v3h-5z M8 5h3v2H8z M8 9h3v2H8z M11 11h5v3h-5z"/></svg>EuroCards</a><p>Подбор зарубежных карт <br>и сопровождение при оформлении.</p></div>
-      <nav aria-label="Карты и оплата"><h3>Карты и оплата</h3><a href="#cards">Каталог карт</a><a href="#process">Оформление</a><a href="#wallets">Оплата телефоном</a><a href="#services">Сервисы</a></nav>
-      <nav aria-label="Информация о EuroCards"><h3>EuroCards</h3><a href="info.html#about">О нас</a><a href="#journal">Блог</a><a href="https://t.me/eurocards_reviews" target="_blank" rel="noopener noreferrer">Отзывы клиентов</a><a href="info.html#contacts">Контакты и реквизиты</a></nav>
+      <nav aria-label="Карты и оплата"><h3>Карты и оплата</h3><a href="#cards">Каталог карт</a><a href="#comparison">Сравнение карт</a><a href="#process">Оформление</a><a href="#wallets">Оплата телефоном</a><a href="#services">Сервисы</a></nav>
+      <nav aria-label="Информация о EuroCards"><h3>EuroCards</h3><a href="info.html#about">О нас</a><a href="#journal">Блог</a><a href="#questions">Частые вопросы</a><a href="https://t.me/eurocards_reviews" target="_blank" rel="noopener noreferrer">Отзывы клиентов</a><a href="info.html#contacts">Контакты и реквизиты</a></nav>
       <nav aria-label="Обратная связь"><h3>Связаться</h3><a href="https://t.me/vladethlemon" target="_blank" rel="noopener noreferrer">Поддержка в Telegram <svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a><a href="https://t.me/eurocards_ru" target="_blank" rel="noopener noreferrer">Канал EuroCards <svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a></nav>
       <nav class="footer-cards" aria-label="Условия карт">
         <h3>Условия карт</h3>
